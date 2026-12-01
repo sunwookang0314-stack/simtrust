@@ -42,9 +42,9 @@ def write_sheet_and_key():
     rsh.write_csv(TMP / "key.csv", rsh.KEY_FIELDS, key)
     with (TMP / "codebook.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["code", "name"])
+        w.writerow(["code", "kind", "name"])
         for c in ("U01", "U02", "U03", "C01", "C04", "F3-01"):
-            w.writerow([c, c])
+            w.writerow([c, "쓰는 이유" if c.startswith("U") else "안 쓰는 이유", c])
 
 
 def write_judge(name, codes, order=None, memo=None):
@@ -92,6 +92,9 @@ class TestJudgeXlsx(unittest.TestCase):
         self.assertEqual(rep["all"]["kappa"], rsh.kappa(x, y))  # import와 같은 계산
         self.assertEqual(rep["all"]["disagreements"], 2)  # R02, R05. R03은 순서·대소문자만 다름
         self.assertEqual((rep["nouse"]["items"], rep["nouse"]["disagreements"]), (2, 1))
+        # 참고 숫자: 코드 2개 이상인 줄은 R03 하나, 순서만 달라 똑같고 겹친다
+        self.assertEqual((rep["all"]["multi_code_items"], rep["all"]["multi_code_exact"],
+                          rep["all"]["multi_code_any_overlap"]), (1, 1, 1))
         merged = {r["item_id"]: r for r in rsh.read_csv(next((TMP / "out_ok").glob("merged_*.csv")), ["item_id"])}
         self.assertEqual(merged["R03"]["code_final"], "U01;U03")
         self.assertEqual(merged["R02"]["code_final"], "")
@@ -124,6 +127,16 @@ class TestJudgeXlsx(unittest.TestCase):
         self.assertIn("빈칸", log)
         self.assertIn("빠진 번호", log)
         self.assertFalse((TMP / "out_bad").exists())  # 멈추면 아무것도 안 쓴다
+
+    def test_wrong_kind_code_stops(self):
+        # 안 쓰는 이유 줄(R04)에 쓰는 이유 코드, 쓰는 이유 줄(R01)에 안 쓰는 이유 코드
+        c1 = write_judge("k1.xlsx", {**A, "R04": "U02"})
+        c2 = write_judge("k2.xlsx", {**B, "R01": "U01;C01"})
+        code, log = self.merge("out_kind", c1, c2)
+        self.assertEqual(code, 4, log)
+        self.assertIn("안 쓰는 이유 줄에 다른 종류 코드 'U02' 1개 ['R04']", log)
+        self.assertIn("쓰는 이유 줄에 다른 종류 코드 'C01' 1개 ['R01']", log)
+        self.assertFalse((TMP / "out_kind").exists())
 
     def test_import_codebook_check_catches_unknown_code(self):
         sheet = rsh.read_csv(TMP / "sheet.csv", ["item_id"])

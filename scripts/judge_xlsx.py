@@ -6,7 +6,9 @@
 merge: 두 판정자 파일을 번호로 맞춰 합친다.
   - code_final 전에 두 판정자 일치율과 kappa를 낸다 (reason_sheet.py import와 같은 계산. 쓰는 이유·안 쓰는 이유 따로도)
   - 같게 붙인 줄은 code_final을 미리 채우고, 다르게 붙인 줄만 모은 맞춰 보기 엑셀을 만든다
-  - 빈칸, 쉼표, 코드북에 없는 코드(C-01 같은 오타 포함), 빠지거나 겹친 번호가 있으면 아무것도 쓰지 않고 멈춘다
+  - 코드가 2개 이상인 줄은 하나라도 겹친 줄 수를 참고로 같이 낸다(kappa는 묶음 전체가 같아야 일치로 센다)
+  - 빈칸, 쉼표, 코드북에 없는 코드(C-01 같은 오타 포함), 줄 종류와 다른 코드(안 쓰는 이유 줄에 쓰는 이유 코드 등),
+    빠지거나 겹친 번호가 있으면 아무것도 쓰지 않고 멈춘다. 종류 검사는 코드북에 kind 칸이 있을 때 한다
 final: 맞춰 보기 엑셀의 '최종 코드'를 넣어 reason_sheet.py import가 읽는 시트 CSV를 만든다
 
 실행 (리포 루트. openpyxl이 필요하다):
@@ -72,21 +74,33 @@ def read_judge_xlsx(path: Path, code_col: str = CODE_COL) -> dict:
     return out
 
 
-def read_codebook(path: Path) -> set:
+KIND_NAMES = {"쓰는 이유": "use", "안 쓰는 이유": "nouse"}
+
+
+def read_codebook(path: Path) -> dict:
+    """{코드: 'use'|'nouse'|''}. kind 칸('쓰는 이유'·'안 쓰는 이유')이 없거나 비면 ''로 두고 종류는 안 본다."""
     rows = rsh.read_csv(path, ["code"])
-    return {c for r in rows for c in rsh.norm_codes(r["code"])}
+    out = {}
+    for r in rows:
+        kind = KIND_NAMES.get(rsh.unicodedata.normalize("NFKC", r.get("kind") or "").strip(), "")
+        for c in rsh.norm_codes(r["code"]):
+            out[c] = kind
+    return out
 
 
-def code_problems(label: str, cells: dict, allowed) -> list:
-    """cells: {번호: 코드 칸}. 빈칸, 쉼표, 코드북에 없는 코드를 번호와 함께 돌려준다."""
+def code_problems(label: str, cells: dict, allowed, kind_of=None) -> list:
+    """cells: {번호: 코드 칸}, kind_of: {번호: 'use'|'nouse'}.
+    빈칸, 쉼표, 코드북에 없는 코드, 줄 종류와 다른 코드를 번호와 함께 돌려준다."""
     blank = [k for k, v in cells.items() if not rsh.norm_codes(v)]
     comma = [k for k, v in cells.items() if "," in rsh.unicodedata.normalize("NFKC", v)]
-    unknown = {}
+    unknown, wrong_kind = {}, {}
     if allowed is not None:
         for k, v in cells.items():
             for c in rsh.norm_codes(v):
                 if c not in allowed:
                     unknown.setdefault(c, []).append(k)
+                elif kind_of and allowed[c] and kind_of.get(k) in ("use", "nouse") and allowed[c] != kind_of[k]:
+                    wrong_kind.setdefault((c, kind_of[k]), []).append(k)
     out = []
     if blank:
         out.append(f"{label} 빈칸 {len(blank)}개 {sorted(blank)[:SHOW_IDS]}")
@@ -94,19 +108,27 @@ def code_problems(label: str, cells: dict, allowed) -> list:
         out.append(f"{label} 쉼표 {len(comma)}개 (코드가 여럿이면 ;) {sorted(comma)[:SHOW_IDS]}")
     for c, ids in sorted(unknown.items()):
         out.append(f"{label} 코드북에 없는 코드 '{c}' {len(ids)}개 {sorted(ids)[:SHOW_IDS]}")
+    for (c, kind), ids in sorted(wrong_kind.items()):
+        row = {"use": "쓰는 이유", "nouse": "안 쓰는 이유"}[kind]
+        out.append(f"{label} {row} 줄에 다른 종류 코드 '{c}' {len(ids)}개 {sorted(ids)[:SHOW_IDS]}")
     return out
 
 
 def allowed_codes(path):
-    return None if path is None else read_codebook(path) | {"-"}
+    return None if path is None else {**read_codebook(path), "-": ""}
 
 
 def stats(ids: list, a: dict, b: dict) -> dict:
     x = [";".join(rsh.norm_codes(a[i])) for i in ids]
     y = [";".join(rsh.norm_codes(b[i])) for i in ids]
     agree = sum(p == q for p, q in zip(x, y))
+    # 참고: 둘 중 하나라도 코드를 2개 이상 붙인 줄에서 코드가 하나라도 겹친 줄 수. kappa에는 안 들어간다
+    multi = [(set(rsh.norm_codes(a[i])), set(rsh.norm_codes(b[i]))) for i in ids
+             if len(rsh.norm_codes(a[i])) >= 2 or len(rsh.norm_codes(b[i])) >= 2]
     return {"items": len(ids), "agreement": round(agree / len(ids), 4) if ids else None,
-            "kappa": rsh.kappa(x, y), "disagreements": len(ids) - agree}
+            "kappa": rsh.kappa(x, y), "disagreements": len(ids) - agree,
+            "multi_code_items": len(multi), "multi_code_exact": sum(p == q for p, q in multi),
+            "multi_code_any_overlap": sum(bool(p & q) for p, q in multi)}
 
 
 def write_reconcile(path: Path, rows: list, name1: str, name2: str) -> None:
@@ -159,13 +181,14 @@ def cmd_merge(args, root: Path) -> int:
         print(f"[입력 오류] {e}", file=sys.stderr)
         return EXIT_INPUT
     ids = [r["item_id"] for r in sheet]
+    kind_of = {r["item_id"]: r["kind"] for r in sheet}
     problems = []
     for label, c in (("code_1", c1), ("code_2", c2)):
         if set(ids) - set(c):
             problems.append(f"{label} 파일에서 빠진 번호 {len(set(ids) - set(c))}개 {sorted(set(ids) - set(c))[:SHOW_IDS]}")
         if set(c) - set(ids):
             problems.append(f"{label} 파일에만 있는 번호 {len(set(c) - set(ids))}개 {sorted(set(c) - set(ids))[:SHOW_IDS]}")
-        problems += code_problems(label, {k: v[0] for k, v in c.items() if k in set(ids)}, allowed)
+        problems += code_problems(label, {k: v[0] for k, v in c.items() if k in set(ids)}, allowed, kind_of)
     if problems:
         print("[입력 오류] 고친 뒤 다시 돌린다:\n  - " + "\n  - ".join(problems), file=sys.stderr)
         return EXIT_INPUT
@@ -201,6 +224,11 @@ def cmd_merge(args, root: Path) -> int:
         if kind in report:
             k = report[kind]
             print(f"  {kind}: 줄 {k['items']}개, 일치율 {k['agreement']}, kappa {k['kappa']}, 다름 {k['disagreements']}개")
+    for kind in ("all", "nouse", "use"):
+        if kind in report:
+            k = report[kind]
+            print(f"  (참고) {kind} 코드 2개 이상인 줄 {k['multi_code_items']}개: 똑같음 {k['multi_code_exact']}개, "
+                  f"하나라도 겹침 {k['multi_code_any_overlap']}개")
     print(f"  맞춰 볼 파일: {args.out}/reconcile_{stamp}.xlsx (다른 줄만)")
     print(f"  합친 시트: {args.out}/merged_{stamp}.csv, 숫자: agreement_pre_{stamp}.json")
     return EXIT_OK
@@ -227,7 +255,8 @@ def cmd_final(args, root: Path) -> int:
         problems.append(f"맞춰 볼 파일에서 빠진 번호 {len(need - set(fixed))}개 {sorted(need - set(fixed))[:SHOW_IDS]}")
     if set(fixed) - need:
         problems.append(f"맞춰 볼 줄이 아닌 번호 {len(set(fixed) - need)}개 {sorted(set(fixed) - need)[:SHOW_IDS]}")
-    problems += code_problems(FINAL_COL, {k: v[0] for k, v in fixed.items() if k in need}, allowed)
+    kind_of = {r["item_id"]: r["kind"] for r in merged}
+    problems += code_problems(FINAL_COL, {k: v[0] for k, v in fixed.items() if k in need}, allowed, kind_of)
     if problems:
         print("[입력 오류] 고친 뒤 다시 돌린다:\n  - " + "\n  - ".join(problems), file=sys.stderr)
         return EXIT_INPUT
