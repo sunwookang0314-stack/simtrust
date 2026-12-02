@@ -24,25 +24,28 @@ const AI = {
   persona: { name: "가상 대학생 AI", sub: "AI에게 대학생 10명을 연기시킴" },
 };
 const LIGHT = {
-  "믿고 써도 됨": { c: "green", say: "믿어도 돼요", sub: "AI 의견이 진짜 사람과 충분히 비슷해요" },
-  "참고용": { c: "yellow", say: "참고만 하세요", sub: "절반 넘게 맞지만, 사람에게 한 번 더 확인하면 좋아요" },
-  "사람에게 물어볼 것": { c: "red", say: "사람에게 직접 물어보세요", sub: "AI 의견만 믿기엔 진짜 사람과 많이 달라요" },
-  "자료 부족": { c: "off", say: "아직 판단할 수 없어요", sub: "비교할 사람 답이 너무 적어요" },
-  "계산 불가": { c: "off", say: "아직 판단할 수 없어요", sub: "비교할 AI 답이 없어요" },
+  "믿고 써도 됨": { c: "green", say: "믿어도 돼요", sub: "AI 의견이 진짜 사람과 충분히 비슷해요", act: "AI 의견으로 빠르게 결정해도 돼요" },
+  "참고용": { c: "yellow", say: "참고만 하세요", sub: "절반 넘게 맞지만, 사람에게 한 번 더 확인하면 좋아요", act: "사람 몇 명에게만 짧게 확인해 보세요" },
+  "사람에게 물어볼 것": { c: "red", say: "사람에게 직접 물어보세요", sub: "AI 의견만 믿기엔 진짜 사람과 많이 달라요", act: "실제 사용자에게 직접 설문해 보세요" },
+  "자료 부족": { c: "off", say: "아직 판단할 수 없어요", sub: "비교할 사람 답이 너무 적어요", act: "사람 답을 더 모은 뒤 다시 확인해요" },
+  "계산 불가": { c: "off", say: "아직 판단할 수 없어요", sub: "비교할 AI 답이 없어요", act: "사람 답을 더 모은 뒤 다시 확인해요" },
 };
 // 기능 카드에 띄울 화면 (그린 화면, 실제 캡처는 public/captures/에 넣으면 뜬다)
-const SCREEN = { F1: "linkareer", F2: "campuspick", F3: "linkareer", F4: "campuspick" };
+// 발표용 실제 캡처는 링커리어 웹 인턴 세트 4장 (본실험에서 AI에게 보여 준 화면, public/captures/linkareer/web/F1~F4.png, 커밋·배포 안 함)
+const SCREEN = { F1: "linkareer", F2: "linkareer", F3: "linkareer", F4: "linkareer" };
 const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
 // 카드를 누르면 그 화면을 훑는 장면 (12/2 다시 넣음). cues = 화면에서 짚어 주는 부분. 실제 이미지 인식은 아니다
 const SCAN_MS = 2200;
-// 예시로 해 보기 (조사한 화면)
+// 발표용 캡처 4장의 기능 (지문을 미리 재 두고, 첫 화면 맨 아래 아주 작은 예시로도 쓴다)
 const EXAMPLES = ["F1", "F2", "F3", "F4"];
 /** 직접 올린 캡처의 기능: 파일 이름에 든 말로 정한다. 못 찾으면 공고 검색·필터 */
 const GUESS = [["F2", /저장|스크랩|찜|북마크|save|scrap|bookmark/i], ["F3", /알림|마감|alarm|notif/i],
   ["F4", /추천|인기|recommend|popular/i], ["F1", /검색|필터|search|filter/i]];
 const guessFeature = name => GUESS.find(([, re]) => re.test(name))?.[0] ?? "F1";
+/** 사진 내용의 지문(SHA-256). 발표용 캡처 4장과 똑같은 사진이면 이름과 상관없이 그 기능으로 연결한다 */
+const fingerprint = async buf => [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
 // 웹 화면 기준 (12/2 웹으로 바꿈)
-const CUES = { F1: ["검색창", "분야·지역 필터 버튼"], F2: ["찜한 공고 목록", "저장 표시"], F3: ["알림함", "스크랩한 공고 마감 알림"], F4: ["추천 공고 묶음", "카드로 넘겨 보는 목록"] };
+const CUES = { F1: ["검색창", "채용형태·직무·지역 필터"], F2: ["스크랩한 공고 목록", "스크랩 달력으로 보기"], F3: ["알림함", "스크랩한 공고 마감 D-3 알림"], F4: ["인기 TOP 추천 공고", "넘겨 보는 추천 카드"] };
 
 /**
  * 예시 데이터(IS_SAMPLE)일 때만 쓰는 시연 시나리오 (11/25 요청): 가상 대학생 AI를 다른 AI보다 같거나 좋게 보여 준다.
@@ -162,14 +165,22 @@ export default function Quick() {
   const [scan, setScan] = useState("idle");
   const phase = !feature ? "ask" : scan === "done" ? "result" : "scan";
   const fname = feature ? FEATURES.find(f => f.id === feature).name : "";
-  const [mine, setMine] = useState(null);       // 직접 올린 캡처 { src, name }
+  const [mine, setMine] = useState(null);       // 직접 올린 캡처 { src, name, verified(검증에 쓴 바로 그 화면인지) }
+  const [known, setKnown] = useState(new Map()); // 발표용 캡처 지문 → 기능
+  useEffect(() => {
+    Promise.all(EXAMPLES.map(async f => {
+      const res = await fetch(`${import.meta.env.BASE_URL}captures/${SCREEN[f]}/web/${f}.png`);
+      if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) return null;
+      return [await fingerprint(await res.arrayBuffer()), f];
+    })).then(xs => setKnown(new Map(xs.filter(Boolean)))).catch(() => {});
+  }, []);
   const [over, setOver] = useState(false);
   const open = f => { setFeature(f); setScan("scan"); window.scrollTo({ top: 0 }); };
-  const pickExample = f => { setMine(null); open(f); };
-  const uploadFile = file => {
+  const uploadFile = async file => {
     if (!file || !file.type.startsWith("image/")) return;
-    setMine({ src: URL.createObjectURL(file), name: file.name });
-    open(guessFeature(file.name));
+    const f = known.get(await fingerprint(await file.arrayBuffer()));
+    setMine({ src: URL.createObjectURL(file), name: file.name, verified: !!f });
+    open(f ?? guessFeature(file.name));
   };
   const showResult = () => { setScan("done"); setRun(x => x + 1); window.scrollTo({ top: 0 }); };
   const reset = () => { if (mine) URL.revokeObjectURL(mine.src); setMine(null); setFeature(null); setScan("idle"); };
@@ -210,11 +221,10 @@ export default function Quick() {
       {err && <p className="err">{err}</p>}
 
       {phase === "ask" && (
-        <section className="q-home">
-          <div className="q-home-text">
-            <h1>AI가 사람인 척 한 대답,<br /><em>진짜 사람만큼 믿을 수 있을까요?</em></h1>
-            <p className="q-lead">서비스 화면을 올리면 <b>AI 가상 사용자</b>가 평가하고,<br />
-              그 평가가 <b>진짜 사람</b>의 평가만큼 믿을 만한지 알려 드려요.</p>
+        <section className="q-home q-min">
+          <div className="q-min-text">
+            <h1>서비스에 대한 AI의 평가,<br /><em>얼마나 신뢰 가능할까요?</em></h1>
+            <p>서비스 화면을 올리면 AI 가상 사용자가 평가하고, 그 평가가 진짜 사람의 평가만큼 믿을 만한지 알려 드려요.</p>
           </div>
           <label className={`q-plus q-plus-main${over ? " over" : ""}`}
                  onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
@@ -224,10 +234,10 @@ export default function Quick() {
             <b>서비스 화면 캡처 올리기</b>
             <small>눌러서 고르거나 여기로 끌어다 놓으세요</small>
           </label>
-          <div className="q-ex">
-            <span>예시로 해 보기</span>
+          <div className="q-ex q-ex-tiny">
+            <span>예시</span>
             {EXAMPLES.map(f => (
-              <button key={f} onClick={() => pickExample(f)} disabled={!models} aria-label={`예시: ${FEATURES.find(x => x.id === f).name}`}>
+              <button key={f} onClick={() => { setMine(null); open(f); }} disabled={!models} aria-label={`예시: ${FEATURES.find(x => x.id === f).name}`}>
                 <Shot service={SCREEN[f]} platform="web" feature={f} />
                 <small>{FEATURES.find(x => x.id === f).name}</small>
               </button>
@@ -238,7 +248,7 @@ export default function Quick() {
 
       {phase === "scan" && (
         <section className="q-ask">
-          <h1>AI가 사람인 척 한 대답,<br /><em>진짜 사람만큼 믿을 수 있을까요?</em></h1>
+          <h1>서비스에 대한 AI의 평가, <em>얼마나 신뢰 가능할까요?</em></h1>
           <div className={`q-upload s-${scan}`}>
             <div className="q-shot">
               {mine ? <img className="q-img" src={mine.src} alt="올린 서비스 화면" />
@@ -270,7 +280,9 @@ export default function Quick() {
       {phase === "result" && cell && (
         <section className="q-result" key={`${run}-${ai}-${feature}`}>
           <p className="q-bubble small">“{question(fname)}” <span>— {AI[ai].name}와 진짜 대학생 {cell.n_humans}명이 말한 ‘안 쓰는 이유’ 비교</span></p>
-          {mine && <p className="q-mine-note">올리신 화면은 ‘{fname}’ 기능으로 보고, 이 기능을 미리 검증한 결과를 보여 드려요.</p>}
+          {mine && <p className="q-mine-note">{mine.verified
+            ? "올리신 화면은 이번 검증에서 AI에게 실제로 보여 준 화면이에요."
+            : `올리신 화면은 ‘${fname}’ 기능으로 보고, 이 기능을 미리 검증한 결과를 보여 드려요.`}</p>}
 
           <div className="q-main">
             <div className="q-left">
@@ -278,6 +290,7 @@ export default function Quick() {
                 <Light verdict={verdict} big />
                 <h2>{L.say}</h2>
                 <p>{L.sub}</p>
+                <p className="q-act"><span>그래서 어떻게 할까?</span>{L.act}</p>
               </div>
               <div className="q-scores">
                 <div>

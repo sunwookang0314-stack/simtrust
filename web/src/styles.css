@@ -797,3 +797,52 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .q-ex .shotbox .sbar{height:12px}
 .q-ex .shotbox .wire{transform:scale(.5);width:200%}
 .q-ex small{font-size:18px}
+
+/* 한눈에 보기 12/2: 믿을 근거 배지, 어떻게 판단하나요 3단계, 결과의 다음 할 일 */
+.q-home{gap:22px}
+.q-home h1{font-size:54px}
+.q-home .q-lead{font-size:22px;margin-top:14px}
+.q-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.q-trust span{font-size:15px;font-weight:700;color:#0B8A4F;background:var(--go-bg);border-radius:999px;padding:6px 14px}
+.q-plus-main{height:250px}
+.q-how{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%;max-width:980px;margin-top:6px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--g200)}
+.q-how li{display:flex;align-items:center;gap:12px;padding:16px 20px;font-size:17px;color:var(--g700);position:relative}
+.q-how li+li{border-left:1px solid var(--g100)}
+.q-how li+li::before{content:"›";position:absolute;left:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px var(--g200);display:grid;place-items:center;font-size:14px;line-height:1;color:var(--g500)}
+.q-how b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--b500)}
+.q-how span{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.35}
+.q-how strong{color:var(--g900)}
+.q-how .q-light{transform:scale(.75);transform-origin:left center;margin-right:-14px}
+.q-act{margin-top:12px;font-size:17px!important;font-weight:800;color:var(--g900)!important;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 14px;line-height:1.4}
+.q-act span{display:block;font-size:13px;font-weight:700;color:var(--g500);margin-bottom:2px}
+@media (max-width:1000px){.q-how{grid-template-columns:1fr}.q-how li+li{border-left:0;border-top:1px solid var(--g100)}.q-how li+li::before{display:none}}
+/* 3단계 띠: 문장이 끊기지 않게 한 줄 글로, 신호등은 글 사이에 작게 */
+.q-how span{display:block}
+.q-how .q-light{display:inline-flex;vertical-align:middle;transform:scale(.7);transform-origin:center;margin:-8px -6px -8px -8px}
+/* 실제 캡처(가로 1428×729)가 잘리지 않게 스캔 장면 사진 비율을 맞춘다 */
+.q-upload .q-img{height:auto;aspect-ratio:1428/729;object-fit:cover;object-position:top left}
+
+/* 한눈에 보기 첫 화면 최소판 (12/2): 제목 한 줄 + 캡처 올리기만 */
+.q-min{min-height:calc(100vh - 92px);justify-content:center;gap:40px;padding:0 0 60px}
+.q-min h1{font-size:60px;font-weight:900;letter-spacing:-.04em;line-height:1.2;text-align:center}
+.q-min h1 em{font-style:normal;color:var(--b500)}
+.q-min .q-plus-main{height:360px;max-width:1000px}
+.q-scan-h1,.q-ask>h1{font-size:44px}
+@media (max-width:900px){.q-min h1{font-size:36px}}
+
+/* 최소판 12/2: 제목 두 줄 + 회색 설명 + 캡처 올리기 + 아주 작은 예시 */
+.q-min{gap:30px}
+.q-min-text{text-align:center}
+.q-min h1{font-size:56px}
+.q-min-text p{margin-top:16px;font-size:20px;color:var(--g500);line-height:1.5}
+.q-min .q-plus-main{height:300px}
+.q-ex-tiny{gap:8px;margin-top:-6px}
+.q-ex-tiny>span{font-size:13px;font-weight:700;color:var(--g400);margin-right:2px}
+.q-ex-tiny button{padding:4px 10px 4px 4px;border-radius:10px;gap:6px;box-shadow:0 0 0 1px var(--g200);opacity:.85}
+.q-ex-tiny button:hover{opacity:1}
+.q-ex-tiny .shotbox{width:40px;height:26px;border-radius:5px}
+.q-ex-tiny .shotbox .sbar{display:none}
+.q-ex-tiny .shotbox img{height:100%}
+.q-ex-tiny .shotbox .wire{transform:scale(.22);width:455%}
+.q-ex-tiny small{font-size:13px;font-weight:600;color:var(--g500);padding-right:0}
