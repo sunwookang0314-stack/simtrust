@@ -1,102 +1,56 @@
-# SimTrust 개발 환경 메모
+# SimTrust
 
-설정 파일(`config.*.ini`)에는 한글을 못 넣는다. TinyTroupe가 `configparser`로 읽을 때
-인코딩을 지정하지 않아서, 한글 Windows(cp949)에서는 한글 주석 한 글자만 있어도
-`import tinytroupe` 단계에서 `UnicodeDecodeError`가 난다. 그래서 한국어 설명은 여기 모아둔다.
+AI 가상 사용자(페르소나)가 서비스 기능을 왜 쓰고 왜 안 쓰는지 말한 이유를, 같은 질문에 답한 실제 사용자의 이유와 비교해서 "믿고 써도 됨 / 참고용 / 사람에게 물어볼 것"으로 판정하는 도구와 그 실험이다.
 
-## 폴더 구조
+대상은 공모전·대회·인턴·취업 공고 서비스(링커리어, 에브리커리어(캠퍼스픽))의 기능 4개(공고 검색·필터, 공고 저장, 마감 알림, 추천 공고 목록)다. 사람 쪽은 폼 B v2 설문 응답, AI 쪽은 gpt-5-mini에게 서비스 화면을 보여 주고 같은 질문을 한 답이다(페르소나 없음, 나이·직업만, 페르소나 40명 그대로의 세 조건). 판정 규칙과 인원은 사전등록으로 먼저 정하고 결과를 냈다.
 
-```
-simtrust/
-├─ .env                  API 키 (git 제외)
-├─ config.openai.ini     유료 프로필
-├─ config.gemini.ini     무료 프로필
-├─ config.ini            현재 적용된 설정 (스크립트가 생성, git 제외)
-├─ scripts/
-│   ├─ use_provider.py   제공자 전환
-│   └─ smoke_tinytroupe.py
-├─ runs/                 실행 결과·메타데이터·API 캐시 (git 제외)
-└─ external/
-    ├─ TinyTroupe/       0.7.0
-    └─ genagents/
-```
+## 결과 (2026-12-04)
 
-가상환경이 둘이다. TinyTroupe는 `openai>=1.65`를 요구하고 genagents는 `openai==1.6.0`으로
-고정돼 있어서 한 환경에 같이 못 넣는다.
+자세한 숫자와 한계는 [`docs/measurement/결과_v1.md`](docs/measurement/결과_v1.md)에 있다.
 
-- `.venv` : TinyTroupe용
-- `.venv-ga` : genagents용 (설치 미완료)
+- 본 판정(안 써본 기능의 안 쓸 이유 12칸)에서 판정이 난 칸은 마감 알림 × 조건 2 하나(참고용)뿐이다. 나머지는 AI가 이유를 내지 않아 계산 불가이거나 사람이 5명 미만이라 자료 부족이다
+- AI 페르소나는 안 쓴다는 답을 거의 하지 않았다. 조건 2에서 "안 쓸 것 같다"고 한 (에피소드, 기능)은 640개 중 9개(1.4%)다
+- 탐색 분석에서 "최근 6개월 안에 공고 서비스를 써본 적이 없다"는 답은 사람 43.9%, AI 페르소나 5.1%였다(열성 사용자 쪽으로 쏠림)
+- 사람은 31명으로 사전등록 최소 인원(80명)에 못 미친다. 이 결과로 AI의 안 쓸 이유를 믿어도 되는지는 판정할 수 없었다
 
-## 무료와 유료를 나누는 기준
+## 문서
 
-| 상황 | 쓸 것 |
+| 문서 | 내용 |
 |---|---|
-| 사람(실제 참여자) 데이터가 프롬프트에 들어감 | **유료** 또는 사람이 직접 처리 |
-| 발표·보고서에 들어갈 수치를 만듦 | **유료 하나로 고정** |
-| 파이프라인 개발, 프롬프트 다듬기, 화면 작업 | 무료 |
+| [`docs/measurement/결과_v1.md`](docs/measurement/결과_v1.md) | 결과, 사전등록 7장 항목, 한계 |
+| [`docs/measurement/사전등록_v1.md`](docs/measurement/사전등록_v1.md) | 합격 기준, 판정 규칙 고르는 법, 목표 인원, 변경 기록 (v1.1·v1.2 추가안은 같은 폴더) |
+| [`docs/measurement/판정계산기.md`](docs/measurement/판정계산기.md) | 판정 시트와 계산기, 판정 이름의 정의 |
+| [`docs/measurement/무관심재현점검_계획.md`](docs/measurement/무관심재현점검_계획.md) | 탐색 분석 계획과 실행 기록 |
+| [`docs/codebook/`](docs/codebook/) | 코드북 v1.0(33개)과 코딩규칙 v1.0.1 |
+| [`docs/form-b/`](docs/form-b/) | 사람 설문(폼 B v2) 문항과 설계 |
+| [`docs/ai-protocol/`](docs/ai-protocol/) | AI에게 준 시작 안내, 화면, 질문 |
+| [`docs/개발환경.md`](docs/개발환경.md) | 개발 환경 메모(설정 파일, 가상환경, 무료·유료 프로필, 비용) |
 
-무료 티어는 입력이 모델 개선에 쓰일 수 있어서 참여자 데이터를 보내면 안 된다.
-그리고 조건별 수치를 서로 다른 모델로 뽑으면 비교 자체가 무효가 되므로,
-최종 실험은 `config.openai.ini` 하나로 통일한다.
-
-## 실행 순서
-
-```powershell
-# 1) 무료 프로필로 전환 (.env 검사를 통과해야 config.ini 가 바뀐다)
-.\.venv\Scripts\python.exe scripts\use_provider.py gemini
-
-# 2) 스모크 테스트
-.\.venv\Scripts\python.exe scripts\smoke_tinytroupe.py
-```
-
-`.env`는 제공자에 따라 이렇게 쓴다.
+## 흐름
 
 ```
-# 무료
-OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-OPENAI_API_KEY=<https://aistudio.google.com/apikey>
+실행기 (scripts/run_simulation.py)            AI 원시 응답
+  -> 추출기 (scripts/extract_reasons.py)       기능별 쓸/안 쓸, 이유 줄
+  -> 시트 만들기 (scripts/reason_sheet.py make) 판정자용 시트 + 대응표
+  -> 판정자 2명이 코드북 코드를 채움
+  -> 가져오기 (scripts/reason_sheet.py import, scripts/judge_xlsx.py)  AI 코드, 두 판정자 일치도
+  -> 계산기 (scripts/score_reasons.py) + 사람 코드   칸별 통과율·재현율, 판정
 
-# 유료 (OPENAI_BASE_URL 줄은 반드시 지운다)
-OPENAI_API_KEY=<https://platform.openai.com/api-keys>
+사람 설문 응답 -> scripts/form_to_sheet.py (count, make, import) -> 사람 코드
+무관심 재현 점검 -> scripts/run_simulation.py --check used6m -> scripts/judge_used6m.py
 ```
 
-## 비용 관련해서 알아둘 것
+각 스크립트의 사용법은 파일 맨 위 설명에 있다. 판정 규칙은 `configs/rules.v1.json`(결과를 보기 전에 동결)이다.
 
-원본 기본값이 위험해서 프로필에서 바꿔뒀다.
+## 재현 범위
 
-| 항목 | 원본 | 우리 설정 |
-|---|---|---|
-| `MAX_COMPLETION_TOKENS` | 128,000 | 2,048 (무료 프로필은 8,192) |
-| `CACHE_API_CALLS` | False | True |
-| `MAX_CONCURRENT_MODEL_CALLS` | 4 | 2 (무료 1) |
-| `TinyPerson.MAX_ACTIONS_BEFORE_DONE` | 15 | 3 (스크립트에서 지정) |
+- 본 판정 집계(칸별 판정표, 이유표, 지표, 일치도)는 [`experiments/main_results/`](experiments/main_results/)에 있다
+- 응답 원문, 판정 시트, 사람 코드 파일, AI 원시 응답은 저장소에 넣지 않는다. 폼 첫 페이지에서 응답을 외부 AI 서비스에 보내지 않는다고 약속했고, 응답자 내용이 들어 있기 때문이다. 그래서 집계 이후 단계(계산 결과 확인)만 저장소로 재현할 수 있다
+- 테스트: `python -m pytest tests` (가상환경은 [`docs/개발환경.md`](docs/개발환경.md))
 
-주의할 점 두 가지다.
+## 팀
 
-- `REASONING_EFFORT`는 이 버전에서 **효과가 없다**. `clients/openai_client.py`가 모델명에
-  `o1`이나 `o3`가 들어갈 때만 이 값을 보낸다. `gpt-5-mini`에는 안 걸린다.
-  결국 비용을 막는 건 `MAX_COMPLETION_TOKENS` 하나뿐이다.
-- `MAX_ACTIONS_BEFORE_DONE`이 기본 15라서, `listen_and_act` 한 번이 최대 15회 호출로
-  번질 수 있다. 스크립트에서 3으로 낮춰뒀다.
-
-임베딩(semantic memory)은 두 프로필 모두 꺼뒀다. llama-index가 `OPENAI_BASE_URL`이 아니라
-`OPENAI_API_BASE`를 보기 때문에, 무료 프로필에서도 임베딩만 OpenAI로 나가서 인증 오류가 난다.
-켤 일이 생기면 `[Cognition]` 섹션을 손봐야 한다.
-
-## 무료 프로필에서 응답이 비어 있을 때
-
-Gemini flash 계열은 내부 사고 토큰이 출력 한도에 같이 잡힐 수 있다(`gemini-2.5-flash`는 확인,
-`gemini-3.8-flash`는 아직 확인 안 함). 한도가 낮으면 사고에 다 쓰고 빈 내용이 돌아온다.
-그래서 무료 프로필의 상한을 8,192로 잡아뒀다. 그래도 비면 더 올려라.
-
-## 무료 프로필에서 404가 날 때
-
-2026-11-01에 새로 발급한 키로 `gemini-2.5-flash`를 부르니 "no longer available to new users"
-404가 났다. 그래서 무료 프로필 모델을 `gemini-3.8-flash`로 바꿨다(#2).
-
-저장소를 받은 뒤 `.\.venv\Scripts\python.exe scripts\use_provider.py gemini`를 다시 실행해야
-로컬 `config.ini`에 새 모델이 들어간다. `config.ini`는 각자 로컬 파일이라 저장소만 바뀌어서는
-안 바뀐다.
-
-`gemini-3.8-flash`는 가끔 503 "high demand"를 돌려준다. 재시도로 넘어가는데, 자주 나면
-시간대를 바꿔서 돌린다.
+- 강선우: PM, 사전등록, AI 답 판정
+- 김민우: AI 실행기·추출기·판정 계산기, 사람 답 코딩
+- 김승하: 코드북, 사람 답 코딩, 발표 화면
+- 양정우: AI 답 판정, 문서 정리
