@@ -1,7 +1,7 @@
 """가짜 데이터로 사람 쪽 흐름을 처음부터 끝까지 돌리고, 기말 데모(#35, #44) 화면용 견본 표를 만든다.
 
 전부 가짜다. 실제 응답, 실제 AI 답, 외부 API를 쓰지 않는다.
-이유 코드는 코드북 v0.1(docs/codebook/코드북_초안.csv)의 코드를 그대로 쓴다 (11/12, #44).
+이유 코드는 코드북(docs/codebook/코드북.csv, 11/25에 코드북_초안.csv에서 이름 바꿈)의 코드를 그대로 쓴다 (11/12, #44).
 11/20부터 사람을 서비스 구분 없이 합쳐 판정한다 (사전등록 v1 11/16 변경 기록, 본 판정은 8개 서비스 31명).
 판정 칸은 기능 x 쓸/안 쓸이고 service 칸은 "*"다. AI는 두 대조 서비스 답을 합친다.
 
@@ -35,7 +35,7 @@ import form_to_sheet as fts  # noqa: E402
 import score_reasons as sr  # noqa: E402
 
 SEED = "demo-20261120"
-CODEBOOK = ROOT / "docs/codebook/코드북_초안.csv"
+CODEBOOK = ROOT / "docs/codebook/코드북.csv"   # 11/25 코드북_초안.csv에서 이름 바꿈 (v1.0 고정)
 SERVICES = {"링커리어": "linkareer", "에브리커리어(캠퍼스픽)": "campuspick"}
 # 가짜 사람 수. 합쳐서 판정하니 서비스별 수는 결과에 안 나온다. 합만 본 판정 인원(31명)에 맞췄다
 RESPONDENTS = {"링커리어": 16, "에브리커리어(캠퍼스픽)": 15}
@@ -275,7 +275,7 @@ def main() -> int:
         summary[model] = {"label": label, "condition": condition,
                           "ai_answers_per_service_platform": SLOTS * REPEATS,
                           "nouse_verdicts": dict(Counter(c["verdict"] for c in cells))}
-    (out_dir / "summary.json").write_text(json.dumps({"seed": SEED, "codebook": "docs/codebook/코드북_초안.csv (v0.1)",
+    (out_dir / "summary.json").write_text(json.dumps({"seed": SEED, "codebook": "docs/codebook/코드북.csv",
                                                       "pooled": True, "cell_keys": POOLED_CELL_KEYS,
                                                       "respondents": sum(RESPONDENTS.values()),
                                                       "models": summary}, ensure_ascii=False, indent=1),
