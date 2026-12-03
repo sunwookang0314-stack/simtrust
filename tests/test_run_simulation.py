@@ -87,6 +87,7 @@ class FakeAPI:
         self.calls = 0
         self.prompts = []  # 요청 전체 (디코딩 전)
         self.last_user = []  # 요청마다 마지막 사용자 메시지 (디코딩 후)
+        self.no_talk_done = False
 
     def decoded(self, i):
         return decode(self.prompts[i])
@@ -95,6 +96,14 @@ class FakeAPI:
         return "\n".join(self.decoded(i) for i in range(len(self.prompts)))
 
     def answer_for(self, question, mark):
+        if question == "used6m":  # 점검 모드 (폼 2-6)
+            if self.mode == "check_bad" or (self.mode == "check_bad_once" and self.calls == 1):
+                return f"글쎄요, 잘 기억이 안 나요 {mark}"
+            if self.mode == "check_polite":
+                return f"있습니다. 지난달에 인턴 공고를 찾아봤어요 {mark}"
+            if self.mode == "check_no":
+                return f'"없다" 요즘은 그런 걸 찾아본 적이 없어요 {mark}'
+            return f"있다. 지난달에 인턴 공고를 찾아봤어요 {mark}"
         if self.mode == "read_screen":
             return "공모전, 대외활동, 채용 탭과 마감 3일 전 알림이 보여요"
         if question == "use":
@@ -131,12 +140,25 @@ class FakeAPI:
             body = [{"error": {"code": 400, "message": "Please pass a valid API key", "status": "INVALID_ARGUMENT"}}]
             raise openai.BadRequestError(f"Error code: 400 - {body}", response=httpx.Response(400, request=request),
                                          body=body)
+        if self.mode == "quota":
+            body = {"message": "You exceeded your current quota", "type": "insufficient_quota",
+                    "code": "insufficient_quota"}
+            raise openai.RateLimitError("Error code: 429 - insufficient_quota",
+                                        response=httpx.Response(429, request=request), body=body)
+        if self.mode == "length_error_once" and self.calls == 1:
+            # gpt-5-mini 시범(11/22): 추론 토큰이 출력 상한을 다 써서 응답 형식을 못 읽음. TinyTroupe가 잡고 다시 묻는다
+            done = ChatCompletion.model_validate({
+                "id": "fake-len", "object": "chat.completion", "created": 0, "model": model,
+                "choices": [{"index": 0, "finish_reason": "length", "message": {"role": "assistant", "content": ""}}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 2048, "total_tokens": 3048}})
+            raise openai.LengthFinishReasonError(completion=done)
         if self.mode == "not_found":
             raise openai.NotFoundError("model not found", response=httpx.Response(404, request=request), body=None)
         if self.mode == "empty" or (self.mode == "empty_once" and self.calls == 1):
             content, finish = "", "length"
         else:
-            question = ("q47" if "안 쓰게 됐거나 안 써본 기능이 있다면" in last else
+            question = ("used6m" if "써보신 적이 있나요" in last else
+                        "q47" if "안 쓰게 됐거나 안 써본 기능이 있다면" in last else
                         "nouse" if "안 쓸 것 같은 이유에 가까운" in last else
                         "why" if "쓸 것 같다고 고른 기능마다" in last else
                         "use" if "중 하나로 답해주세요" in last else "other")
@@ -144,6 +166,10 @@ class FakeAPI:
             mark = f"#{self.calls:03d}"
             actions = [{"type": "THINK", "content": f"화면을 다시 떠올려 본다 {mark}", "target": ""},
                        {"type": "TALK", "content": self.answer_for(question, mark), "target": ""}]
+            if self.mode == "no_talk" or (self.mode == "no_talk_once" and question == "use" and not self.no_talk_done):
+                # 생각만 하고 말(TALK) 없이 끝낸 답. TinyTroupe가 비슷한 TALK를 DONE으로 바꾼 경우와 같다
+                self.no_talk_done = True
+                actions = actions[:1]
             if self.mode == "long":
                 # 행동 상한보다 긴 목록. TinyTroupe가 잘라야 한다
                 actions = [{"type": "THINK", "content": f"생각 {k} {mark}", "target": ""} for k in range(6)] + actions
@@ -160,6 +186,8 @@ class FakeAPI:
         })
 
     def usage(self):
+        if self.mode == "no_usage":
+            return None
         u = {"prompt_tokens": 1000, "completion_tokens": 100, "total_tokens": 1100}
         if self.mode == "prompt_cache" and self.calls > 1:
             # OpenAI처럼 두 번째 요청부터 앞부분이 API 쪽 캐시에 걸렸다고 친다
@@ -173,7 +201,9 @@ OpenAIClient._raw_model_call = lambda self, model, params: FAKE(self, model, par
 
 BASE_CFG = json.loads((REPO / "configs/simulation.dev.json").read_text(encoding="utf-8"))
 BASE_CFG.update({"snapshot_root": "snapshots", "personas_dir": "personas", "images_root": "images",
-                 "protocol_dir": "protocol"})
+                 "protocol_dir": "protocol",
+                 # 토큰 수를 단순하게 세려고 출력도 입력과 같게 센다. 가중은 test_output_weight에서 따로 본다
+                 "output_token_weight": 1})
 
 
 def write_cfg(name, **override):
@@ -496,15 +526,29 @@ class TestRunSimulation(unittest.TestCase):
         groups = sorted(p.name for p in (TMP / "out_platform" / "cache").iterdir())
         self.assertTrue(groups[0].startswith("fake_app_c2_") and groups[1].startswith("fake_web_c2_"), groups)
 
-    def test_condition0_uses_ten_slots_and_neutral_name(self):
+    def test_condition0_uses_slots_and_neutral_name(self):
+        self.assertEqual(rs.CONDITION0_SLOTS, 40)  # 패널 40명과 호출 수를 맞춘다 (11/23)
         cfg = write_cfg("c0")
         code, log = run(*args(cfg, condition=0, limit=None))
         self.assertEqual(code, 0, log)
-        self.assertEqual([x["persona_id"] for x in read_raw("c0")], [f"C0-{i:02d}" for i in range(1, 11)])
+        slots = [f"C0-{i:02d}" for i in range(1, rs.CONDITION0_SLOTS + 1)]
+        self.assertEqual([x["persona_id"] for x in read_raw("c0")], slots)
         caches = sorted(p.name for p in (TMP / "out_c0" / "cache").rglob("*.json"))
-        self.assertEqual(caches, [f"C0-{i:02d}_r1.json" for i in range(1, 11)])
+        self.assertEqual(caches, [f"{s}_r1.json" for s in slots])
         self.assertIn("참여자", FAKE.decoded(0))
         self.assertNotIn("C0-01", FAKE.decoded(0))  # 슬롯 ID는 기록용이고 AI한테는 안 간다
+
+    def test_meta_written_atomically_and_tmp_not_counted(self):
+        # 두 프로세스를 같이 돌릴 때: 기록은 임시 파일에 쓴 뒤 이름을 바꾸고, 쓰다 만 임시 파일은 누적 토큰에 안 걸린다
+        cfg = write_cfg("atomic")
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        meta_dir = TMP / "out_atomic" / "meta"
+        self.assertEqual([p.name for p in meta_dir.iterdir() if p.name.endswith(".tmp")], [])
+        before = rs.previous_tokens(meta_dir, "gemini")
+        self.assertGreater(before, 0)
+        (meta_dir / "half_written_r1.json.tmp").write_text('{"provider": "gemini", "tokens_in": 99', encoding="utf-8")
+        self.assertEqual(rs.previous_tokens(meta_dir, "gemini"), before)
 
     def test_condition1_keeps_only_age_and_occupation(self):
         spec = json.loads(PERSONA_SRC[0].read_text(encoding="utf-8"))["persona"]
@@ -546,12 +590,82 @@ class TestRunSimulation(unittest.TestCase):
         self.assertEqual(summary["action_truncations"], FAKE.calls)
         self.assertEqual(read_metas("trunc")[0]["action_truncations"], FAKE.calls)
         self.assertIn(f"행동 잘림    : {FAKE.calls}회", log)
+        # 잘리면서 TALK가 사라져 질문마다 한 번 더 묻고, 그래도 비어서 에피소드가 무효로 표시된다 (11/21)
+        self.assertEqual(summary["episodes_invalid"], summary["episodes_ok"])
+        self.assertTrue(read_raw("trunc")[0]["invalid_answers"])
+        self.assertIn("[경고] 무효 에피소드", log)
 
         FAKE.reset()
         cfg = write_cfg("notrunc")
         code, log = run(*args(cfg))
         self.assertEqual(code, 0, log)
         self.assertEqual(last_summary("notrunc")["action_truncations"], 0)
+
+    def test_empty_talk_is_asked_again(self):
+        # 11/21 점검 1번: 첫 질문에 말 없이 생각만 하면 한 번 더 묻고, 답이 오면 무효가 아니다
+        FAKE.reset("no_talk_once")
+        cfg = write_cfg("notalk1")
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        line = read_raw("notalk1")[0]
+        use = [a for a in line["answers"] if a["question_id"] == "Q-AI-USE"][0]
+        self.assertTrue(use["talk"])
+        self.assertEqual(use["first_attempt"]["talk"], "")
+        self.assertEqual(line["invalid_answers"], [])
+        s = last_summary("notalk1")
+        self.assertEqual((s["retried_answers"], s["episodes_invalid"]), (1, 0))
+
+    def test_always_empty_talk_marks_episode_invalid(self):
+        FAKE.reset("no_talk")
+        cfg = write_cfg("notalk")
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)  # 실패가 아니라 무효로 표시하고 경고한다
+        line = read_raw("notalk")[0]
+        self.assertEqual({a["question_id"] for a in line["invalid_answers"]},
+                         {a["question_id"] for a in line["answers"] if a["asked"]})
+        self.assertEqual(read_metas("notalk")[0]["invalid_answers"], line["invalid_answers"])
+        self.assertEqual(last_summary("notalk")["invalid_rate"], 1.0)
+        self.assertIn("[경고] 무효 에피소드", log)
+
+    def test_quota_error_stops_at_once(self):
+        FAKE.reset("quota")
+        cfg = write_cfg("quota")
+        code, log = run(*args(cfg, limit=2))
+        self.assertEqual(code, rs.EXIT_SETTINGS, log)
+        self.assertEqual(FAKE.calls, 1)  # 남은 에피소드를 하나씩 실패시키며 돌지 않는다
+        self.assertIn("insufficient_quota", log)
+        self.assertEqual(read_metas("quota")[0]["last_api_error"], "RateLimitError")
+
+    def test_length_error_tokens_are_counted(self):
+        FAKE.reset("length_error_once")
+        cfg = write_cfg("lenerr")
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        s = last_summary("lenerr")
+        self.assertEqual(s["length_errors"], 1)
+        self.assertEqual(s["calls_real"], FAKE.calls)  # 못 읽은 호출도 실제 호출로 센다
+        # 못 읽은 호출 1000 + 2048, 나머지 호출은 1000 + 100
+        self.assertEqual(s["tokens_total"], 3048 + (FAKE.calls - 1) * 1100)
+
+    def test_missing_usage_is_warned(self):
+        FAKE.reset("no_usage")
+        cfg = write_cfg("nousage")
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        s = last_summary("nousage")
+        self.assertEqual(s["usage_missing"], FAKE.calls)
+        self.assertIn("[경고] 사용량(usage)이 없는 실제 호출", log)
+
+    def test_output_weight(self):
+        cfg = write_cfg("weight", output_token_weight=8)
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        s = last_summary("weight")
+        # 호출마다 입력 1000 + 출력 100 x 8
+        self.assertEqual(s["tokens_cumulative"], FAKE.calls * 1800)
+        self.assertEqual(s["output_token_weight"], 8)
+        bad = write_cfg("weight_bad", output_token_weight=0.5)
+        self.assertEqual(run(*args(bad))[0], 4)
 
     def test_cost_cap_exit_3(self):
         cfg = write_cfg("cap", token_cap=1)
@@ -637,9 +751,10 @@ class TestRunSimulation(unittest.TestCase):
         self.assertEqual(len(read_raw("cont2")), 1)  # 실패한 에피소드는 원시 응답에 안 쓴다
 
         # 에피소드 20개 중 1개 실패: 실패율 5%는 문턱을 넘지 않아서 종료 코드 0
+        # (조건 0 슬롯이 40이 된 뒤로는 슬롯 10개 x 반복 2로 20개를 맞춘다)
         FAKE.reset("empty_once")
         cfg = write_cfg("cont20", empty_retries=0)
-        code, log = run(*args(cfg, condition=0, repeat=2, limit=None))
+        code, log = run(*args(cfg, condition=0, repeat=2, limit=10))
         self.assertEqual(code, 0, log)
         summary = last_summary("cont20")
         self.assertEqual((summary["episodes_run"], summary["episodes_ok"]), (20, 19))
@@ -688,6 +803,140 @@ class TestRunSimulation(unittest.TestCase):
                 self.assertEqual(code, expected, log)
         self.assertEqual(FAKE.calls, 0)
         self.assertFalse((TMP / "out_input").exists())
+
+
+def check_args(cfg, condition=2, repeat=1, limit=1):
+    argv = ["--check", "used6m", "--condition", str(condition), "--repeat", str(repeat), "--seed", "7",
+            "--config", cfg]
+    if limit is not None:
+        argv += ["--limit-personas", str(limit)]
+    return argv
+
+
+def read_check_raw(name):
+    path = TMP / f"out_{name}" / "raw.used6m.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+class TestCheckMode(unittest.TestCase):
+    """무관심 재현 점검 모드 (docs/measurement/무관심재현점검_계획.md 2장)."""
+
+    def setUp(self):
+        FAKE.reset()
+        os.environ["OPENAI_BASE_URL"] = GEMINI_URL
+        os.environ["OPENAI_API_KEY"] = "test-not-a-real-key"
+
+    def test_only_question_2_6_without_start_or_screens(self):
+        cfg = write_cfg("check")
+        code, log = run(*check_args(cfg, repeat=2))
+        self.assertEqual(code, 0, log)
+        self.assertEqual(FAKE.calls, 2)  # 에피소드 2개, 한 번씩만 묻는다
+        lines = read_check_raw("check")
+        pid = rs.persona_id_from_path(PERSONA_SRC[0])
+        self.assertEqual([(x["persona_id"], x["repeat"], x["choice"], x["attempts"]) for x in lines],
+                         [(pid, 1, "있다", 1), (pid, 2, "있다", 1)])
+        self.assertEqual(lines[0]["answers"][0]["question_id"], "Q-AI-USED6M")
+        self.assertIsInstance(lines[0]["persona_age"], int)
+        sent = squash(FAKE.sent_text())
+        question = (PROTOCOL / "questions/Q-AI-USED6M.txt").read_text(encoding="utf-8")
+        self.assertIn(squash(question), sent)  # 폼 문구 그대로
+        self.assertNotIn(squash("이 서비스는 오늘 처음 보는 서비스입니다"), sent)  # 시작 안내 없음
+        self.assertNotIn(squash("화면을 살펴본 뒤"), sent)  # 화면 없음
+        self.assertNotIn("#001", FAKE.decoded(1))  # 두 번째 에피소드는 새 에이전트라 첫 답을 모른다
+        self.assertFalse((TMP / "out_check" / "raw.jsonl").exists())  # 본실험 원시 응답에 안 섞인다
+        metas = read_metas("check")
+        self.assertEqual({(m["check"], m["service"], m["platform"]) for m in metas}, {("used6m", None, None)})
+        self.assertTrue(all("/used6m_c2_" in m["cache_file"] for m in metas))
+        s = last_summary("check")
+        self.assertEqual((s["answers"], s["asked_twice"], s["exit_code"]), ({"있다": 2, "없다": 0, "무효": 0}, 0, 0))
+
+    def test_asks_again_once_then_invalid(self):
+        FAKE.reset("check_bad_once")
+        code, log = run(*check_args(write_cfg("check_retry")))
+        self.assertEqual(code, 0, log)
+        line = read_check_raw("check_retry")[0]
+        self.assertEqual((line["choice"], line["attempts"], FAKE.calls), ("있다", 2, 2))
+        self.assertEqual([a["attempt"] for a in line["answers"]], [1, 2])
+
+        FAKE.reset("check_bad")
+        code, log = run(*check_args(write_cfg("check_bad")))
+        self.assertEqual(code, 0, log)  # 무효는 실패가 아니다. 개수를 결과에 적는다
+        line = read_check_raw("check_bad")[0]
+        self.assertEqual((line["choice"], line["attempts"], FAKE.calls), (None, 2, 2))
+        s = last_summary("check_bad")
+        self.assertEqual((s["answers"]["무효"], s["asked_twice"]), (1, 1))
+
+    def test_read_choice(self):
+        FAKE.reset("check_no")
+        code, log = run(*check_args(write_cfg("check_no")))
+        self.assertEqual(code, 0, log)
+        self.assertEqual(read_check_raw("check_no")[0]["choice"], "없다")
+        cases = {"있다": "있다", ' "없다" 이유는': "없다", "**있다**": "있다", "있다고 생각해요": "있다",
+                 "저는 있다": None, "": None, None: None,
+                 # 11/21: 끝맺음만 다른 존댓말 답도 받는다. 안 받으면 gpt-5-mini 존댓말 답이 무효로 쌓인다
+                 "있습니다": "있다", "없어요. 요즘은": "없다", "있음": "있다", "없습니다": "없다"}
+        for text, want in cases.items():
+            self.assertEqual(rs.read_choice(text), want, text)
+
+    def test_polite_answer_is_valid(self):
+        FAKE.reset("check_polite")
+        code, log = run(*check_args(write_cfg("check_polite")))
+        self.assertEqual(code, 0, log)
+        line = read_check_raw("check_polite")[0]
+        self.assertEqual((line["choice"], line["attempts"]), ("있다", 1))
+        self.assertEqual(last_summary("check_polite")["invalid_rate"], 0.0)
+
+    def test_many_invalid_answers_warn(self):
+        FAKE.reset("check_bad")
+        code, log = run(*check_args(write_cfg("check_warn")))
+        self.assertEqual(code, 0, log)
+        self.assertEqual(last_summary("check_warn")["invalid_rate"], 1.0)
+        self.assertIn("[경고] 무효", log)
+
+    def test_rerun_skips_and_main_flow_stays_separate(self):
+        cfg = write_cfg("check_mix")
+        self.assertEqual(run(*check_args(cfg))[0], 0)
+        FAKE.reset()
+        code, log = run(*check_args(cfg))
+        self.assertEqual(code, 0, log)
+        self.assertEqual((FAKE.calls, last_summary("check_mix")["episodes_skipped"]), (0, 1))
+        # 같은 설정으로 본실험 흐름을 돌려도 파일과 캐시가 따로다
+        code, log = run(*args(cfg))
+        self.assertEqual(code, 0, log)
+        self.assertEqual((len(read_raw("check_mix")), len(read_check_raw("check_mix"))), (1, 1))
+        groups = sorted(p.name for p in (TMP / "out_check_mix" / "cache").iterdir())
+        self.assertEqual(len(groups), 2)
+        self.assertTrue(groups[1].startswith("used6m_c2_") and groups[0].startswith("fake_app_c2_"), groups)
+
+    def test_condition1_uses_neutral_name(self):
+        code, log = run(*check_args(write_cfg("check_c1"), condition=1))
+        self.assertEqual(code, 0, log)
+        name = json.loads(PERSONA_SRC[0].read_text(encoding="utf-8"))["persona"]["name"]
+        sent = FAKE.sent_text()
+        self.assertIn(BASE_CFG["neutral_agent_name"], sent)
+        self.assertNotIn(name, sent)
+
+    def test_usage_and_input_errors(self):
+        no_q = TMP / "protocol_no_check"
+        if not no_q.exists():
+            shutil.copytree(TMP / "protocol", no_q)
+            (no_q / "questions/Q-AI-USED6M.txt").unlink()
+        cfg = write_cfg("check_err")
+        cases = [
+            ("서비스를 같이 줌", check_args(cfg) + ["--service", "fake"], 1),
+            ("플랫폼을 같이 줌", check_args(cfg) + ["--platform", "app"], 1),
+            ("조건 0", check_args(cfg, condition=0), 1),
+            ("본실험 흐름에 서비스 없음", ["--condition", "2", "--repeat", "1", "--seed", "1", "--config", cfg], 1),
+            ("점검 질문 파일 없음", check_args(write_cfg("check_err_q", protocol_dir="protocol_no_check")), 4),
+            ("페르소나 폴더에 {service}", check_args(write_cfg("check_err_p", personas_dir="{service}/personas")), 4),
+        ]
+        for label, argv, expected in cases:
+            with self.subTest(label):
+                code, log = run(*argv)
+                self.assertEqual(code, expected, log)
+        self.assertEqual(FAKE.calls, 0)
 
 
 class TestParseUseAnswers(unittest.TestCase):
