@@ -1,0 +1,15 @@
+{
+ "created_at": "2026-12-02T23:27:42",
+ "sheet": "runs/main/final_20261202T232741/ai_sheet_use_seonwoo.csv",
+ "key": "runs/main/sheet/key_20261124T154443.csv",
+ "items": 1973,
+ "agreement": 0.6158,
+ "kappa": 0.5528,
+ "kappa_min": 0.6,
+ "low_kappa_reason": "쓰는 이유 줄은 다시 판정하지 않음(사전등록 11/29). 안 쓰는 이유 2차 kappa 0.637. 쓰는 이유는 참고 칸이라 code_final을 판정자별(code_1/code_2)로 두 번 계산",
+ "disagreements": 758,
+ "final_differs_from_both": 2,
+ "code_rows": 2013,
+ "not_reason_rows": 7,
+ "no_reason_features": 0
+}
