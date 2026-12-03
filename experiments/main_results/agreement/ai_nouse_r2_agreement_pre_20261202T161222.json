@@ -1,0 +1,28 @@
+{
+ "created_at": "2026-12-02T16:12:22",
+ "sheet": "runs/main/sheet_r2/sheet_r2_20261202T024305.csv",
+ "coder1": "private/main/판정결과/2차/AI판정시트_2차_선우.xlsx",
+ "coder2": "private/main/판정결과/2차/AI판정시트_2차_정우_최종.xlsx",
+ "coder1_name": "선우",
+ "coder2_name": "정우",
+ "codebook": "private/main/판정결과/코드북_v1.0_11ca239.csv",
+ "all": {
+  "items": 62,
+  "agreement": 0.6935,
+  "kappa": 0.6368,
+  "disagreements": 19,
+  "multi_code_items": 15,
+  "multi_code_exact": 4,
+  "multi_code_any_overlap": 15
+ },
+ "kappa_min": 0.6,
+ "nouse": {
+  "items": 62,
+  "agreement": 0.6935,
+  "kappa": 0.6368,
+  "disagreements": 19,
+  "multi_code_items": 15,
+  "multi_code_exact": 4,
+  "multi_code_any_overlap": 15
+ }
+}
