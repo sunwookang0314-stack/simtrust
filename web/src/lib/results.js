@@ -1,0 +1,51 @@
+// 본실험 판정 결과 (12/4, public/data/main/). 한눈에 보기(#/quick)가 읽는다.
+// 시연(#/demo)·결과 지도(#/map)는 아직 가짜 견본(data.js, public/data/sample/)을 읽는다.
+// 계산기 출력 하나에 조건 0·1·2가 다 들어 있어서, 조건마다 data.js의 모델과 같은 모양으로 나눈다 (cellOf·reasonsOf를 그대로 쓴다)
+import { parseCsv } from "./data.js";
+
+const DIR = `${import.meta.env.BASE_URL}data/main/`;
+
+// 검증받은 AI: gpt-5-mini 하나에 주는 정보만 다르다 (결과 v1 2장)
+export const CONDITIONS = [
+  { id: "c0", condition: "0", name: "그냥 AI", sub: "gpt-5-mini, 페르소나 없음" },
+  { id: "c1", condition: "1", name: "나이·직업만 준 AI", sub: "gpt-5-mini에 나이·직업만 알려 줌" },
+  { id: "c2", condition: "2", name: "가상 대학생 AI", sub: "gpt-5-mini가 대학생 40명을 연기" },
+];
+
+// 결과 v1 1·2·5장 숫자. perFeature = 조건 하나에서 기능 하나에 대한 답 (40명 × 서비스 2 × 앱·웹, 640 = 160 × 기능 4)
+export const SCALE = { humans: 31, personas: 40, episodes: 480, perFeature: 160 };
+
+// 4칸 패널 (experiments/personas_nemotron_korea/personas_v2/panel, 할 일 11/17). 조건 1·2 동그라미 묶음
+export const GROUPS = [
+  { id: "S1", name: "재학 19~22세" },
+  { id: "S2", name: "재학 23~25세" },
+  { id: "J", name: "취업 준비" },
+  { id: "W", name: "직장인" },
+];
+
+const num = v => (v === "" || v == null ? null : Number(v));
+
+async function fetchCsv(name) {
+  const res = await fetch(DIR + name);
+  if (!res.ok) throw new Error(`${name}을 못 읽었어요 (${res.status})`);
+  return parseCsv(await res.text());
+}
+
+let cache = null;
+
+/** 조건마다 { id, name, cells, reasons }. 판정 칸(scope=main)만 남긴다 */
+export function loadMain() {
+  cache ??= Promise.all([fetchCsv("cells.csv"), fetchCsv("reasons.csv")]).then(([cells, reasons]) =>
+    CONDITIONS.map(c => ({
+      ...c,
+      cells: cells.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
+        ...x, n_humans: num(x.n_humans), ai_episodes: num(x.ai_episodes),
+        precision: num(x.precision), recall: num(x.recall),
+      })),
+      reasons: reasons.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
+        ...x, human_count: num(x.human_count), n_humans: num(x.n_humans),
+        ai_episodes_with_code: num(x.ai_episodes_with_code), ai_episodes: num(x.ai_episodes),
+      })),
+    })));
+  return cache;
+}
