@@ -21,6 +21,13 @@
     원시 응답은 본실험 파일 옆 *.used6m.jsonl에, 캐시는 used6m_ 폴더에 따로 쓴다. 실행 기록 폴더는 같이 써서
     비용 상한을 본실험과 합쳐 센다.
 
+무관심 보기 점검 모드 (--check nouse46, docs/measurement/무관심보기점검_계획.md 2장)
+    python scripts/run_simulation.py --check nouse46 --condition 2 --repeat 5 --seed 1 --config configs/simulation.nouse46.json
+    시작 안내와 화면 없이 Q-AI-NOUSE46(폼 4-6 문구 + "써봤지만 아래 기능들은 안 써봤다고 하고") 한 문항만 묻는다.
+    기능 4개를 한 번에 묻고, 답은 scripts/read_nouse46.py 규칙으로 읽는다(판정 스크립트도 같은 함수를 쓴다).
+    보기를 못 읽은 기능이 있으면 같은 에이전트에게 한 번 더 묻고, 첫 답에서 읽힌 기능은 첫 답을 쓴다.
+    원시 응답은 *.nouse46.jsonl, 캐시는 nouse46_ 폴더. 요약에는 줄 수만 찍고 보기별 숫자는 찍지 않는다(계획 2장).
+
 아직 안 하는 것
 - 질문 순서 (a): 강선우 결정 전이라 (b)만 짰다. (a)로 정해지면 넣는다.
 - 기능별 제시(프로토콜 1번 ②): 3단계 실측 뒤 정한다. 지금은 캡처를 한 번에 보여준다(①).
@@ -32,6 +39,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -43,6 +51,8 @@ import traceback
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+import read_nouse46 as rn46  # 무관심 보기 점검 답 읽기. 판정 스크립트와 같은 함수를 쓴다 (scripts/ 안)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = "configs/simulation.json"
@@ -80,6 +90,9 @@ PLANNED_EPISODES = 1440
 CHECK_USED6M = "used6m"
 CHECK_QUESTION = "Q-AI-USED6M"
 CHECK_CHOICES = ("있다", "없다")
+# 무관심 보기 점검 (docs/measurement/무관심보기점검_계획.md 2장). 폼 4-6을 기능 4개 한 번에 묻는다
+CHECK_NOUSE46 = "nouse46"
+CHECK_QUESTION_IDS = {CHECK_USED6M: CHECK_QUESTION, CHECK_NOUSE46: "Q-AI-NOUSE46"}
 CHECK_CONDITIONS = (1, 2)  # 조건 0은 페르소나가 없어서 "써본 적"을 물을 대상이 없다
 # 이어 돌릴 때 같은 점검 에피소드인지 가리는 칸 (점검 원시 응답 파일 안에서)
 CHECK_EPISODE_KEY = ("check", "condition", "persona_id", "repeat", "provider", "model", "protocol_version")
@@ -148,8 +161,9 @@ def parse_args(argv):
     ap = _Parser(description="AI 실행기 (TRD IF-05)")
     ap.add_argument("--service", help="본실험 흐름에서 꼭 준다. 점검 모드에서는 주지 않는다")
     ap.add_argument("--platform", choices=PLATFORMS, help="캡처 플랫폼. 에이전트 하나에는 한 플랫폼 화면만 준다")
-    ap.add_argument("--check", choices=[CHECK_USED6M],
-                    help="무관심 재현 점검: 화면 없이 폼 2-6만 묻는다 (docs/measurement/무관심재현점검_계획.md)")
+    ap.add_argument("--check", choices=[CHECK_USED6M, CHECK_NOUSE46],
+                    help="used6m: 화면 없이 폼 2-6만 묻는다 (docs/measurement/무관심재현점검_계획.md). "
+                         "nouse46: 화면 없이 폼 4-6을 묻는다 (docs/measurement/무관심보기점검_계획.md)")
     ap.add_argument("--condition", required=True, type=int, choices=[0, 1, 2, 3])
     ap.add_argument("--repeat", required=True, type=int)
     ap.add_argument("--seed", required=True, type=int)
@@ -336,6 +350,31 @@ def load_check_question(protocol_dir: Path):
     return text, problems
 
 
+def load_nouse46_question(protocol_dir: Path):
+    """무관심 보기 점검 질문(계획 2장). {features}는 features.txt를 "F1: 이름" 줄로, {options_4_6}은 보기를 줄마다 하나로 채운다.
+    (채운 질문 글, 기능 번호 목록, 보기 목록, 문제 목록)을 돌려준다."""
+    qid = CHECK_QUESTION_IDS[CHECK_NOUSE46]
+    proto, problems = load_protocol(protocol_dir)
+    path = protocol_dir / "questions" / f"{qid}.txt"
+    if not path.is_file():
+        return None, [], [], problems + [f"점검 질문 파일이 없다: {path}"]
+    text = _read_text(path)
+    for ph in ("{features}", "{options_4_6}"):
+        if ph not in text:
+            problems.append(f"{qid}.txt 에 {ph} 자리가 없다")
+    if proto is None or problems:
+        return None, [], [], problems
+    ids = [fid for fid, _ in proto["features"]]
+    if ids != ["F1", "F2", "F3", "F4"]:
+        # 읽기 규칙이 F1~F4 번호만 찾는다 (read_nouse46.py)
+        problems.append(f"features.txt 기능 번호가 F1~F4가 아니다: {ids}")
+    question = fill(text, features="\n".join(f"{fid}: {name}" for fid, name in proto["features"]),
+                    options_4_6="\n".join(proto["options_4_6"]))
+    if re.search(r"\{[a-z_0-9]+\}", question):
+        problems.append(f"{qid}.txt 에 채우지 못한 {{자리}}가 있다")
+    return question, ids, list(proto["options_4_6"]), problems
+
+
 def read_choice(text: str):
     """점검 답이 "있다"나 "없다"(있습니다·있어요·있음 포함)로 시작하면 "있다"/"없다", 아니면 None.
     앞의 공백과 따옴표는 건너뛴다."""
@@ -343,9 +382,9 @@ def read_choice(text: str):
     return (m.group(1) + "다") if m else None
 
 
-def check_raw_path(raw_path: Path) -> Path:
+def check_raw_path(raw_path: Path, check: str = CHECK_USED6M) -> Path:
     """점검 원시 응답 파일. 본실험 파일과 같은 폴더에 이름만 다르게 둔다 (추출기가 본실험 파일만 읽게)."""
-    return raw_path.with_name(f"{raw_path.stem}.{CHECK_USED6M}{raw_path.suffix}")
+    return raw_path.with_name(f"{raw_path.stem}.{check}{raw_path.suffix}")
 
 
 def _nonempty_str(v):
@@ -554,13 +593,14 @@ def check_tinytroupe_settings(config_manager, provider: str):
     return model, int(mct)
 
 
-def simtrust_commit(root: Path = ROOT) -> str:
-    """실행 기록용. 이 리포의 커밋. 추적 중인 파일이 커밋과 다르면 뒤에 +dirty를 붙인다 (FR-10 재현)."""
+def simtrust_commit(root: Path = ROOT, untracked: bool = False) -> str:
+    """실행 기록용. 이 리포의 커밋. 추적 중인 파일이 커밋과 다르면 뒤에 +dirty를 붙인다 (FR-10 재현).
+    untracked=True면 추적 안 된 파일이 있어도 +dirty다(nouse46: 읽기 함수를 커밋 안 하고 돌리는 걸 막는다)."""
     try:
         head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True,
                               timeout=15).stdout.strip()
-        dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
-                               capture_output=True, text=True, timeout=15).stdout.strip()
+        status = ["git", "-C", str(root), "status", "--porcelain"] + ([] if untracked else ["--untracked-files=no"])
+        dirty = subprocess.run(status, capture_output=True, text=True, timeout=15).stdout.strip()
         return (head + ("+dirty" if dirty else "")) if head else "unknown"
     except Exception:
         return "unknown"
@@ -1303,7 +1343,8 @@ def summary_warnings(s: dict) -> list:
     """종료 코드는 안 바꾸지만 그냥 지나치면 측정값이 틀어지는 것들 (11/21 조용한 실패 점검 1·5번)."""
     out = []
     if (s.get("invalid_rate") or 0) > INVALID_RATE_WARN:
-        out.append(f"무효 에피소드가 {s['invalid_rate'] * 100:.1f}%다 (문턱 {INVALID_RATE_WARN * 100:.0f}%). "
+        unit = "무효 줄이" if s.get("check") == CHECK_NOUSE46 else "무효 에피소드가"
+        out.append(f"{unit} {s['invalid_rate'] * 100:.1f}%다 (문턱 {INVALID_RATE_WARN * 100:.0f}%). "
                    "조건마다 빠지는 비율이 다르면 일치율이 기운다. 원인을 보고 다시 돌릴지 정한다")
     if s.get("usage_missing"):
         out.append(f"사용량(usage)이 없는 실제 호출 {s['usage_missing']}회. 비용이 그만큼 덜 세어졌다")
@@ -1522,7 +1563,8 @@ def run_episodes(ctx: dict, todo: list, one) -> tuple:
 # ---------------------------------------------------------------------------
 
 def run_check_episode(ctx: dict, unit: dict, repeat: int):
-    """페르소나에게 시작 안내와 화면 없이 폼 2-6만 묻는다. 매번 새 에이전트다(계획 2장)."""
+    """페르소나에게 시작 안내와 화면 없이 점검 질문 하나만 묻는다. 매번 새 에이전트다(두 계획 2장).
+    used6m은 폼 2-6, nouse46은 폼 4-6(기능 4개 한 번에)."""
     from tinytroupe.clients import force_api_cache
 
     st = _STATE
@@ -1531,29 +1573,38 @@ def run_check_episode(ctx: dict, unit: dict, repeat: int):
     st.requests = []
     pid = unit["persona_id"]
     run_id = f"{ctx['batch_id']}_{pid}_r{repeat}"
+    check = ctx["check"]
+    qid = CHECK_QUESTION_IDS[check]
 
     cache_file = None
     if ctx["cfg"]["cache"]:
-        # 본실험 캐시 폴더(서비스_플랫폼_조건_모델)와 겹치지 않게 used6m_으로 시작하는 폴더를 쓴다
-        cache_file = ctx["cache_dir"] / f"{CHECK_USED6M}_c{ctx['condition']}_{ctx['model_tag']}" / f"{pid}_r{repeat}.json"
+        # 본실험 캐시 폴더(서비스_플랫폼_조건_모델)와 겹치지 않게 점검 이름(used6m_, nouse46_)으로 시작하는 폴더를 쓴다
+        cache_file = ctx["cache_dir"] / f"{check}_c{ctx['condition']}_{ctx['model_tag']}" / f"{pid}_r{repeat}.json"
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         force_api_cache(True, str(cache_file))
     else:
         force_api_cache(False)
 
-    answers, choice, abort, error_detail = [], None, None, None
+    answers, choice, picks, abort, error_detail = [], None, None, None, None
     started = time.time()
     try:
         agent = build_agent(ctx["condition"], unit, ctx["cfg"]["neutral_agent_name"])
-        # 답이 "있다"나 "없다"로 시작하지 않으면 같은 질문을 한 번 더 묻는다(계획 2장 답 읽기)
+        # 못 읽으면 같은 에이전트에게 같은 질문을 한 번 더 묻는다(두 계획 2장 답 읽기)
         for attempt in (1, 2):
             actions = agent.listen_and_act(ctx["question"], return_actions=True, communication_display=False)
-            entry = {"question_id": CHECK_QUESTION, "attempt": attempt}
+            entry = {"question_id": qid, "attempt": attempt}
             entry.update(split_actions(actions))
             answers.append(entry)
-            choice = read_choice(entry["talk"])
-            if choice:
-                break
+            if check == CHECK_USED6M:
+                choice = read_choice(entry["talk"])
+                if choice:
+                    break
+            else:
+                # TALK만 읽는다(행동 사이는 빈 줄). 첫 답에서 읽힌 기능은 첫 답, 못 읽은 기능만 둘째 답에서 (read_nouse46.py)
+                now = rn46.read_picks(rn46.talk_text(entry["actions"]), ctx["feature_ids"], ctx["options"])
+                picks = now if picks is None else rn46.merge_attempts(picks, now)
+                if not rn46.missing(picks):
+                    break
     except AbortRun as e:
         abort = e
     except KeyboardInterrupt:
@@ -1567,7 +1618,7 @@ def run_check_episode(ctx: dict, unit: dict, repeat: int):
     meta = {
         "run_id": run_id,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
-        "check": CHECK_USED6M,
+        "check": check,
         "provider": ctx["provider"],
         "base_url": ctx["base_url"] or None,
         "model": ctx["model"],
@@ -1613,7 +1664,7 @@ def run_check_episode(ctx: dict, unit: dict, repeat: int):
         line = {
             "run_id": run_id,
             "batch_id": ctx["batch_id"],
-            "check": CHECK_USED6M,
+            "check": check,
             "condition": ctx["condition"],
             "persona_id": pid,
             # 묶음을 나눌 때 쓴다(계획 2장: 나이는 페르소나 age로 22세 이하 / 23세 이상)
@@ -1623,25 +1674,36 @@ def run_check_episode(ctx: dict, unit: dict, repeat: int):
             "provider": ctx["provider"],
             "model": ctx["model"],
             "status": "성공",
-            "choice": choice,  # "있다" / "없다" / None(두 번 다 아니면 무효)
             "attempts": len(answers),
             "answers": answers,
         }
+        if check == CHECK_USED6M:
+            line["choice"] = choice  # "있다" / "없다" / None(두 번 다 아니면 무효)
+        else:
+            # 기능마다 읽은 보기. 빈 목록은 무효 줄. 판정 스크립트가 TALK를 같은 함수로 다시 읽어 맞춰 본다
+            line["picks"] = picks
+            line["invalid_features"] = rn46.missing(picks)
+            # 판정 스크립트가 같은 코드·같은 질문으로 돌았는지 확인한다(+dirty 없음, 질문 해시 하나)
+            line["simtrust_commit"] = ctx["simtrust_commit"]
+            line["question_sha256"] = ctx["question_sha256"]
         ctx["raw_path"].parent.mkdir(parents=True, exist_ok=True)
         with ctx["raw_path"].open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
 
-    return {"run_id": run_id, "ok": abort is None, "elapsed": elapsed, "abort": abort, "choice": choice,
-            "attempts": len(answers)}
+    out = {"run_id": run_id, "ok": abort is None, "elapsed": elapsed, "abort": abort, "choice": choice,
+           "attempts": len(answers)}
+    if check == CHECK_NOUSE46:
+        n_invalid = len(rn46.missing(picks)) if picks is not None else len(ctx["feature_ids"])
+        out.update(lines_read=len(ctx["feature_ids"]) - n_invalid, lines_invalid=n_invalid)
+    return out
 
 
 def summarize_check(ctx: dict, episodes: list, exit_code: int) -> dict:
     t = _STATE.totals
     ok = [e for e in episodes if e["ok"]]
-    count = Counter(e["choice"] or "무효" for e in ok)
-    return {
+    s = {
         "batch_id": ctx["batch_id"],
-        "check": CHECK_USED6M,
+        "check": ctx["check"],
         "condition": ctx["condition"],
         "seed": ctx["seed"],
         "provider": ctx["provider"],
@@ -1651,8 +1713,20 @@ def summarize_check(ctx: dict, episodes: list, exit_code: int) -> dict:
         "episodes_skipped": ctx["episodes_skipped"],
         "episodes_run": len(episodes),
         "episodes_ok": len(ok),
+    }
+    if ctx["check"] == CHECK_USED6M:
+        count = Counter(e["choice"] or "무효" for e in ok)
         # 이번에 돈 에피소드만 센다. 묶음별 비율과 가중은 분석 단계에서 점검 원시 응답 전체로 낸다
-        "answers": {k: count.get(k, 0) for k in (*CHECK_CHOICES, "무효")},
+        s["answers"] = {k: count.get(k, 0) for k in (*CHECK_CHOICES, "무효")}
+        # 무효 답 비율. 유효 답(있다·없다)만 분모에 들어가서, 많으면 남은 답이 한쪽으로 기울 수 있다
+        invalid_rate = round(count.get("무효", 0) / len(ok), 3) if ok else None
+    else:
+        # 보기별 숫자는 찍지 않는다. 읽은 줄과 무효 줄 수만 (무관심보기점검_계획.md 2장)
+        read, bad = sum(e["lines_read"] for e in ok), sum(e["lines_invalid"] for e in ok)
+        s["lines"] = {"읽음": read, "무효": bad}
+        invalid_rate = round(bad / (read + bad), 3) if (read + bad) else None
+    return {
+        **s,
         "asked_twice": sum(1 for e in ok if e["attempts"] > 1),
         "calls_real": t["calls_real"],
         "calls_cached": t["calls_cached"],
@@ -1665,8 +1739,7 @@ def summarize_check(ctx: dict, episodes: list, exit_code: int) -> dict:
         "token_cap": _STATE.token_cap,
         "failure_rate": round((len(episodes) - len(ok)) / len(episodes), 3) if episodes else None,
         "action_truncations": t["truncated"],
-        # 무효 답 비율. 유효 답(있다·없다)만 분모에 들어가서, 많으면 남은 답이 한쪽으로 기울 수 있다
-        "invalid_rate": round(count.get("무효", 0) / len(ok), 3) if ok else None,
+        "invalid_rate": invalid_rate,
         "usage_missing": t["usage_missing"],
         "output_token_weight": _STATE.output_weight,
         "elapsed_sec": round(sum(e["elapsed"] for e in episodes), 1),
@@ -1678,8 +1751,12 @@ def print_summary_check(s: dict) -> None:
     print(f"[점검 요약] {s['batch_id']}  종료 코드 {s['exit_code']}")
     print(f"  에피소드     : 성공 {s['episodes_ok']} / 실행 {s['episodes_run']} / 계획 {s['episodes_planned']}"
           f" (이미 있어서 건너뜀 {s['episodes_skipped']})")
-    a = s["answers"]
-    print(f"  답           : 있다 {a['있다']}, 없다 {a['없다']}, 무효 {a['무효']} (다시 물은 에피소드 {s['asked_twice']})")
+    if s["check"] == CHECK_USED6M:
+        a = s["answers"]
+        print(f"  답           : 있다 {a['있다']}, 없다 {a['없다']}, 무효 {a['무효']} (다시 물은 에피소드 {s['asked_twice']})")
+    else:
+        n = s["lines"]
+        print(f"  기능 줄      : 읽음 {n['읽음']}, 무효 {n['무효']} (다시 물은 에피소드 {s['asked_twice']})")
     print(f"  호출         : 실제 {s['calls_real']}회, 캐시 {s['calls_cached']}회")
     print(f"  토큰         : 이번 {s['tokens_total']:,}, 누적 {s['tokens_cumulative']:,} / 상한 {s['token_cap']:,}")
     rate = "-" if s["failure_rate"] is None else f"{s['failure_rate'] * 100:.1f}%"
@@ -1691,17 +1768,24 @@ def print_summary_check(s: dict) -> None:
 
 
 def run_check(args, root: Path) -> int:
-    """무관심 재현 점검. 설정 파일은 본실험 것을 그대로 쓴다(모델·설정을 같게, 계획 2장).
-    스냅샷 칸은 읽지 않는다. 원시 응답과 캐시는 본실험과 따로, 실행 기록 폴더는 같이 쓴다(비용 상한 합산)."""
+    """점검 모드(used6m: 무관심 재현 점검, nouse46: 무관심 보기 점검). 스냅샷 칸은 읽지 않는다.
+    원시 응답과 캐시는 본실험과 따로 둔다. 실행 기록 폴더(meta_dir)는 설정 파일을 따른다.
+    used6m은 본실험 설정을 그대로 써서 본실험과 같이 쓰고(비용 상한 합산), nouse46 설정은 runs/explore3/meta를 따로 쓴다."""
     global _STATE
 
+    check = args.check
+    qid = CHECK_QUESTION_IDS[check]
     config_path = root / args.config
     cfg = load_json(config_path, "실행 설정")
     problems = validate_config(cfg)
     if problems:
         raise Stop(EXIT_INPUT, "실행 설정 검증 실패\n  - " + "\n  - ".join(problems))
     protocol_dir = root / cfg["protocol_dir"]
-    question, problems = load_check_question(protocol_dir)
+    feature_ids, options = [], []
+    if check == CHECK_USED6M:
+        question, problems = load_check_question(protocol_dir)
+    else:
+        question, feature_ids, options, problems = load_nouse46_question(protocol_dir)
     if "{service}" in cfg["personas_dir"]:
         problems.append("점검 모드는 서비스가 없어서 personas_dir 에 {service} 를 쓸 수 없다")
     personas_dir = root / cfg["personas_dir"]
@@ -1712,16 +1796,18 @@ def run_check(args, root: Path) -> int:
         problems += persona_problems
     if problems:
         raise Stop(EXIT_INPUT, "입력 검증 실패\n  - " + "\n  - ".join(problems))
-    raw_path = check_raw_path(root / cfg["raw_responses_path"])
+    raw_path = check_raw_path(root / cfg["raw_responses_path"], check)
     done = recorded_episodes(raw_path, CHECK_EPISODE_KEY)
 
     provider, base_url = check_env(root)
     tokens_before = previous_tokens(root / cfg["meta_dir"], provider, cfg["output_token_weight"])
-    model, max_completion_tokens, batch_id = setup_tinytroupe(cfg, root, provider,
-                                                              f"{CHECK_USED6M}_c{args.condition}")
+    model, max_completion_tokens, batch_id = setup_tinytroupe(cfg, root, provider, f"{check}_c{args.condition}")
     ctx = {
         "root": root,
         "cfg": cfg,
+        "check": check,
+        "feature_ids": feature_ids,
+        "options": options,
         "condition": args.condition,
         "seed": args.seed,
         "batch_id": batch_id,
@@ -1731,9 +1817,10 @@ def run_check(args, root: Path) -> int:
         "model_tag": model_tag(model),
         "max_completion_tokens": max_completion_tokens,
         "tinytroupe_commit": tinytroupe_commit(),
-        "simtrust_commit": simtrust_commit(root),
+        "simtrust_commit": simtrust_commit(root, untracked=(check == CHECK_NOUSE46)),
         "question": question,
-        "question_file": _rel(protocol_dir / "questions" / f"{CHECK_QUESTION}.txt", root),
+        "question_sha256": hashlib.sha256(question.encode("utf-8")).hexdigest(),
+        "question_file": _rel(protocol_dir / "questions" / f"{qid}.txt", root),
         "config_file": _rel(config_path, root),
         "raw_path": raw_path,
         "meta_dir": root / cfg["meta_dir"],
@@ -1742,9 +1829,9 @@ def run_check(args, root: Path) -> int:
     }
     _STATE = RunState(cfg["token_cap"], cfg["empty_retries"], tokens_before, cfg["output_token_weight"])
     print(f"[점검] {batch_id}: {provider}/{model}, 조건 {args.condition}, 페르소나 {len(personas)} x 반복 {args.repeat}, "
-          f"폼 2-6 한 문항")
+          f"{'폼 2-6' if check == CHECK_USED6M else '폼 4-6(기능 4개)'} 한 문항")
 
-    same = {"check": CHECK_USED6M, "condition": args.condition, "provider": provider, "model": model,
+    same = {"check": check, "condition": args.condition, "provider": provider, "model": model,
             "protocol_version": cfg["protocol_version"]}
     plan = [(unit, repeat) for unit in personas for repeat in range(1, args.repeat + 1)]
     todo = [(unit, repeat) for unit, repeat in plan
