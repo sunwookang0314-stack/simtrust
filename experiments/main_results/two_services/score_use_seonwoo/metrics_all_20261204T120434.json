@@ -1,0 +1,10025 @@
+{
+ "run_id": "score_all_20261204T120434_8444",
+ "created_at": "2026-12-04T12:04:34",
+ "python": "3.13.13",
+ "inputs": {
+  "human": {
+   "path": "private/human/coded/human_codes_두대조서비스_20261202T232742.csv",
+   "sha256": "c1d6031961e34699c22e421ffbc725563f8813e16ac2f4a77c750aa3d1d6aaa8"
+  },
+  "ai": {
+   "path": "runs/main/final_20261202T232741/ai_use_seonwoo/ai_codes_20261202T232742.csv",
+   "sha256": "ee9bfe82f262fa7f7229b88361ce1ed6f91db8bdbebb9ccd389d045ccf527160"
+  },
+  "rules": {
+   "path": "configs/rules.v1.json",
+   "sha256": "9c7d2c3f550e23152c78ad61521337cf966e1c6ba1cbd30740ef51c1da1e21de"
+  },
+  "codebook": {
+   "path": "private/main/판정결과/코드북_v1.0_11ca239.csv",
+   "sha256": "c3fc7df04db2a5f85cfea9fed4df8fbde6001ff8d34981cfce3ae0f85e12c2d9"
+  }
+ },
+ "service_filter": null,
+ "rules": {
+  "rules_version": "v1.0",
+  "frozen": true,
+  "frozen_at": "2026-11-24",
+  "note": "Frozen rules for the main judgment. Copied from rules.draft.json and changed only where docs/measurement/사전등록_v1.md decided (change log 11/16, 11/19, 11/24). rules.draft.json stays as the draft that the v2 simulation (result_v2.json), tests and demo sample were run with. Frozen before the AI judge sheet was coded and before the main results were computed.",
+  "_frozen_from": "Changes from rules.draft.json: method anchors -> fixed (fixed_70 chosen by v2, 11/19); cell_keys drop service (services pooled, 11/16 and section 6); reference_kinds adds use (D6, 11/24); sensitivity: fixed_70 removed (now main), anchors_95 added (v2 candidate 'main').",
+  "cell_keys": [
+   "feature_id",
+   "kind"
+  ],
+  "_cell_keys": "Pooled judgment (사전등록 v1 section 6, change log 11/16): services are merged, so the cell is feature x kind. Platform cells are reference only (platform_reference).",
+  "platform_reference": true,
+  "_platform_reference": "Also report per-platform cells as reference only, for platforms with at least min_humans respondents. Not counted in the verdict summary.",
+  "min_humans": 5,
+  "method": "fixed",
+  "metrics": [
+   "precision",
+   "recall"
+  ],
+  "level": 0.95,
+  "resamples": 1000,
+  "seed": 20261105,
+  "fixed": {
+   "trust": 0.7,
+   "reference": 0.5
+  },
+  "reason_min_humans": 1,
+  "ai_drop_codes": [
+   "-"
+  ],
+  "sensitivity": [
+   {
+    "name": "anchors_95",
+    "method": "anchors",
+    "level": 0.95
+   },
+   {
+    "name": "anchors_90",
+    "method": "anchors",
+    "level": 0.9
+   },
+   {
+    "name": "fixed_60",
+    "method": "fixed",
+    "trust": 0.6,
+    "reference": 0.4
+   },
+   {
+    "name": "fixed_80",
+    "method": "fixed",
+    "trust": 0.8,
+    "reference": 0.6
+   },
+   {
+    "name": "gate_fixed_70",
+    "method": "gate",
+    "trust": 0.7,
+    "reference": 0.5
+   },
+   {
+    "name": "main_dist",
+    "method": "anchors",
+    "level": 0.95,
+    "metrics": [
+     "precision",
+     "recall",
+     "dist"
+    ],
+    "perm": [
+     "dist"
+    ]
+   },
+   {
+    "name": "main_rank",
+    "method": "anchors",
+    "level": 0.95,
+    "metrics": [
+     "precision",
+     "recall",
+     "rank"
+    ],
+    "perm": [
+     "rank"
+    ]
+   },
+   {
+    "name": "ladder_50",
+    "method": "ladder",
+    "level": 0.95,
+    "must_beat": [
+     "wrong50",
+     "common_only",
+     "reversed",
+     "floor"
+    ]
+   }
+  ],
+  "_gate_fixed_70": "Floor check first, then fixed 70%/50% on pooled values. Definition fixed in docs/measurement/사전등록_v1.md section 2.",
+  "_main_dist": "main plus distribution similarity (1 - Jensen-Shannon divergence, base 2) on reason counts. Stratified permutation test (platform as block, all humans vs all AI personas): p >= 0.05 for dist. Added in docs/measurement/사전등록_v1.1_추가.md.",
+  "_main_rank": "main plus rank agreement (Spearman, average ranks for ties) on reason counts. Same permutation test with rank as the statistic. Added in docs/measurement/사전등록_v1.1_추가.md.",
+  "_ladder_50": "Decoy ladder. Decoy AIs are built from the cell's own human answers (50% wrong reasons, common reasons only, reversed order) plus the same AI's answers to other features. Trust needs both: no evidence the AI differs from humans (stratified permutation, min-p over four metrics, p >= 0.05) and the AI clearly beats every must_beat decoy (p < 0.05). Needs the codebook for common codes. Added in docs/measurement/사전등록_v1.2_추가.md.",
+  "ladder": {
+   "decoy_draws": 500,
+   "rungs": true
+  },
+  "_ladder": "Draws per decoy kind (permutations use resamples). rungs: also report the 25/50/75% wrong-reason decoys. Report only, verdicts do not change.",
+  "coverage_target": 0.9,
+  "_coverage_target": "Report only. Sample coverage per cell (Chao et al. 2014, incidence data) and respondents needed to reach this coverage.",
+  "human_equivalent": {
+   "draws": 200
+  },
+  "_human_equivalent": "Report only. How many humans the AI sample is worth in distribution similarity. 0 draws turns it off.",
+  "stability": {
+   "start": 3,
+   "step": 2,
+   "draws": 200,
+   "tolerance": 0.05
+  },
+  "saturation": {
+   "group_keys": [
+    "service"
+   ],
+   "min_respondents": 15,
+   "run": 3,
+   "max_new": 1
+  },
+  "_method": "fixed_70 chosen by the v2 simulation (사전등록 v1 change log 11/19): both precision and recall >= trust -> trust, both >= reference -> reference. T=90 per service; pooled minimum 80.",
+  "reference_kinds": [
+   "nouse_quit",
+   "use"
+  ],
+  "_reference_kinds": "Cells of these kinds are computed and printed separately but not counted in the verdict summary. use added 11/24 (Kang Sunwoo, PR #54 comment, D6): v2 simulated nouse cells only, and AI first impressions differ from 4-4 experience.",
+  "_reason_min_humans": "1, decided 11/24 (Kang Sunwoo, PR #54 comment). Only marks the reasons table.",
+  "_anchors_95": "The v2 candidate named 'main' (two anchors, 95%). Reported as sensitivity after fixed_70 became main."
+ },
+ "rules_frozen": true,
+ "conditions": [
+  0,
+  1,
+  2
+ ],
+ "dropped_ai_rows": 7,
+ "coverage": {
+  "both": 8,
+  "human_only": 3,
+  "ai_only": 0
+ },
+ "codebook": {
+  "codes": 33,
+  "common": 10,
+  "ai_codes_not_in_codebook": 0,
+  "excluded_codes": {
+   "human": {
+    "C07": 2,
+    "U05": 1
+   },
+   "ai": {}
+  },
+  "other_codes": {
+   "human": {},
+   "ai": {
+    "C98": 1
+   }
+  }
+ },
+ "summary": {
+  "verdicts": {
+   "0": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 1,
+    "계산 불가": 2
+   },
+   "1": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 1,
+    "계산 불가": 2
+   },
+   "2": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 1,
+    "자료 부족": 1,
+    "계산 불가": 1
+   }
+  },
+  "mean": {
+   "0": {
+    "precision": null,
+    "recall": 0.0
+   },
+   "1": {
+    "precision": null,
+    "recall": 0.0
+   },
+   "2": {
+    "precision": 0.3333,
+    "recall": 0.25
+   }
+  },
+  "mean_nocommon": {
+   "0": {
+    "precision": null,
+    "recall": null
+   },
+   "1": {
+    "precision": null,
+    "recall": null
+   },
+   "2": {
+    "precision": 0.0,
+    "recall": null
+   }
+  },
+  "above_condition0": {
+   "1": {
+    "higher": 0,
+    "same": 0,
+    "lower": 0
+   },
+   "2": {
+    "higher": 0,
+    "same": 0,
+    "lower": 0
+   }
+  },
+  "sensitivity_changed": {
+   "anchors_95": 0,
+   "anchors_90": 0,
+   "fixed_60": 0,
+   "fixed_80": 0,
+   "gate_fixed_70": 0,
+   "main_dist": 0,
+   "main_rank": 0,
+   "ladder_50": 1
+  },
+  "quit_reference": {
+   "0": {
+    "믿고 써도 됨": 0,
+    "참고용": 1,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 3,
+    "계산 불가": 0
+   },
+   "1": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 1,
+    "자료 부족": 3,
+    "계산 불가": 0
+   },
+   "2": {
+    "믿고 써도 됨": 0,
+    "참고용": 1,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 3,
+    "계산 불가": 0
+   }
+  },
+  "use_reference": {
+   "0": {
+    "믿고 써도 됨": 1,
+    "참고용": 0,
+    "사람에게 물어볼 것": 2,
+    "자료 부족": 1,
+    "계산 불가": 0
+   },
+   "1": {
+    "믿고 써도 됨": 1,
+    "참고용": 0,
+    "사람에게 물어볼 것": 2,
+    "자료 부족": 1,
+    "계산 불가": 0
+   },
+   "2": {
+    "믿고 써도 됨": 0,
+    "참고용": 1,
+    "사람에게 물어볼 것": 2,
+    "자료 부족": 1,
+    "계산 불가": 0
+   }
+  },
+  "platform_reference": {
+   "0": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 0,
+    "계산 불가": 1
+   },
+   "1": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 0,
+    "자료 부족": 0,
+    "계산 불가": 1
+   },
+   "2": {
+    "믿고 써도 됨": 0,
+    "참고용": 0,
+    "사람에게 물어볼 것": 1,
+    "자료 부족": 0,
+    "계산 불가": 0
+   }
+  },
+  "ai_platform_short_cells": 3,
+  "cells": 33,
+  "ai_personas_below_min_cells": 3
+ },
+ "saturation": [
+  {
+   "service": "campuspick",
+   "respondents": 2,
+   "reasons": 3,
+   "new_per_respondent": [
+    1,
+    2
+   ],
+   "saturated_at": null
+  },
+  {
+   "service": "linkareer",
+   "respondents": 11,
+   "reasons": 19,
+   "new_per_respondent": [
+    2,
+    2,
+    3,
+    0,
+    0,
+    0,
+    3,
+    6,
+    1,
+    1,
+    1
+   ],
+   "saturated_at": null
+  }
+ ],
+ "cells": [
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F1",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 12,
+   "n_humans_app": 5,
+   "n_humans_web": 7,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 160,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 12,
+    "incidences": 10,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 6,
+    "ai_similarity": 1.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ],
+     [
+      4,
+      1.0
+     ],
+     [
+      5,
+      1.0
+     ],
+     [
+      6,
+      1.0
+     ]
+    ],
+    "n_equiv": 6,
+    "bound": "above"
+   },
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 9,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 11,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 12,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 160,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-01",
+      "app:C0-02",
+      "app:C0-02",
+      "app:C0-03",
+      "app:C0-03",
+      "app:C0-04",
+      "app:C0-04",
+      "app:C0-05",
+      "app:C0-05",
+      "app:C0-06",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-08",
+      "app:C0-09",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-10",
+      "app:C0-11",
+      "app:C0-11",
+      "app:C0-12",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-13",
+      "app:C0-14",
+      "app:C0-14",
+      "app:C0-15",
+      "app:C0-15",
+      "app:C0-16",
+      "app:C0-16",
+      "app:C0-17",
+      "app:C0-17",
+      "app:C0-18",
+      "app:C0-18",
+      "app:C0-19",
+      "app:C0-19",
+      "app:C0-20",
+      "app:C0-20",
+      "app:C0-21",
+      "app:C0-21",
+      "app:C0-22",
+      "app:C0-22",
+      "app:C0-23",
+      "app:C0-23",
+      "app:C0-24",
+      "app:C0-24",
+      "app:C0-25",
+      "app:C0-25",
+      "app:C0-26",
+      "app:C0-26",
+      "app:C0-27",
+      "app:C0-27",
+      "app:C0-28",
+      "app:C0-28",
+      "app:C0-29",
+      "app:C0-29",
+      "app:C0-30",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-32",
+      "app:C0-33",
+      "app:C0-33",
+      "app:C0-34",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-37",
+      "app:C0-38",
+      "app:C0-38",
+      "app:C0-39",
+      "app:C0-39",
+      "app:C0-40",
+      "app:C0-40",
+      "web:C0-01",
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-22",
+      "web:C0-22",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-28",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-30",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-32",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-37",
+      "web:C0-37",
+      "web:C0-38",
+      "web:C0-38",
+      "web:C0-39",
+      "web:C0-39",
+      "web:C0-40",
+      "web:C0-40"
+     ],
+     "human_count": 10,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.7746
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F2",
+   "kind": "nouse",
+   "n_humans": 5,
+   "n_humans_app": 1,
+   "n_humans_web": 4,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.4857,
+    "respondents": 5,
+    "incidences": 5,
+    "q1": 3,
+    "q2": 1,
+    "target": 0.9,
+    "need": 16,
+    "need_reliable": false
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      0.5
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.4512
+     ],
+     "floor_interval": [
+      0.2874,
+      0.6887
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": [
+      -0.7071,
+      -0.5
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F2",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F2",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 4,
+   "n_humans_web": 3,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F2-U01",
+    "F2-U02",
+    "U02"
+   ],
+   "ai_personas": 160,
+   "human_codes": 2,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.000999000999000999,
+    "rank": 0.000999000999000999
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 4,
+    "q1": 1,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.8091
+     ],
+     [
+      2,
+      0.8091
+     ],
+     [
+      3,
+      0.8091
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3083,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 0.7432
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.6325
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.5
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F2-U01",
+     "ai_episodes_with_code": 104,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-02",
+      "app:C0-03",
+      "app:C0-03",
+      "app:C0-05",
+      "app:C0-05",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-11",
+      "app:C0-11",
+      "app:C0-12",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-13",
+      "app:C0-14",
+      "app:C0-14",
+      "app:C0-15",
+      "app:C0-16",
+      "app:C0-16",
+      "app:C0-17",
+      "app:C0-18",
+      "app:C0-18",
+      "app:C0-19",
+      "app:C0-21",
+      "app:C0-23",
+      "app:C0-23",
+      "app:C0-25",
+      "app:C0-26",
+      "app:C0-26",
+      "app:C0-27",
+      "app:C0-27",
+      "app:C0-29",
+      "app:C0-29",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-33",
+      "app:C0-33",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-37",
+      "app:C0-39",
+      "app:C0-39",
+      "app:C0-40",
+      "app:C0-40",
+      "web:C0-02",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-22",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-28",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-31",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-38",
+      "web:C0-38",
+      "web:C0-39",
+      "web:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F2-U02",
+     "ai_episodes_with_code": 37,
+     "ai_personas": [
+      "app:C0-02",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-10",
+      "app:C0-15",
+      "app:C0-17",
+      "app:C0-20",
+      "app:C0-22",
+      "app:C0-24",
+      "app:C0-28",
+      "app:C0-28",
+      "app:C0-32",
+      "app:C0-35",
+      "app:C0-38",
+      "app:C0-38",
+      "web:C0-01",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-12",
+      "web:C0-16",
+      "web:C0-20",
+      "web:C0-22",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-30",
+      "web:C0-30",
+      "web:C0-32",
+      "web:C0-34",
+      "web:C0-37",
+      "web:C0-39"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 19,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-04",
+      "app:C0-04",
+      "app:C0-06",
+      "app:C0-09",
+      "app:C0-19",
+      "app:C0-20",
+      "app:C0-21",
+      "app:C0-22",
+      "app:C0-24",
+      "app:C0-25",
+      "app:C0-30",
+      "app:C0-34",
+      "web:C0-01",
+      "web:C0-07",
+      "web:C0-11",
+      "web:C0-19",
+      "web:C0-37",
+      "web:C0-40"
+     ],
+     "human_count": 3,
+     "common": true,
+     "passed": true
+    }
+   ],
+   "missed": [
+    {
+     "code": "U03",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 0.5,
+     "dist": 0.25,
+     "rank": -0.7379
+    },
+    "p_human": 0.001,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 1.0,
+     "common_only": 1.0,
+     "reversed": 0.002,
+     "floor": 0.3413
+    },
+    "lost": [
+     "common_only",
+     "wrong50",
+     "floor"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 0.5,
+   "dist": 0.25,
+   "rank": -0.7379,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.6887,
+      0.8091
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.866,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 7,
+   "n_humans_app": 1,
+   "n_humans_web": 6,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.925,
+    "respondents": 7,
+    "incidences": 8,
+    "q1": 1,
+    "q2": 2,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 3,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      0.5
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.8735
+     ],
+     "floor_interval": [
+      0.25,
+      0.6887
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.8889,
+      0.3333
+     ],
+     "floor_interval": [
+      -0.7826,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F3",
+   "kind": "nouse_quit",
+   "n_humans": 3,
+   "n_humans_app": 3,
+   "n_humans_web": 0,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 3,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.6667,
+    "respondents": 3,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "F3-01",
+     "human_count": 1,
+     "common": false
+    },
+    {
+     "code": "F3-04",
+     "human_count": 1,
+     "common": false
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": 0.0,
+    "ai_codes": 0,
+    "human_codes": 2
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      0.25
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.3333,
+      0.5
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": [
+      0.2874,
+      0.3875
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.866,
+      -0.5
+     ],
+     "floor_interval": [
+      -0.7071,
+      -0.3953
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F3",
+   "kind": "use",
+   "n_humans": 2,
+   "n_humans_app": 0,
+   "n_humans_web": 2,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "U02"
+   ],
+   "ai_personas": 160,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 160,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-01",
+      "app:C0-02",
+      "app:C0-02",
+      "app:C0-03",
+      "app:C0-03",
+      "app:C0-04",
+      "app:C0-04",
+      "app:C0-05",
+      "app:C0-05",
+      "app:C0-06",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-08",
+      "app:C0-09",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-10",
+      "app:C0-11",
+      "app:C0-11",
+      "app:C0-12",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-13",
+      "app:C0-14",
+      "app:C0-14",
+      "app:C0-15",
+      "app:C0-15",
+      "app:C0-16",
+      "app:C0-16",
+      "app:C0-17",
+      "app:C0-17",
+      "app:C0-18",
+      "app:C0-18",
+      "app:C0-19",
+      "app:C0-19",
+      "app:C0-20",
+      "app:C0-20",
+      "app:C0-21",
+      "app:C0-21",
+      "app:C0-22",
+      "app:C0-22",
+      "app:C0-23",
+      "app:C0-23",
+      "app:C0-24",
+      "app:C0-24",
+      "app:C0-25",
+      "app:C0-25",
+      "app:C0-26",
+      "app:C0-26",
+      "app:C0-27",
+      "app:C0-27",
+      "app:C0-28",
+      "app:C0-28",
+      "app:C0-29",
+      "app:C0-29",
+      "app:C0-30",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-32",
+      "app:C0-33",
+      "app:C0-33",
+      "app:C0-34",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-37",
+      "app:C0-38",
+      "app:C0-38",
+      "app:C0-39",
+      "app:C0-39",
+      "app:C0-40",
+      "app:C0-40",
+      "web:C0-01",
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-22",
+      "web:C0-22",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-28",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-30",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-32",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-37",
+      "web:C0-37",
+      "web:C0-38",
+      "web:C0-38",
+      "web:C0-39",
+      "web:C0-39",
+      "web:C0-40",
+      "web:C0-40"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": null,
+   "precision": 0.0,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": null,
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F4",
+   "kind": "nouse",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 1,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "F4-01",
+    "F4-03"
+   ],
+   "ai_personas": 1,
+   "human_codes": 2,
+   "matched": 0,
+   "floor_partners": 0,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": 1.0
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-03",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": 0.0,
+   "recall": 0.0,
+   "dist": 0.0,
+   "rank": -1.0,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F4",
+   "kind": "nouse_quit",
+   "n_humans": 5,
+   "n_humans_app": 3,
+   "n_humans_web": 2,
+   "ai_episodes": 1,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "F4-01",
+    "F4-03"
+   ],
+   "ai_personas": 1,
+   "human_codes": 3,
+   "matched": 2,
+   "floor_partners": 0,
+   "ai_platform_short": 1000,
+   "perm": {
+    "dist": 1.0,
+    "rank": 0.6805736636245111
+   },
+   "coverage": {
+    "estimate": 0.6,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": false
+   },
+   "human_equivalent": {
+    "ai_size": 2,
+    "ai_similarity": 0.4512,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.0
+     ],
+     [
+      2,
+      0.5
+     ]
+    ],
+    "n_equiv": 1.9,
+    "bound": null
+   },
+   "verdict": "참고용",
+   "sensitivity": {
+    "anchors_95": "참고용",
+    "anchors_90": "참고용",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "참고용",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "참고용"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3825,
+      "precision_interval": [
+       0.25,
+       0.5
+      ],
+      "recall_mean": 0.7383
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 0.6667
+     }
+    ],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 2,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "F4-03",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C03",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.5,
+     "recall": 0.6667,
+     "dist": 0.5944,
+     "rank": -0.1863
+    },
+    "p_human": 0.7453,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": 0.002,
+     "reversed": 0.002,
+     "floor": null
+    },
+    "lost": [],
+    "why": "비교할 다른 기능 없음",
+    "wrong_below": 25
+   },
+   "precision": 0.5,
+   "recall": 0.6667,
+   "dist": 0.5944,
+   "rank": -0.1863,
+   "nocommon": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "ai_codes": 2,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.25,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": 0.6667,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": 0.4512,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": -0.4082,
+     "human_interval": [
+      -1.0,
+      -0.5
+     ],
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 0,
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 6,
+   "n_humans_app": 1,
+   "n_humans_web": 5,
+   "ai_episodes": 159,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 159,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.001998001998001998,
+    "rank": 0.007992007992007992
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 6,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.5409,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "참고용",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.32,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 6,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 100,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-01",
+      "app:C0-02",
+      "app:C0-04",
+      "app:C0-05",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-08",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-14",
+      "app:C0-14",
+      "app:C0-15",
+      "app:C0-15",
+      "app:C0-16",
+      "app:C0-16",
+      "app:C0-17",
+      "app:C0-17",
+      "app:C0-18",
+      "app:C0-18",
+      "app:C0-20",
+      "app:C0-21",
+      "app:C0-21",
+      "app:C0-22",
+      "app:C0-23",
+      "app:C0-24",
+      "app:C0-24",
+      "app:C0-25",
+      "app:C0-25",
+      "app:C0-27",
+      "app:C0-28",
+      "app:C0-29",
+      "app:C0-29",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-38",
+      "app:C0-38",
+      "app:C0-39",
+      "app:C0-39",
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-37",
+      "web:C0-39",
+      "web:C0-39",
+      "web:C0-40",
+      "web:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 3,
+     "ai_personas": [
+      "app:C0-14",
+      "web:C0-01",
+      "web:C0-15"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 59,
+     "ai_personas": [
+      "app:C0-02",
+      "app:C0-03",
+      "app:C0-03",
+      "app:C0-04",
+      "app:C0-05",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-11",
+      "app:C0-11",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-19",
+      "app:C0-19",
+      "app:C0-20",
+      "app:C0-22",
+      "app:C0-23",
+      "app:C0-26",
+      "app:C0-26",
+      "app:C0-27",
+      "app:C0-28",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-33",
+      "app:C0-33",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-40",
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-10",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-22",
+      "web:C0-22",
+      "web:C0-25",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-28",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-32",
+      "web:C0-34",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-37",
+      "web:C0-38",
+      "web:C0-38"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.571,
+     "rank": 0.0
+    },
+    "p_human": 0.004,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 0.98,
+     "wrong75": 0.0279,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": 75
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.571,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.5,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.5409,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.866
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F1",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 12,
+   "n_humans_app": 5,
+   "n_humans_web": 7,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 160,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 12,
+    "incidences": 10,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 6,
+    "ai_similarity": 1.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ],
+     [
+      4,
+      1.0
+     ],
+     [
+      5,
+      1.0
+     ],
+     [
+      6,
+      1.0
+     ]
+    ],
+    "n_equiv": 6,
+    "bound": "above"
+   },
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 9,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 11,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 12,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 160,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 10,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.7746
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F2",
+   "kind": "nouse",
+   "n_humans": 5,
+   "n_humans_app": 1,
+   "n_humans_web": 4,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.4857,
+    "respondents": 5,
+    "incidences": 5,
+    "q1": 3,
+    "q2": 1,
+    "target": 0.9,
+    "need": 16,
+    "need_reliable": false
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.6
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.4512
+     ],
+     "floor_interval": [
+      0.0,
+      0.743
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": [
+      -0.9798,
+      0.6667
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F2",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F2",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 4,
+   "n_humans_web": 3,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F2-U01",
+    "F2-U02",
+    "U02"
+   ],
+   "ai_personas": 160,
+   "human_codes": 2,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.000999000999000999,
+    "rank": 0.000999000999000999
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 4,
+    "q1": 1,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.6887
+     ],
+     [
+      2,
+      0.8091
+     ],
+     [
+      3,
+      0.8091
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.31,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 0.7473
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.61
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.5
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F2-U01",
+     "ai_episodes_with_code": 96,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-07",
+      "app:J-08",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-03",
+      "app:W-04",
+      "app:W-06",
+      "app:W-08",
+      "app:W-09",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-06",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:W-01",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F2-U02",
+     "ai_episodes_with_code": 43,
+     "ai_personas": [
+      "app:J-02",
+      "app:J-06",
+      "app:J-07",
+      "app:J-08",
+      "app:J-09",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-04",
+      "app:S1-07",
+      "app:S1-09",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-03",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-10",
+      "app:W-02",
+      "app:W-03",
+      "app:W-04",
+      "app:W-05",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "web:J-03",
+      "web:J-03",
+      "web:J-07",
+      "web:J-09",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-05",
+      "web:S1-09",
+      "web:S2-02",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-02",
+      "web:W-04",
+      "web:W-04",
+      "web:W-07"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 21,
+     "ai_personas": [
+      "app:S1-06",
+      "app:S1-08",
+      "app:S1-10",
+      "app:S2-04",
+      "app:S2-08",
+      "app:S2-09",
+      "app:W-05",
+      "app:W-09",
+      "app:W-10",
+      "web:J-05",
+      "web:J-06",
+      "web:J-09",
+      "web:J-10",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-07",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-07",
+      "web:W-09",
+      "web:W-10"
+     ],
+     "human_count": 3,
+     "common": true,
+     "passed": true
+    }
+   ],
+   "missed": [
+    {
+     "code": "U03",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 0.5,
+     "dist": 0.2675,
+     "rank": -0.7379
+    },
+    "p_human": 0.001,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 1.0,
+     "common_only": 1.0,
+     "reversed": 0.002,
+     "floor": 0.3253
+    },
+    "lost": [
+     "common_only",
+     "wrong50",
+     "floor"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 0.5,
+   "dist": 0.2675,
+   "rank": -0.7379,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.6887,
+      0.8091
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.866,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 7,
+   "n_humans_app": 1,
+   "n_humans_web": 6,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.925,
+    "respondents": 7,
+    "incidences": 8,
+    "q1": 1,
+    "q2": 2,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 3,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      0.6
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.3333,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.8735
+     ],
+     "floor_interval": [
+      0.25,
+      0.6916
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.8889,
+      0.3333
+     ],
+     "floor_interval": [
+      -0.7826,
+      0.3536
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F3",
+   "kind": "nouse_quit",
+   "n_humans": 3,
+   "n_humans_app": 3,
+   "n_humans_web": 0,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 3,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.6667,
+    "respondents": 3,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "F3-01",
+     "human_count": 1,
+     "common": false
+    },
+    {
+     "code": "F3-04",
+     "human_count": 1,
+     "common": false
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": 0.0,
+    "ai_codes": 0,
+    "human_codes": 2
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      0.3333
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.3333,
+      0.5
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": [
+      0.2874,
+      0.4591
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.866,
+      -0.5
+     ],
+     "floor_interval": [
+      -0.7071,
+      -0.2722
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F3",
+   "kind": "use",
+   "n_humans": 2,
+   "n_humans_app": 0,
+   "n_humans_web": 2,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "U02"
+   ],
+   "ai_personas": 160,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 160,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": null,
+   "precision": 0.0,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": null,
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F4",
+   "kind": "nouse",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 4,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C04",
+    "F4-01",
+    "F4-02"
+   ],
+   "ai_personas": 4,
+   "human_codes": 2,
+   "matched": 1,
+   "floor_partners": 0,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.4915084915084915,
+    "rank": 0.4915084915084915
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 3,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "app:W-09",
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C04",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-09"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "app:W-09",
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": 0.2,
+   "recall": 0.5,
+   "dist": 0.2456,
+   "rank": -0.6301,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F4",
+   "kind": "nouse_quit",
+   "n_humans": 5,
+   "n_humans_app": 3,
+   "n_humans_web": 2,
+   "ai_episodes": 4,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C04",
+    "F4-01",
+    "F4-02"
+   ],
+   "ai_personas": 4,
+   "human_codes": 3,
+   "matched": 2,
+   "floor_partners": 0,
+   "ai_platform_short": 106,
+   "perm": {
+    "dist": 0.029970029970029972,
+    "rank": 0.2007992007992008
+   },
+   "coverage": {
+    "estimate": 0.6,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": false
+   },
+   "human_equivalent": {
+    "ai_size": 2,
+    "ai_similarity": 0.4913,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.0
+     ],
+     [
+      2,
+      0.5
+     ]
+    ],
+    "n_equiv": 1.98,
+    "bound": null
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "참고용",
+    "anchors_90": "참고용",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.312,
+      "precision_interval": [
+       0.2,
+       0.4
+      ],
+      "recall_mean": 0.7483
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.4,
+      "precision_interval": [
+       0.4,
+       0.4
+      ],
+      "recall_mean": 0.6667
+     }
+    ],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 3,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "app:W-09",
+      "web:W-04"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C04",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-09"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:W-06",
+      "app:W-07",
+      "app:W-09",
+      "web:W-04"
+     ],
+     "human_count": 2,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "F4-02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-04"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C03",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.4,
+     "recall": 0.6667,
+     "dist": 0.6385,
+     "rank": 0.4227
+    },
+    "p_human": 0.028,
+    "decoys": {
+     "wrong25": 0.4371,
+     "wrong50": 0.1856,
+     "wrong75": 0.0599,
+     "common_only": 0.002,
+     "reversed": 0.1996,
+     "floor": null
+    },
+    "lost": [
+     "reversed",
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.4,
+   "recall": 0.6667,
+   "dist": 0.6385,
+   "rank": 0.4227,
+   "nocommon": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "ai_codes": 2,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.4,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": 0.6667,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": 0.5747,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      -1.0,
+      -0.5
+     ],
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 1,
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 6,
+   "n_humans_app": 1,
+   "n_humans_web": 5,
+   "ai_episodes": 156,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 156,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.001998001998001998,
+    "rank": 0.012987012987012988
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 6,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.5409,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3217,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 6,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 108,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-08",
+      "app:W-10",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 5,
+     "ai_personas": [
+      "app:S1-09",
+      "web:J-02",
+      "web:S1-04",
+      "web:S1-10",
+      "web:W-09"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 48,
+     "ai_personas": [
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-08",
+      "app:J-08",
+      "app:S1-03",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S2-05",
+      "app:S2-07",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-02",
+      "app:W-03",
+      "app:W-05",
+      "app:W-06",
+      "app:W-07",
+      "app:W-08",
+      "app:W-09",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-03",
+      "web:J-05",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-08",
+      "web:S1-10",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:W-01",
+      "web:W-05",
+      "web:W-10"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.5046,
+     "rank": 0.0
+    },
+    "p_human": 0.001,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 0.996,
+     "wrong75": 0.2375,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.5046,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.5,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.5409,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.866
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F1",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 2,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 12,
+   "n_humans_app": 5,
+   "n_humans_web": 7,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F1-U01",
+    "U01"
+   ],
+   "ai_personas": 160,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": 1.0
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 12,
+    "incidences": 10,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 6,
+    "ai_similarity": 1.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ],
+     [
+      4,
+      1.0
+     ],
+     [
+      5,
+      1.0
+     ],
+     [
+      6,
+      1.0
+     ]
+    ],
+    "n_equiv": 6,
+    "bound": "above"
+   },
+   "verdict": "참고용",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "참고용",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "믿고 써도 됨",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 9,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 11,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 12,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 160,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 10,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "U01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:S2-04"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.5,
+     "recall": 1.0,
+     "dist": 0.9969,
+     "rank": 1.0
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 0.5,
+   "recall": 1.0,
+   "dist": 0.9969,
+   "rank": 1.0,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": 1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.7746
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F2",
+   "kind": "nouse",
+   "n_humans": 5,
+   "n_humans_app": 1,
+   "n_humans_web": 4,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 2,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.4857,
+    "respondents": 5,
+    "incidences": 5,
+    "q1": 3,
+    "q2": 1,
+    "target": 0.9,
+    "need": 16,
+    "need_reliable": false
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.6
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.4512
+     ],
+     "floor_interval": [
+      0.0,
+      0.7279
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": [
+      -1.0,
+      0.25
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F2",
+   "kind": "nouse_quit",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 2,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [],
+   "ladder": null,
+   "precision": null,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F2",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 4,
+   "n_humans_web": 3,
+   "ai_episodes": 160,
+   "ai_codes": [
+    "F2-U01",
+    "F2-U02",
+    "U02"
+   ],
+   "ai_personas": 160,
+   "human_codes": 2,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.000999000999000999,
+    "rank": 0.000999000999000999
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 4,
+    "q1": 1,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.0,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.6887
+     ],
+     [
+      2,
+      0.8091
+     ],
+     [
+      3,
+      0.8091
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.2933,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 0.7557
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.615
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.5
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F2-U01",
+     "ai_episodes_with_code": 108,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-03",
+      "app:J-05",
+      "app:J-06",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-03",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-07",
+      "app:W-08",
+      "app:W-09",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-05",
+      "web:J-06",
+      "web:J-07",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-08",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F2-U02",
+     "ai_episodes_with_code": 33,
+     "ai_personas": [
+      "app:J-03",
+      "app:J-06",
+      "app:J-07",
+      "app:J-09",
+      "app:S1-02",
+      "app:S1-07",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-06",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-02",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-06",
+      "app:W-07",
+      "web:J-02",
+      "web:J-04",
+      "web:J-05",
+      "web:S1-02",
+      "web:S1-07",
+      "web:S2-02",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-09",
+      "web:S2-10",
+      "web:W-02",
+      "web:W-07",
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 19,
+     "ai_personas": [
+      "app:J-02",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:S1-04",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S2-04",
+      "app:S2-06",
+      "app:W-08",
+      "app:W-09",
+      "app:W-10",
+      "web:J-02",
+      "web:J-06",
+      "web:J-07",
+      "web:J-08",
+      "web:S1-06",
+      "web:S2-07",
+      "web:W-09"
+     ],
+     "human_count": 3,
+     "common": true,
+     "passed": true
+    }
+   ],
+   "missed": [
+    {
+     "code": "U03",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 0.5,
+     "dist": 0.25,
+     "rank": -0.7379
+    },
+    "p_human": 0.001,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 1.0,
+     "common_only": 1.0,
+     "reversed": 0.002,
+     "floor": 0.3293
+    },
+    "lost": [
+     "common_only",
+     "wrong50",
+     "floor"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 0.5,
+   "dist": 0.25,
+   "rank": -0.7379,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.0,
+     "human_interval": [
+      0.6887,
+      0.8091
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.866,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 7,
+   "n_humans_app": 1,
+   "n_humans_web": 6,
+   "ai_episodes": 2,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C03",
+    "C98",
+    "F3-01",
+    "F3-04"
+   ],
+   "ai_personas": 2,
+   "human_codes": 4,
+   "matched": 2,
+   "floor_partners": 1,
+   "ai_platform_short": 1000,
+   "perm": {
+    "dist": 0.3646353646353646,
+    "rank": 0.3546453546453546
+   },
+   "coverage": {
+    "estimate": 0.925,
+    "respondents": 7,
+    "incidences": 8,
+    "q1": 1,
+    "q2": 2,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.4755,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.39
+     ],
+     [
+      2,
+      0.5409
+     ],
+     [
+      3,
+      0.5944
+     ]
+    ],
+    "n_equiv": 1.57,
+    "bound": null
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "참고용"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.2642,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 0.6083
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3275,
+      "precision_interval": [
+       0.1667,
+       0.3333
+      ],
+      "recall_mean": 0.565
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 0.5
+     }
+    ],
+    "stable_at": 5
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S2-06",
+      "web:W-08"
+     ],
+     "human_count": 3,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 2,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C03",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S2-06",
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C98",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F3-01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:S2-06"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F3-04",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 0.5,
+     "dist": 0.4756,
+     "rank": -0.0828
+    },
+    "p_human": 0.2188,
+    "decoys": {
+     "wrong25": 0.6527,
+     "wrong50": 0.3653,
+     "wrong75": 0.1078,
+     "common_only": 1.0,
+     "reversed": 0.1537,
+     "floor": 0.3253
+    },
+    "lost": [
+     "common_only",
+     "wrong50",
+     "floor",
+     "reversed"
+    ],
+    "why": "판정력 부족",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 0.5,
+   "dist": 0.4756,
+   "rank": -0.0828,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 3,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.2,
+      0.6667
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.5,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.25,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.4755,
+     "human_interval": [
+      0.0,
+      0.8735
+     ],
+     "floor_interval": [
+      0.2301,
+      0.6566
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.3416,
+     "human_interval": [
+      -0.8889,
+      0.3333
+     ],
+     "floor_interval": [
+      -0.8333,
+      0.1667
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F3",
+   "kind": "nouse_quit",
+   "n_humans": 3,
+   "n_humans_app": 3,
+   "n_humans_web": 0,
+   "ai_episodes": 2,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C03",
+    "C98",
+    "F3-01",
+    "F3-04"
+   ],
+   "ai_personas": 2,
+   "human_codes": 3,
+   "matched": 3,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.25874125874125875,
+    "rank": 0.355281207133059
+   },
+   "coverage": {
+    "estimate": 0.6667,
+    "respondents": 3,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S2-06",
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 2,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C03",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S2-06",
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C98",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F3-01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:S2-06"
+     ],
+     "human_count": 1,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "F3-04",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 1,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": null,
+   "precision": 0.5,
+   "recall": 1.0,
+   "dist": 0.57,
+   "rank": -0.6708,
+   "nocommon": {
+    "precision": 0.6667,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 2
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.5
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.0,
+      0.5
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": [
+      0.0,
+      0.5747
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.6667,
+     "human_interval": [
+      -0.866,
+      -0.5
+     ],
+     "floor_interval": [
+      -1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F3",
+   "kind": "use",
+   "n_humans": 2,
+   "n_humans_app": 0,
+   "n_humans_web": 2,
+   "ai_episodes": 158,
+   "ai_codes": [
+    "U02"
+   ],
+   "ai_personas": 158,
+   "human_codes": 0,
+   "matched": 0,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "U02",
+     "ai_episodes_with_code": 158,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": null,
+   "precision": 0.0,
+   "recall": null,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.0,
+     "human_interval": null,
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F4",
+   "kind": "nouse",
+   "n_humans": 1,
+   "n_humans_app": 0,
+   "n_humans_web": 1,
+   "ai_episodes": 7,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "F4-01",
+    "F4-02"
+   ],
+   "ai_personas": 7,
+   "human_codes": 2,
+   "matched": 1,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.26173826173826176,
+    "rank": 0.26173826173826176
+   },
+   "coverage": null,
+   "human_equivalent": null,
+   "verdict": "자료 부족",
+   "sensitivity": {
+    "anchors_95": "자료 부족",
+    "anchors_90": "자료 부족",
+    "fixed_60": "자료 부족",
+    "fixed_80": "자료 부족",
+    "gate_fixed_70": "자료 부족",
+    "main_dist": "자료 부족",
+    "main_rank": "자료 부족",
+    "ladder_50": "자료 부족"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-09",
+      "web:S1-10"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 6,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-02",
+      "web:S1-10",
+      "web:S2-03",
+      "web:W-06"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C03",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:W-02"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C04",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:S1-10"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 7,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-02",
+      "app:W-09",
+      "web:S1-10",
+      "web:S2-03",
+      "web:W-06"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-02",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S1-10",
+      "web:S1-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C05",
+     "human_count": 1,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": 0.1667,
+   "recall": 0.5,
+   "dist": 0.1167,
+   "rank": -0.718,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F4",
+   "kind": "nouse_quit",
+   "n_humans": 5,
+   "n_humans_app": 3,
+   "n_humans_web": 2,
+   "ai_episodes": 7,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "F4-01",
+    "F4-02"
+   ],
+   "ai_personas": 7,
+   "human_codes": 3,
+   "matched": 3,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.12287712287712288,
+    "rank": 0.10589410589410589
+   },
+   "coverage": {
+    "estimate": 0.6,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 2,
+    "q2": 1,
+    "target": 0.9,
+    "need": 12,
+    "need_reliable": false
+   },
+   "human_equivalent": {
+    "ai_size": 2,
+    "ai_similarity": 0.675,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      0.0
+     ],
+     [
+      2,
+      0.5
+     ]
+    ],
+    "n_equiv": 2,
+    "bound": "above"
+   },
+   "verdict": "참고용",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "참고용"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.355,
+      "precision_interval": [
+       0.1667,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": null
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-09",
+      "web:S1-10"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 6,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-02",
+      "web:S1-10",
+      "web:S2-03",
+      "web:W-06"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C03",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "app:W-02"
+     ],
+     "human_count": 1,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C04",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:S1-10"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "F4-01",
+     "ai_episodes_with_code": 7,
+     "ai_personas": [
+      "app:S1-10",
+      "app:W-02",
+      "app:W-02",
+      "app:W-09",
+      "web:S1-10",
+      "web:S2-03",
+      "web:W-06"
+     ],
+     "human_count": 2,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "F4-02",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "app:S1-10",
+      "web:S1-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.5,
+     "recall": 1.0,
+     "dist": 0.766,
+     "rank": 0.5479
+    },
+    "p_human": 0.1708,
+    "decoys": {
+     "wrong25": 0.4431,
+     "wrong50": 0.1457,
+     "wrong75": 0.008,
+     "common_only": 0.002,
+     "reversed": 0.1238,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50",
+     "reversed"
+    ],
+    "why": "판정력 부족",
+    "wrong_below": 75
+   },
+   "precision": 0.5,
+   "recall": 1.0,
+   "dist": 0.766,
+   "rank": 0.5479,
+   "nocommon": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "ai_codes": 2,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.4,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.3333
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      0.5
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.6667,
+     "human_interval": [
+      0.0,
+      0.5409
+     ],
+     "floor_interval": [
+      0.0,
+      0.57
+     ]
+    },
+    "rank": {
+     "ai_split_median": 0.0589,
+     "human_interval": [
+      -1.0,
+      -0.5
+     ],
+     "floor_interval": [
+      -0.8165,
+      0.25
+     ]
+    }
+   }
+  },
+  {
+   "scope": "main",
+   "condition": 2,
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 6,
+   "n_humans_app": 1,
+   "n_humans_web": 5,
+   "ai_episodes": 153,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 153,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.002997002997002997,
+    "rank": 0.0321285140562249
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 6,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": {
+    "ai_size": 3,
+    "ai_similarity": 0.4512,
+    "draws": 200,
+    "curve": [
+     [
+      1,
+      1.0
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      1.0
+     ]
+    ],
+    "n_equiv": null,
+    "bound": "below"
+   },
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3217,
+      "precision_interval": [
+       0.0,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 6,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 101,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-03",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-10",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-05",
+      "web:W-06",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 22,
+     "ai_personas": [
+      "app:J-05",
+      "app:S1-06",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-06",
+      "app:W-07",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-05",
+      "web:J-08",
+      "web:J-10",
+      "web:S1-05",
+      "web:S1-07",
+      "web:S1-09",
+      "web:S2-04",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-07",
+      "web:W-07",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 53,
+     "ai_personas": [
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-07",
+      "app:W-09",
+      "app:W-10",
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-06",
+      "web:J-08",
+      "web:S1-01",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S2-01",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-09",
+      "web:W-01",
+      "web:W-04",
+      "web:W-05",
+      "web:W-07",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.5078,
+     "rank": 0.0
+    },
+    "p_human": 0.001,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 0.998,
+     "wrong75": 0.2216,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.5078,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.5409,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.866,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.866
+     ]
+    }
+   }
+  }
+ ],
+ "platform_reference_cells": [
+  {
+   "scope": "platform_ref",
+   "condition": 0,
+   "platform": "app",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 5,
+   "n_humans_web": 0,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "app:C0-01",
+      "app:C0-01",
+      "app:C0-02",
+      "app:C0-02",
+      "app:C0-03",
+      "app:C0-03",
+      "app:C0-04",
+      "app:C0-04",
+      "app:C0-05",
+      "app:C0-05",
+      "app:C0-06",
+      "app:C0-06",
+      "app:C0-07",
+      "app:C0-07",
+      "app:C0-08",
+      "app:C0-08",
+      "app:C0-09",
+      "app:C0-09",
+      "app:C0-10",
+      "app:C0-10",
+      "app:C0-11",
+      "app:C0-11",
+      "app:C0-12",
+      "app:C0-12",
+      "app:C0-13",
+      "app:C0-13",
+      "app:C0-14",
+      "app:C0-14",
+      "app:C0-15",
+      "app:C0-15",
+      "app:C0-16",
+      "app:C0-16",
+      "app:C0-17",
+      "app:C0-17",
+      "app:C0-18",
+      "app:C0-18",
+      "app:C0-19",
+      "app:C0-19",
+      "app:C0-20",
+      "app:C0-20",
+      "app:C0-21",
+      "app:C0-21",
+      "app:C0-22",
+      "app:C0-22",
+      "app:C0-23",
+      "app:C0-23",
+      "app:C0-24",
+      "app:C0-24",
+      "app:C0-25",
+      "app:C0-25",
+      "app:C0-26",
+      "app:C0-26",
+      "app:C0-27",
+      "app:C0-27",
+      "app:C0-28",
+      "app:C0-28",
+      "app:C0-29",
+      "app:C0-29",
+      "app:C0-30",
+      "app:C0-30",
+      "app:C0-31",
+      "app:C0-31",
+      "app:C0-32",
+      "app:C0-32",
+      "app:C0-33",
+      "app:C0-33",
+      "app:C0-34",
+      "app:C0-34",
+      "app:C0-35",
+      "app:C0-35",
+      "app:C0-36",
+      "app:C0-36",
+      "app:C0-37",
+      "app:C0-37",
+      "app:C0-38",
+      "app:C0-38",
+      "app:C0-39",
+      "app:C0-39",
+      "app:C0-40",
+      "app:C0-40"
+     ],
+     "human_count": 4,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 0,
+   "platform": "web",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 0,
+   "n_humans_web": 7,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 6,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "web:C0-01",
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-22",
+      "web:C0-22",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-28",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-30",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-32",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-37",
+      "web:C0-37",
+      "web:C0-38",
+      "web:C0-38",
+      "web:C0-39",
+      "web:C0-39",
+      "web:C0-40",
+      "web:C0-40"
+     ],
+     "human_count": 6,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.866
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 0,
+   "platform": "web",
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 6,
+   "n_humans_app": 0,
+   "n_humans_web": 6,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 0,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.9351,
+    "respondents": 6,
+    "incidences": 7,
+    "q1": 1,
+    "q2": 3,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": null
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": null
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.8621
+     ],
+     "floor_interval": null
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": null
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 0,
+   "platform": "web",
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 0,
+   "n_humans_web": 5,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.006993006993006993,
+    "rank": 0.013986013986013986
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "참고용",
+    "anchors_90": "참고용",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 53,
+     "ai_personas": [
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-03",
+      "web:C0-03",
+      "web:C0-04",
+      "web:C0-04",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-07",
+      "web:C0-07",
+      "web:C0-08",
+      "web:C0-08",
+      "web:C0-09",
+      "web:C0-09",
+      "web:C0-10",
+      "web:C0-11",
+      "web:C0-11",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-14",
+      "web:C0-14",
+      "web:C0-15",
+      "web:C0-15",
+      "web:C0-16",
+      "web:C0-16",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-21",
+      "web:C0-21",
+      "web:C0-23",
+      "web:C0-23",
+      "web:C0-24",
+      "web:C0-24",
+      "web:C0-25",
+      "web:C0-26",
+      "web:C0-26",
+      "web:C0-28",
+      "web:C0-29",
+      "web:C0-29",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-33",
+      "web:C0-33",
+      "web:C0-34",
+      "web:C0-35",
+      "web:C0-35",
+      "web:C0-37",
+      "web:C0-39",
+      "web:C0-39",
+      "web:C0-40",
+      "web:C0-40"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 2,
+     "ai_personas": [
+      "web:C0-01",
+      "web:C0-15"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 27,
+     "ai_personas": [
+      "web:C0-01",
+      "web:C0-02",
+      "web:C0-05",
+      "web:C0-06",
+      "web:C0-10",
+      "web:C0-12",
+      "web:C0-13",
+      "web:C0-17",
+      "web:C0-18",
+      "web:C0-19",
+      "web:C0-20",
+      "web:C0-22",
+      "web:C0-22",
+      "web:C0-25",
+      "web:C0-27",
+      "web:C0-27",
+      "web:C0-28",
+      "web:C0-30",
+      "web:C0-31",
+      "web:C0-32",
+      "web:C0-32",
+      "web:C0-34",
+      "web:C0-36",
+      "web:C0-36",
+      "web:C0-37",
+      "web:C0-38",
+      "web:C0-38"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.5368,
+     "rank": 0.0
+    },
+    "p_human": 0.01,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 0.1138,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.5368,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.5,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.6887,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 1,
+   "platform": "app",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 5,
+   "n_humans_web": 0,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10"
+     ],
+     "human_count": 4,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 1,
+   "platform": "web",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 0,
+   "n_humans_web": 7,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 6,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 6,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.8648
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 1,
+   "platform": "web",
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 6,
+   "n_humans_app": 0,
+   "n_humans_web": 6,
+   "ai_episodes": 0,
+   "ai_codes": [],
+   "ai_personas": 0,
+   "human_codes": 4,
+   "matched": 0,
+   "floor_partners": 1,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": null,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 0.9351,
+    "respondents": 6,
+    "incidences": 7,
+    "q1": 1,
+    "q2": 3,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "계산 불가",
+   "sensitivity": {
+    "anchors_95": "계산 불가",
+    "anchors_90": "계산 불가",
+    "fixed_60": "계산 불가",
+    "fixed_80": "계산 불가",
+    "gate_fixed_70": "계산 불가",
+    "main_dist": "계산 불가",
+    "main_rank": "계산 불가",
+    "ladder_50": "계산 불가"
+   },
+   "stability": {
+    "sizes": [],
+    "stable_at": null
+   },
+   "reasons": [],
+   "missed": [
+    {
+     "code": "C01",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C02",
+     "human_count": 2,
+     "common": true
+    },
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": null,
+   "precision": null,
+   "recall": 0.0,
+   "dist": null,
+   "rank": null,
+   "nocommon": {
+    "precision": null,
+    "recall": null,
+    "ai_codes": 0,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.5
+     ]
+    },
+    "recall": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": null,
+     "human_interval": [
+      0.0,
+      0.8621
+     ],
+     "floor_interval": [
+      0.0,
+      0.6887
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": [
+      -0.9798,
+      -0.1863
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 1,
+   "platform": "web",
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 0,
+   "n_humans_web": 5,
+   "ai_episodes": 79,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 79,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.005994005994005994,
+    "rank": 0.011988011988011988
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "참고용",
+    "anchors_90": "참고용",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 55,
+     "ai_personas": [
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 4,
+     "ai_personas": [
+      "web:J-02",
+      "web:S1-04",
+      "web:S1-10",
+      "web:W-09"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 24,
+     "ai_personas": [
+      "web:J-01",
+      "web:J-01",
+      "web:J-03",
+      "web:J-05",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-08",
+      "web:S1-10",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:W-01",
+      "web:W-05",
+      "web:W-10"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.495,
+     "rank": 0.0
+    },
+    "p_human": 0.007,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 0.2515,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.495,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.5409,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 2,
+   "platform": "app",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 5,
+   "n_humans_web": 0,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": null
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 4,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "믿고 써도 됨",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "믿고 써도 됨",
+    "fixed_80": "믿고 써도 됨",
+    "gate_fixed_70": "믿고 써도 됨",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "계산 불가",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 1.0,
+      "precision_interval": [
+       1.0,
+       1.0
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "app:J-01",
+      "app:J-01",
+      "app:J-02",
+      "app:J-02",
+      "app:J-03",
+      "app:J-03",
+      "app:J-04",
+      "app:J-04",
+      "app:J-05",
+      "app:J-05",
+      "app:J-06",
+      "app:J-06",
+      "app:J-07",
+      "app:J-07",
+      "app:J-08",
+      "app:J-08",
+      "app:J-09",
+      "app:J-09",
+      "app:J-10",
+      "app:J-10",
+      "app:S1-01",
+      "app:S1-01",
+      "app:S1-02",
+      "app:S1-02",
+      "app:S1-03",
+      "app:S1-03",
+      "app:S1-04",
+      "app:S1-04",
+      "app:S1-05",
+      "app:S1-05",
+      "app:S1-06",
+      "app:S1-06",
+      "app:S1-07",
+      "app:S1-07",
+      "app:S1-08",
+      "app:S1-08",
+      "app:S1-09",
+      "app:S1-09",
+      "app:S1-10",
+      "app:S1-10",
+      "app:S2-01",
+      "app:S2-01",
+      "app:S2-02",
+      "app:S2-02",
+      "app:S2-03",
+      "app:S2-03",
+      "app:S2-04",
+      "app:S2-04",
+      "app:S2-05",
+      "app:S2-05",
+      "app:S2-06",
+      "app:S2-06",
+      "app:S2-07",
+      "app:S2-07",
+      "app:S2-08",
+      "app:S2-08",
+      "app:S2-09",
+      "app:S2-09",
+      "app:S2-10",
+      "app:S2-10",
+      "app:W-01",
+      "app:W-01",
+      "app:W-02",
+      "app:W-02",
+      "app:W-03",
+      "app:W-03",
+      "app:W-04",
+      "app:W-04",
+      "app:W-05",
+      "app:W-05",
+      "app:W-06",
+      "app:W-06",
+      "app:W-07",
+      "app:W-07",
+      "app:W-08",
+      "app:W-08",
+      "app:W-09",
+      "app:W-09",
+      "app:W-10",
+      "app:W-10"
+     ],
+     "human_count": 4,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "dist": 1.0,
+     "rank": null
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 1.0,
+   "recall": 1.0,
+   "dist": 1.0,
+   "rank": null,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": null,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.866
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 2,
+   "platform": "web",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": 7,
+   "n_humans_app": 0,
+   "n_humans_web": 7,
+   "ai_episodes": 80,
+   "ai_codes": [
+    "F1-U01",
+    "U01"
+   ],
+   "ai_personas": 80,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 1.0,
+    "rank": 1.0
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 7,
+    "incidences": 6,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 7,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "참고용",
+   "sensitivity": {
+    "anchors_95": "믿고 써도 됨",
+    "anchors_90": "믿고 써도 됨",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "참고용",
+    "main_dist": "믿고 써도 됨",
+    "main_rank": "믿고 써도 됨",
+    "ladder_50": "믿고 써도 됨"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 7,
+      "precision_mean": 0.5,
+      "precision_interval": [
+       0.5,
+       0.5
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F1-U01",
+     "ai_episodes_with_code": 80,
+     "ai_personas": [
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-02",
+      "web:J-03",
+      "web:J-03",
+      "web:J-04",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-04",
+      "web:W-05",
+      "web:W-05",
+      "web:W-06",
+      "web:W-06",
+      "web:W-07",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 6,
+     "common": false,
+     "passed": true
+    },
+    {
+     "code": "U01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:S2-04"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.5,
+     "recall": 1.0,
+     "dist": 0.9938,
+     "rank": 1.0
+    },
+    "p_human": 1.0,
+    "decoys": {
+     "wrong25": 0.002,
+     "wrong50": 0.002,
+     "wrong75": 0.002,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [],
+    "why": "",
+    "wrong_below": 25
+   },
+   "precision": 0.5,
+   "recall": 1.0,
+   "dist": 0.9938,
+   "rank": 1.0,
+   "nocommon": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "ai_codes": 1,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": 1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -0.8165
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 2,
+   "platform": "web",
+   "feature_id": "F3",
+   "kind": "nouse",
+   "n_humans": 6,
+   "n_humans_app": 0,
+   "n_humans_web": 6,
+   "ai_episodes": 1,
+   "ai_codes": [
+    "C01",
+    "C02",
+    "C03",
+    "C98",
+    "F3-04"
+   ],
+   "ai_personas": 1,
+   "human_codes": 4,
+   "matched": 2,
+   "floor_partners": 1,
+   "ai_platform_short": 1000,
+   "perm": {
+    "dist": 0.8404133180252583,
+    "rank": 0.32606199770378874
+   },
+   "coverage": {
+    "estimate": 0.9351,
+    "respondents": 6,
+    "incidences": 7,
+    "q1": 1,
+    "q2": 3,
+    "target": 0.9,
+    "need": 6,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "사람에게 물어볼 것",
+    "anchors_90": "사람에게 물어볼 것",
+    "fixed_60": "참고용",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "사람에게 물어볼 것",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "참고용"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.309,
+      "precision_interval": [
+       0.0,
+       0.4
+      ],
+      "recall_mean": 0.5483
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.4,
+      "precision_interval": [
+       0.4,
+       0.4
+      ],
+      "recall_mean": 0.5283
+     },
+     {
+      "k": 6,
+      "precision_mean": 0.4,
+      "precision_interval": [
+       0.4,
+       0.4
+      ],
+      "recall_mean": 0.5
+     }
+    ],
+    "stable_at": 5
+   },
+   "reasons": [
+    {
+     "code": "C01",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 2,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C02",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 2,
+     "common": true,
+     "passed": true
+    },
+    {
+     "code": "C03",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": true,
+     "passed": false
+    },
+    {
+     "code": "C98",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F3-04",
+     "ai_episodes_with_code": 1,
+     "ai_personas": [
+      "web:W-08"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    }
+   ],
+   "missed": [
+    {
+     "code": "C04",
+     "human_count": 1,
+     "common": true
+    },
+    {
+     "code": "C05",
+     "human_count": 2,
+     "common": true
+    }
+   ],
+   "ladder": {
+    "obs": {
+     "precision": 0.4,
+     "recall": 0.5,
+     "dist": 0.4747,
+     "rank": -0.3416
+    },
+    "p_human": 0.4316,
+    "decoys": {
+     "wrong25": 0.2036,
+     "wrong50": 0.0958,
+     "wrong75": 0.0279,
+     "common_only": 0.3453,
+     "reversed": 0.3453,
+     "floor": 0.2974
+    },
+    "lost": [
+     "common_only",
+     "reversed",
+     "floor",
+     "wrong50"
+    ],
+    "why": "판정력 부족",
+    "wrong_below": 75
+   },
+   "precision": 0.4,
+   "recall": 0.5,
+   "dist": 0.4747,
+   "rank": -0.3416,
+   "nocommon": {
+    "precision": 0.0,
+    "recall": null,
+    "ai_codes": 2,
+    "human_codes": 0
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.4,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.2,
+      0.6
+     ]
+    },
+    "recall": {
+     "ai_split_median": 0.5,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.5,
+      1.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.4755,
+     "human_interval": [
+      0.0,
+      0.8621
+     ],
+     "floor_interval": [
+      0.1803,
+      0.657
+     ]
+    },
+    "rank": {
+     "ai_split_median": -0.5477,
+     "human_interval": [
+      -0.9428,
+      -0.5774
+     ],
+     "floor_interval": [
+      -0.8333,
+      0.3227
+     ]
+    }
+   }
+  },
+  {
+   "scope": "platform_ref",
+   "condition": 2,
+   "platform": "web",
+   "feature_id": "F4",
+   "kind": "use",
+   "n_humans": 5,
+   "n_humans_app": 0,
+   "n_humans_web": 5,
+   "ai_episodes": 77,
+   "ai_codes": [
+    "F4-U01",
+    "F4-U02",
+    "F4-U03"
+   ],
+   "ai_personas": 77,
+   "human_codes": 1,
+   "matched": 1,
+   "floor_partners": 3,
+   "ai_platform_short": 0,
+   "perm": {
+    "dist": 0.001998001998001998,
+    "rank": 0.0823293172690763
+   },
+   "coverage": {
+    "estimate": 1.0,
+    "respondents": 5,
+    "incidences": 3,
+    "q1": 0,
+    "q2": 0,
+    "target": 0.9,
+    "need": 5,
+    "need_reliable": true
+   },
+   "human_equivalent": null,
+   "verdict": "사람에게 물어볼 것",
+   "sensitivity": {
+    "anchors_95": "참고용",
+    "anchors_90": "참고용",
+    "fixed_60": "사람에게 물어볼 것",
+    "fixed_80": "사람에게 물어볼 것",
+    "gate_fixed_70": "사람에게 물어볼 것",
+    "main_dist": "참고용",
+    "main_rank": "사람에게 물어볼 것",
+    "ladder_50": "사람에게 물어볼 것"
+   },
+   "stability": {
+    "sizes": [
+     {
+      "k": 3,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     },
+     {
+      "k": 5,
+      "precision_mean": 0.3333,
+      "precision_interval": [
+       0.3333,
+       0.3333
+      ],
+      "recall_mean": 1.0
+     }
+    ],
+    "stable_at": 3
+   },
+   "reasons": [
+    {
+     "code": "F4-U01",
+     "ai_episodes_with_code": 53,
+     "ai_personas": [
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-05",
+      "web:J-05",
+      "web:J-06",
+      "web:J-07",
+      "web:J-07",
+      "web:J-08",
+      "web:J-09",
+      "web:J-09",
+      "web:J-10",
+      "web:J-10",
+      "web:S1-01",
+      "web:S1-02",
+      "web:S1-02",
+      "web:S1-04",
+      "web:S1-05",
+      "web:S1-05",
+      "web:S1-06",
+      "web:S1-06",
+      "web:S1-07",
+      "web:S1-07",
+      "web:S1-08",
+      "web:S1-08",
+      "web:S1-09",
+      "web:S1-09",
+      "web:S1-10",
+      "web:S2-01",
+      "web:S2-02",
+      "web:S2-02",
+      "web:S2-03",
+      "web:S2-04",
+      "web:S2-04",
+      "web:S2-06",
+      "web:S2-06",
+      "web:S2-08",
+      "web:S2-09",
+      "web:S2-10",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-02",
+      "web:W-02",
+      "web:W-03",
+      "web:W-03",
+      "web:W-04",
+      "web:W-05",
+      "web:W-06",
+      "web:W-07",
+      "web:W-08",
+      "web:W-08",
+      "web:W-09",
+      "web:W-09"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U02",
+     "ai_episodes_with_code": 15,
+     "ai_personas": [
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-05",
+      "web:J-08",
+      "web:J-10",
+      "web:S1-05",
+      "web:S1-07",
+      "web:S1-09",
+      "web:S2-04",
+      "web:S2-10",
+      "web:W-01",
+      "web:W-07",
+      "web:W-07",
+      "web:W-10"
+     ],
+     "human_count": 0,
+     "common": false,
+     "passed": false
+    },
+    {
+     "code": "F4-U03",
+     "ai_episodes_with_code": 25,
+     "ai_personas": [
+      "web:J-01",
+      "web:J-01",
+      "web:J-02",
+      "web:J-03",
+      "web:J-04",
+      "web:J-06",
+      "web:J-08",
+      "web:S1-01",
+      "web:S1-03",
+      "web:S1-03",
+      "web:S1-04",
+      "web:S2-01",
+      "web:S2-04",
+      "web:S2-05",
+      "web:S2-05",
+      "web:S2-07",
+      "web:S2-07",
+      "web:S2-08",
+      "web:S2-09",
+      "web:W-01",
+      "web:W-04",
+      "web:W-05",
+      "web:W-07",
+      "web:W-10",
+      "web:W-10"
+     ],
+     "human_count": 3,
+     "common": false,
+     "passed": true
+    }
+   ],
+   "missed": [],
+   "ladder": {
+    "obs": {
+     "precision": 0.3333,
+     "recall": 1.0,
+     "dist": 0.4727,
+     "rank": 0.0
+    },
+    "p_human": 0.003,
+    "decoys": {
+     "wrong25": 1.0,
+     "wrong50": 1.0,
+     "wrong75": 0.3992,
+     "common_only": null,
+     "reversed": null,
+     "floor": 0.002
+    },
+    "lost": [
+     "wrong50"
+    ],
+    "why": "",
+    "wrong_below": null
+   },
+   "precision": 0.3333,
+   "recall": 1.0,
+   "dist": 0.4727,
+   "rank": 0.0,
+   "nocommon": {
+    "precision": 0.3333,
+    "recall": 1.0,
+    "ai_codes": 3,
+    "human_codes": 1
+   },
+   "anchors": {
+    "precision": {
+     "ai_split_median": 0.3333,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall": {
+     "ai_split_median": 1.0,
+     "human_interval": [
+      0.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "dist": {
+     "ai_split_median": 0.5409,
+     "human_interval": [
+      1.0,
+      1.0
+     ],
+     "floor_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "rank": {
+     "ai_split_median": -1.0,
+     "human_interval": null,
+     "floor_interval": [
+      -1.0,
+      -1.0
+     ]
+    }
+   }
+  }
+ ]
+}

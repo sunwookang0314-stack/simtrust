@@ -1,0 +1,11 @@
+{
+ "created_at": "2026-12-02T23:27:42",
+ "sheet_rows": 116,
+ "agreement": 0.8017,
+ "kappa": 0.7648,
+ "kappa_min": 0.6,
+ "low_kappa_reason": null,
+ "code_rows": 124,
+ "rows_without_code": 37,
+ "codebook_checked": true
+}
