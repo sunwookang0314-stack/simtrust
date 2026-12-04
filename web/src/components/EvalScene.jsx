@@ -70,8 +70,8 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
 
         <p className="ev-count" aria-live="polite">
           {beat < 2
-            ? <><b>{asked}</b> / {SCALE.perFeature}개 답</>
-            : <>{say.count} <b className="no">{nSaid}</b> / {SCALE.perFeature}개</>}
+            ? <><b>{asked}</b> / {SCALE.perFeature}개 답 <small className="ev-sub">(40명 × 4화면)</small></>
+            : <>{say.count} <b className="no">{nSaid}</b> / {SCALE.perFeature}개 <small className="ev-sub">(40명 × 4화면)</small></>}
         </p>
         {model.condition === "0"
           ? <span className="ev-glab" style={{ left: GX0, top: DOT_Y0 + 2 * GAP + 8, width: GW * 4 - 20 }}>페르소나 없이 같은 질문을 40번</span>
@@ -104,6 +104,19 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
           })}
           {holes.length === 0 && <p className="ev-empty" style={{ top: MESH_Y - 10 }}>진짜 대학생 답에서 나온 {say.reason}가 없어요</p>}
           <span className="ev-hlab">진짜 대학생 {cell?.n_humans ?? 0}명이 말한 이유 = 거름망 구멍</span>
+        </div>
+
+        <div className="ev-legend" aria-label="그림 기호 설명">
+          <span><i className="lg-dot" />AI 40명</span>
+          <span><i className="lg-chip" />AI가 말한 이유</span>
+          <span><i className="lg-hole" />대학생 이유 구멍</span>
+          {beat >= 4 && (
+            <>
+              <span><i className="lg-pass" />통과(맞힘)</span>
+              <span><i className="lg-stuck" />걸림(AI만)</span>
+              <span><i className="lg-miss" />놓침</span>
+            </>
+          )}
         </div>
 
         {ai.map((r, i) => {

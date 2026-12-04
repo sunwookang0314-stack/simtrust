@@ -1003,3 +1003,35 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
   .q-subbar{grid-template-columns:96px minmax(0,1fr) 44px}
 }
 @media (prefers-reduced-motion:reduce){.q-empty-panel,.q-ep-chip{animation:none}}
+
+/* 12/5 글 다이어트 + 3초 의도 전달(흐름 칩, 1줄 결과 헤더, 말풍선 접기, 거름망 범례) */
+.q-flow-bar{list-style:none;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px;padding:10px 18px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--g200)}
+.q-flow-bar li{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:var(--g800)}
+.q-flow-bar li+li::before{content:"→";color:var(--g400);font-weight:700;margin-right:2px}
+.q-flow-bar b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--b500);color:#fff;font-size:13px}
+
+.q-res-head{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 18px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--g200),0 8px 22px rgba(25,31,40,.06)}
+.q-rh-feat{font-size:20px;font-weight:900;color:var(--g900)}
+.q-rh-kind{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.q-rh-kind.k-use{background:var(--g100);color:var(--g700)}
+.q-rh-kind.k-nouse{background:var(--b50);color:var(--b700)}
+.q-rh-vs{font-size:16px;font-weight:700;color:var(--g600)}
+.q-rh-mine{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#E3F6EA;color:#0B6B3A}
+
+.q-talk-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:14px 20px;border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--g200);font:inherit;cursor:pointer;transition:box-shadow .2s,background .2s}
+.q-talk-toggle:hover,.q-talk-toggle.on{box-shadow:0 0 0 2px var(--b300);background:var(--b50)}
+.q-talk-toggle span{font-size:18px;font-weight:800;color:var(--g900)}
+.q-talk-toggle small{font-size:14px;font-weight:700;color:var(--g500)}
+.q-talk-toggle b{margin-left:auto;font-size:15px;font-weight:800;color:var(--b600)}
+
+.ev-sub{font-size:13px;font-weight:600;color:var(--g400);margin-left:4px}
+.ev-hlab{bottom:54px}
+.ev-legend{position:absolute;left:24px;right:24px;bottom:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:7px 14px;border-radius:999px;background:var(--g50);box-shadow:inset 0 0 0 1px var(--g200);font-size:13px;font-weight:700;color:var(--g700)}
+.ev-legend span{display:inline-flex;align-items:center;gap:6px}
+.ev-legend i{display:inline-block;flex:none}
+.ev-legend .lg-dot{width:12px;height:12px;border-radius:50%;background:var(--b500)}
+.ev-legend .lg-chip{width:20px;height:10px;border-radius:999px;background:var(--b500)}
+.ev-legend .lg-hole{width:14px;height:12px;border-radius:4px;background:var(--hu-bg);box-shadow:inset 0 0 0 2px var(--hu)}
+.ev-legend .lg-pass{width:12px;height:12px;border-radius:50%;background:var(--go)}
+.ev-legend .lg-stuck{width:12px;height:12px;border-radius:50%;background:var(--g400)}
+.ev-legend .lg-miss{width:12px;height:12px;border-radius:50%;background:var(--stop)}
