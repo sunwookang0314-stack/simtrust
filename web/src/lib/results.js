@@ -13,7 +13,16 @@ export const CONDITIONS = [
 ];
 
 // 결과 v1 1·2·5장 숫자. perFeature = 조건 하나에서 기능 하나에 대한 답 (40명 × 서비스 2 × 앱·웹, 640 = 160 × 기능 4)
-export const SCALE = { humans: 31, personas: 40, episodes: 480, perFeature: 160 };
+export const SCALE = { humans: 31, personas: 40, episodes: 480, perFeature: 160, allFeatures: 640, minHumans: 5 };
+
+// 결과 v1 5·6장 숫자 (판단 불가 칸을 '빈 칸'이 아니라 '긍정 편향·열성 쏠림 근거'로 설명하는 데 쓴다)
+export const NOUSE_TOTAL = { c0: 1, c1: 4, c2: 9 };
+export const HUMAN_NONUSE = { count: 48, total: 116, pct: 41.4 };
+export const USED6M = {
+  human: { pct: 43.9, low: 31.8, high: 56.7, n: 57 },
+  c2: { pct: 5.1, low: 1.4, high: 9.8 },
+  c1: { pct: 1.4, low: 0.0, high: 3.3 },
+};
 
 // 4칸 패널 (experiments/personas_nemotron_korea/personas_v2/panel, 할 일 11/17). 조건 1·2 동그라미 묶음
 export const GROUPS = [
