@@ -1,0 +1,34 @@
+{
+  "title": "Gemini 3.1 Flash-Lite 탐색 비교 집계 (사전등록 v1 밖)",
+  "date": "2026-12-06",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "protocol_version": "v0.2",
+  "code_commit": "2047830",
+  "used6m": {
+    "description": "무관심 재현 점검 (폼 2-6, 조건 2, 4칸 패널 40명 x 5회 = 200 에피소드, judge_used6m.py)",
+    "human": {
+      "n": 57,
+      "rate": 0.4386,
+      "wilson95": [0.3177, 0.5672],
+      "groups": {"재학": 0.4468, "졸업": 0.4000, "22세 이하": 0.7059, "23세 이상": 0.3250}
+    },
+    "gemini_3_1_flash_lite_c2": {
+      "episodes": 200,
+      "invalid": 0,
+      "weighted_rate": 0.4704,
+      "ci95": [0.2995, 0.6353],
+      "verdict": "무관심층 재현됨",
+      "groups": {"재학": 0.5300, "졸업": 0.1900, "22세 이하": 0.6000, "23세 이상": 0.2800},
+      "cells_no_rate": {"S1": 0.60, "S2": 0.46, "J": 0.00, "W": 0.38}
+    }
+  },
+  "run": {
+    "batches": ["used6m_c2_20261206T013051_0dc4 (1명 시범, J-01 1회)", "used6m_c2_20261206T013158_857c (나머지 199회)"],
+    "failed_api_calls": 0,
+    "tokens_unweighted_main_batch": 1261480,
+    "tokens_cumulative_weighted_output_x8": 1618691,
+    "token_cap": 12000000,
+    "seconds_main_batch": 1133.3
+  }
+}
