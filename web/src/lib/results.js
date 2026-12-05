@@ -24,6 +24,14 @@ export const USED6M = {
   c2: { pct: 5.1, low: 1.4, high: 9.8 },
   c1: { pct: 1.4, low: 0.0, high: 3.3 },
 };
+// 결과 v1 8장 탐색 분석 3 (12/5, 강선우). AI에게 기능을 안 써 봤다고 정해 주고 폼 4-6 보기를 고르게 했다.
+// '딱히 써볼 생각을 안 해봐서'가 들어간 줄 비율. 사람은 탐색 분석 2의 12/21(Wilson), AI는 페르소나 40명 × 5번 × 기능 4개 = 800줄
+export const NOUSE46 = {
+  option: "딱히 써볼 생각을 안 해봐서",
+  human: { pct: 57.1, low: 36.5, high: 75.5, k: 12, n: 21 },
+  c2: { pct: 21.1, low: 18.9, high: 23.3, k: 169, n: 800, top: { option: "다른 앱이나 방법으로 해결해서", pct: 39.0 } },
+  c1: { pct: 25.9, low: 24.5, high: 27.4, k: 207, n: 800 },
+};
 
 // 4칸 패널 (experiments/personas_nemotron_korea/personas_v2/panel, 할 일 11/17). 조건 1·2 동그라미 묶음
 export const GROUPS = [

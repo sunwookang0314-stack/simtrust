@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer}
   .gnb nav{display:none}
 }
 
-/* 거름망 장면 (concept.html 3~4단계). 무대 좌표 1200×470을 화면 폭에 맞춰 줄인다 */
+/* 거름망 장면 (concept-1111.html 3~4단계). 무대 좌표 1200×470을 화면 폭에 맞춰 줄인다 */
 .stage-card{margin-top:20px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 0 0 1px var(--g200)}
 .stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .stage-top .seg small{font-size:11px;opacity:.7}

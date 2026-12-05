@@ -1,4 +1,4 @@
-// 본실험 페르소나 10명 (mockup/concept.html과 같다). experiments/personas_nemotron_korea/personas/ 에서 TRD 대상 22~25세
+// 본실험 페르소나 10명 (mockup/concept-1111.html과 같다). experiments/personas_nemotron_korea/personas/ 에서 TRD 대상 22~25세
 // 조건 2: 페르소나 10명 × 반복 3번 = 답 30개 (NFR-05)
 export const PERSONAS = [
   {"n": "황민정", "a": 22, "g": "여", "r": "서울 노원구", "job": false, "goal": "거창한 야망보다는 매달 고정적인 수입이 보장되는 안정적인 사무직이나 서비스직 취업을 목표로 하고 있습니다.", "likes": ["양평 두물머리 풍경 출사", "나물 비빔밥 맛집 탐방", "반려견과 동네 공원 산책"]},

@@ -10,6 +10,8 @@ npm run dev      # http://localhost:5173/
 npm run build    # dist/ (상대 경로라 GitHub Pages 하위 폴더에서도 열림)
 ```
 
+배포 (12/5 강선우): `npm run build` 뒤 `web/dist/`를 저장소 루트 `site/`로 통째로 복사해 커밋한다. Pages 첫 화면(`index.html`)과 `mockup/concept.html`은 `site/#/quick`으로 넘긴다. 11월 개념 애니메이션은 `mockup/concept-1111.html`. 화면을 고치면 다시 빌드해서 `site/`를 갈아 끼워야 Pages에 반영된다
+
 ## 화면 (11/21 개편)
 위쪽 메뉴는 **한눈에**, **시연**, **결과 지도** 셋이다 (한눈에는 11/25 추가). 옛 화면 1~5는 시연 한 페이지로 합쳤고, 새 MVP 점검(학기 범위 밖)은 뺐다. 옛 주소(`#/ask` 등)는 `#/demo`로 넘어간다.
 

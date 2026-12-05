@@ -5,7 +5,8 @@ import { CHAPTERS } from "../lib/steps.js";
 import { HUMAN_POOL } from "../lib/data.js";
 
 // 개념 애니메이션은 레포 mockup/에 있어서 개발 서버에는 없다. 공개 주소로 연다
-const CONCEPT_URL = "https://sunwookang0314-stack.github.io/simtrust/mockup/concept.html";
+// 12/5 concept.html은 이 화면(site/)으로 넘기는 주소가 되고, 11월 개념 애니메이션은 concept-1111.html로 옮겼다
+const CONCEPT_URL = "https://sunwookang0314-stack.github.io/simtrust/mockup/concept-1111.html";
 
 export default function Home() {
   return (
