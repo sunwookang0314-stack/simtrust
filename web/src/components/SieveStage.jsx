@@ -47,6 +47,10 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
   const nPassed = passed.size, nStuck = ai.length - nPassed;
   const cands = ai.filter(r => !passed.has(r.code) && isCandidate(r));
   const candIdx = new Map(cands.map((r, i) => [r.code, i]));
+  // 12/6 후보가 못 된 칩은 사라지지 않고 ② 망 아래에 흐리게 남는다 ('AI만 말함' 수와 화면이 맞게)
+  const drops = ai.filter(r => !passed.has(r.code) && !candIdx.has(r.code));
+  const dropIdx = new Map(drops.map((r, i) => [r.code, i]));
+  const DROP_Y = MESH_Y + 96, DROP_DY = 36;
   const nMissed = holes.filter(h => !ai.some(r => r.code === h.code)).length;
   // 가상 대학생 40명 (4묶음 × 10명, id = 이유표 ai_persona_ids의 플랫폼 뒤 부분)
   const seats = GROUPS.map(g => ({ ...g, ids: Array.from({ length: 10 }, (_, i) => `${g.id}-${String(i + 1).padStart(2, "0")}`) }));
@@ -81,7 +85,7 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
     if (phase === 3) return { x: Math.min(home.x, SIEVE1_R - 90), y: REST_Y };
     if (phase === 4) return { x: S2X, y: REST_Y };
     // 후보는 ② 망 위에 쌓이고, 나머지는 망 사이로 빠진다
-    return candIdx.has(r.code) ? { x: S2X, y: REST_Y - candIdx.get(r.code) * 40 } : { x: S2X, y: H - 40 };
+    return candIdx.has(r.code) ? { x: S2X, y: REST_Y - candIdx.get(r.code) * 40 } : { x: S2X, y: DROP_Y + dropIdx.get(r.code) * DROP_DY };
   };
 
   const stamped = stamp && phase >= LAST;
@@ -127,6 +131,8 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
             <span className="ztag m bottom">AI가 자주 말한 것만 남김</span>
           </div>
           <span className="s2note" style={{ left: S2X, top: MESH_Y + 46 }}>답 3개 중 1개 이상에서 나온 것</span>
+          <span className={`droplab${phase >= 5 && drops.length ? " on" : ""}`}
+                style={{ left: S2X, top: DROP_Y + (drops.length - 1) * DROP_DY + 22 }}>적게 나와서 빠짐{drops.length === 1 && ` · 답 ${drops[0].ai_episodes_with_code}개`}</span>
           <span className={`candlab${phase >= 5 && cands.length ? " on" : ""}`}
                 style={{ left: S2X, top: REST_Y - (cands.length - 1) * 40 - 22 }}>사람에게 확인할 후보</span>
 
@@ -152,14 +158,14 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
             const isPass = passed.has(r.code);
             const cand = candIdx.has(r.code);
             const state = phase >= 2 && isPass ? " pass" : phase >= 5 && cand ? " cand" : phase >= 3 && !isPass ? " stuck" : "";
-            const gone = phase >= 5 && !isPass && !cand;
+            const gone = phase >= 5 && !isPass && !cand;   // 빠진 칩: 흐리게 남김
             const s = said(r);
             const lit = s == null ? "" : s > 0 ? " hl" : " dim";
             return (
               <div key={r.code} className={`schip t${tier(share)}${state}${lit}`} title={`AI 답 ${r.ai_episodes}개 중 ${r.ai_episodes_with_code}개에서 나옴 · ${r.basis}`} tabIndex={0}
                    onMouseEnter={() => setHover({ code: r.code, pid: null })} onMouseLeave={() => setHover({ code: null, pid: null })}
                    onFocus={() => setHover({ code: r.code, pid: null })} onBlur={() => setHover({ code: null, pid: null })}
-                   style={{ left: p.x, top: p.y, opacity: phase < 0 || gone ? 0 : 1,
+                   style={{ left: p.x, top: p.y, opacity: phase < 0 ? 0 : gone ? 0.85 : 1,
                             "--s": phase < 0 ? 0.3 : chipScale(share),
                             transitionDelay: `${(phase <= 0 ? i * 70 : isPass ? i * 90 : phase >= 4 ? i * 60 : 0)}ms` }}>
                 {r.name || r.code}

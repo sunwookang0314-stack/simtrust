@@ -1399,3 +1399,14 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
   .quick .r-more .d-bar b{font-size:24px}
   .quick .r-more .q-flip{flex-direction:column;align-items:flex-start;gap:14px}
 }
+
+/* 12/6 시연 흐름 다듬기: 거름망에서 빠진 칩 표시, 결과 카드 판정은 알약 대신 글자, 지도 '사람에게 물어볼 것' 칸 글자 대비 */
+.droplab{transform:translateX(-50%);font-size:12px;color:var(--g500);white-space:nowrap;opacity:0;transition:opacity .4s}
+.droplab.on{opacity:1}
+.demo .mcol .verd{height:auto;padding:0;background:none;border-radius:0;font-size:16px;font-weight:800}
+.demo .mcol .verd.v-trust{color:var(--b600)}
+.demo .mcol .verd.v-ref{color:var(--b700)}
+.demo .mcol .verd.v-ask{color:var(--g700)}
+.demo .mcol .verd.v-none{color:var(--g500)}
+.demo .mcol .why{min-height:0;color:var(--g600)}
+.tmap .map .vc.v-ask{background:var(--g200);color:var(--g800)}
