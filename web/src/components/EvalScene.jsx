@@ -5,6 +5,7 @@
 //             → 3 그 이유 칩이 대학생 거름망 위로 → 4 통과(둘 다 말함) · 걸림(AI만) · 놓친 구멍 깜빡임
 // 동그라미 = 페르소나 40명(조건 1·2) 또는 같은 질문 40번(조건 0). 켜지는 동그라미는 이유표 ai_persona_ids에서 읽는다.
 // 응답 원문은 쓰지 않는다. 칩 이름은 코드북 이름표
+// 12/5 글 줄이기: '보여 주고 물어요'·'(40명 × 4화면)'·거름망 설명 줄·칩의 'AI만 말함'을 빼고 범례 한 줄로
 import { useRef } from "react";
 import { POOLED, cellOf, reasonsOf } from "../lib/data.js";
 import { reduceMotion, useFit, useRamp } from "../lib/motion.js";
@@ -66,12 +67,12 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
     <div className={`ev b${beat}`} ref={box} style={{ height: H * scale }}>
       <div className="ev-stage" style={{ width: W, height: H, transform: `scale(${scale})` }}>
         <div className="ev-shot" style={shotName ? { viewTransitionName: shotName } : undefined}>{shot}</div>
-        <div className={`ev-ask${beat >= 1 ? " go" : ""}`} aria-hidden="true"><span>보여 주고<br />물어요</span><b><i /><i /><i /></b></div>
+        <div className={`ev-ask${beat >= 1 ? " go" : ""}`} aria-hidden="true"><b><i /><i /><i /></b></div>
 
         <p className="ev-count" aria-live="polite">
           {beat < 2
-            ? <><b>{asked}</b> / {SCALE.perFeature}개 답 <small className="ev-sub">(40명 × 4화면)</small></>
-            : <>{say.count} <b className="no">{nSaid}</b> / {SCALE.perFeature}개 <small className="ev-sub">(40명 × 4화면)</small></>}
+            ? <><b>{asked}</b> / {SCALE.perFeature}개 답</>
+            : <>{say.count} <b className="no">{nSaid}</b> / {SCALE.perFeature}개</>}
         </p>
         {model.condition === "0"
           ? <span className="ev-glab" style={{ left: GX0, top: DOT_Y0 + 2 * GAP + 8, width: GW * 4 - 20 }}>페르소나 없이 같은 질문을 40번</span>
@@ -103,18 +104,17 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
             );
           })}
           {holes.length === 0 && <p className="ev-empty" style={{ top: MESH_Y - 10 }}>진짜 대학생 답에서 나온 {say.reason}가 없어요</p>}
-          <span className="ev-hlab">진짜 대학생 {cell?.n_humans ?? 0}명이 말한 이유 = 거름망 구멍</span>
         </div>
 
         <div className="ev-legend" aria-label="그림 기호 설명">
           <span><i className="lg-dot" />AI 40명</span>
           <span><i className="lg-chip" />AI가 말한 이유</span>
-          <span><i className="lg-hole" />대학생 이유 구멍</span>
+          <span><i className="lg-hole" />대학생 {cell?.n_humans ?? 0}명이 말한 이유</span>
           {beat >= 4 && (
             <>
-              <span><i className="lg-pass" />통과(맞힘)</span>
-              <span><i className="lg-stuck" />걸림(AI만)</span>
-              <span><i className="lg-miss" />놓침</span>
+              <span><i className="lg-pass" />같음</span>
+              <span><i className="lg-stuck" />AI만</span>
+              <span><i className="lg-miss" />AI가 놓침</span>
             </>
           )}
         </div>
@@ -128,7 +128,7 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
                           transitionDelay: quick ? "0ms" : `${beat === 3 ? i * 140 : beat === 4 ? (passIdx.get(r.code) ?? 0) * 160 : 0}ms` }}>
               {r.name || r.code}
               {/* 칩 하나 = 이유 종류 하나. 몇 개 답에서 나왔는지 같이 적는다 */}
-              <small>답 {r.ai_episodes_with_code}개{beat >= 4 && r.passed !== "Y" ? " · AI만 말함" : ""}</small>
+              <small>답 {r.ai_episodes_with_code}개</small>
             </div>
           );
         })}

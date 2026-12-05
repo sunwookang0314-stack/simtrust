@@ -492,9 +492,9 @@ export default function Quick() {
         return (
           <section className="q-eval">
             <div className="q-eval-head" key={evBeat}>
-              <span className="q-eval-no">{fname} · {AI[ai].name} · {say.tag}</span>
+              <span className="q-eval-no">{fname} · {kind === "use" ? "쓰는 이유" : "안 쓰는 이유"}</span>
               <h2 style={{ viewTransitionName: "q-title" }}>{t.h}</h2>
-              <p>{t.p}</p>
+              {t.p && <p>{t.p}</p>}
             </div>
             <EvalScene beat={evBeat} model={model} feature={feature} kind={kind} shot={shotEl} shotName={shotName} />
             <div className="q-eval-foot">
