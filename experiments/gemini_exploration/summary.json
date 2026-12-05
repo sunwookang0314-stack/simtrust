@@ -10,21 +10,85 @@
     "human": {
       "n": 57,
       "rate": 0.4386,
-      "wilson95": [0.3177, 0.5672],
-      "groups": {"재학": 0.4468, "졸업": 0.4000, "22세 이하": 0.7059, "23세 이상": 0.3250}
+      "wilson95": [
+        0.3177,
+        0.5672
+      ],
+      "groups": {
+        "재학": 0.4468,
+        "졸업": 0.4,
+        "22세 이하": 0.7059,
+        "23세 이상": 0.325
+      }
     },
     "gemini_3_1_flash_lite_c2": {
       "episodes": 200,
       "invalid": 0,
       "weighted_rate": 0.4704,
-      "ci95": [0.2995, 0.6353],
+      "ci95": [
+        0.2995,
+        0.6353
+      ],
       "verdict": "무관심층 재현됨",
-      "groups": {"재학": 0.5300, "졸업": 0.1900, "22세 이하": 0.6000, "23세 이상": 0.2800},
-      "cells_no_rate": {"S1": 0.60, "S2": 0.46, "J": 0.00, "W": 0.38}
+      "groups": {
+        "재학": 0.53,
+        "졸업": 0.19,
+        "22세 이하": 0.6,
+        "23세 이상": 0.28
+      },
+      "cells_no_rate": {
+        "S1": 0.6,
+        "S2": 0.46,
+        "J": 0.0,
+        "W": 0.38
+      }
     }
   },
-  "run": {
-    "batches": ["used6m_c2_20261206T013051_0dc4 (1명 시범, J-01 1회)", "used6m_c2_20261206T013158_857c (나머지 199회)"],
+  "linkareer_web_c2": {
+    "description": "링커리어 웹 화면 1세트 (캡처 8장, 조건 2, 40명 x 1회 = 160 기능 답, extract_reasons.py 엄격 파싱, tally_web.py)",
+    "gemini_3_1_flash_lite": {
+      "episodes": 40,
+      "invalid_episodes": 0,
+      "use": 146,
+      "nouse": 3,
+      "other_or_unknown": 11,
+      "other_or_unknown_note": "11개 모두 원문 확인 결과 내용상 '쓸 것 같다'",
+      "by_feature_nouse": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 1,
+        "F4": 2
+      },
+      "by_group_nouse": {
+        "S1": 1,
+        "S2": 2,
+        "J": 0,
+        "W": 0
+      },
+      "q_ai_nouse_episodes_with_text": 10,
+      "q_ai_nouse_mentions_indiff_option": 1
+    },
+    "run": {
+      "batches": [
+        "linkareer_web_c2_20261206T025425_7414 (1명 시범, J-01)",
+        "linkareer_web_c2_20261206T025521_f1bb (나머지 39명)"
+      ],
+      "failed_api_calls": 0,
+      "tokens_main_batch": {
+        "input": 1995166,
+        "output": 58225
+      },
+      "tokens_cumulative_weighted_output_x5": 2340614,
+      "token_cap": 6000000,
+      "seconds_main_batch": 977.1
+    },
+    "gpt_5_mini_rerun_status": "같은 설정 재실행이 OpenAI 충전금 부족(insufficient_quota)으로 17/40명에서 멈춤. 17명 68개 모두 '쓸 것 같다'. 충전 뒤 이어서 돌린다"
+  },
+  "run_used6m": {
+    "batches": [
+      "used6m_c2_20261206T013051_0dc4 (1명 시범, J-01 1회)",
+      "used6m_c2_20261206T013158_857c (나머지 199회)"
+    ],
     "failed_api_calls": 0,
     "tokens_unweighted_main_batch": 1261480,
     "tokens_cumulative_weighted_output_x8": 1618691,
