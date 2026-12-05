@@ -1251,6 +1251,13 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .quick .ev-legend{background:none;box-shadow:none}
 /* 제목 위 라벨: 기능·이유 종류는 남기고 파란 알약만 뺌 */
 .quick .q-eval-no{background:none;padding:0;font-size:16px;color:var(--g600)}
+/* 자세히 안 '반대로, 안 쓸 이유는요?': 진한 띠 + 큰 파랑 버튼 → 흰 바탕 한 줄 + 보조 버튼 (12/5 본 흐름은 쓰는 이유 → 최종 결과) */
+.quick .q-flip,.quick .q-flip.nouse{margin-top:24px;padding:18px 22px;border-radius:12px;background:#fff;color:var(--g900);box-shadow:0 0 0 1px var(--g200)}
+.quick .q-flip h3{font-size:20px;font-weight:800}
+.quick .q-flip h3 em,.quick .q-flip.nouse h3 em{color:inherit}
+.quick .q-flip p,.quick .q-flip.nouse p{margin-top:4px;font-size:15px;color:var(--g600)}
+.quick .q-flip p b{color:var(--g900)}
+.quick .q-flip .q-go{height:44px;padding:0 18px;font-size:16px}
 /* 떠오르는 hover → 색만 바꾸고, 누르면 살짝 눌림 (emil: 버튼은 눌렀을 때 반응해야 한다) */
 .quick .q-go{transition:background-color .15s ease,transform .12s var(--ease-out)}
 .quick .q-go:hover{transform:none;background:var(--b600)}

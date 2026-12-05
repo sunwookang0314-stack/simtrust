@@ -291,7 +291,8 @@ export default function Quick() {
       const go = e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"));
       if (go && scan === "found") { e.preventDefault(); startEval("use"); }
       else if (go && scan === "eval") { e.preventDefault(); nextBeat(); }
-      else if (go && scan === "done") { e.preventDefault(); if (kind === "use") startEval("nouse"); else startFind(); }
+      // 12/5 쓰는 이유 결과에서도 → 는 바로 최종 결과(알게 된 것)로. 안 쓸 이유는 자세히 안에서 골라 본다
+      else if (go && scan === "done") { e.preventDefault(); startFind(); }
       else if (go && scan === "find" && findBeat < FIND_LAST) { e.preventDefault(); findStep(1); }
       else if (e.key === "ArrowLeft" && scan === "find") { e.preventDefault(); findStep(-1); }
       else if (e.key === "ArrowLeft" && phase !== "ask") { e.preventDefault(); reset(); }
@@ -397,7 +398,7 @@ export default function Quick() {
             <h3>반대로, <em>안 쓸 이유</em>는요?</h3>
             <p>AI가 ‘안 쓸 것 같다’고 한 답: <b>{nouseCell?.ai_episodes ?? 0} / {SCALE.perFeature}개</b></p>
           </div>
-          <button className="q-go" onClick={() => startEval("nouse")}>안 쓸 이유 보기 →</button>
+          <button className="q-go ghost" onClick={() => startEval("nouse")}>안 쓸 이유 보기 →</button>
         </div>
       ) : (
         <div className="q-flip nouse">
@@ -536,8 +537,8 @@ export default function Quick() {
           {/* 12/5 기능 4개 바로 가기 버튼은 뺌 (다른 기능은 처음으로 돌아가 고른다) */}
           <div className="r-foot">
             <button className="q-go ghost" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? "접기" : "자세히"}</button>
-            {/* 12/5 쓰는 이유 결과에서는 다음 버튼을 뺌 (→ 키나 자세히 안 '안 쓸 이유 보기'로 넘어간다) */}
-            {kind === "nouse" && <button className="q-go" onClick={startFind}>그래서 알게 된 것 →</button>}
+            {/* 12/5 쓰는 이유 결과에서도 안 쓸 이유를 거치지 않고 바로 최종 결과로 (안 쓸 이유는 자세히 안에서) */}
+            <button className="q-go" onClick={startFind}>최종 결과 보기 →</button>
           </div>
 
           {more && <div className="r-more">
