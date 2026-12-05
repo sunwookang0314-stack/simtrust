@@ -1275,3 +1275,46 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 @keyframes qshake{25%{transform:translateY(5px)}50%{transform:translateY(-2px)}75%{transform:translateY(2px)}}
 .quick .ev-mesh.shake{animation:qshake .5s ease-in-out}
 @media (prefers-reduced-motion:reduce){.quick .ev-chip,.quick .q-go,.quick .q-skip,.quick .q-ex button{transition:none}.quick .ev-mesh.shake{animation:none}}
+
+/* 12/5 시연 실제 결과로: 가상 대학생 40명 줄은 거름망 무대 아래로 (SieveStage), 묻기 답 아래 '예시 문장' 알림 (AskScene) */
+.pstrip.out{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 22px;margin-top:14px;padding:0 4px}
+.pstrip.out .pgrp{display:flex;align-items:center;gap:4px}
+.pstrip.out .pgrp span{font-size:12px;color:var(--g600);margin-right:4px;white-space:nowrap}
+.pstrip.out .pd{width:14px;height:14px}
+.pstrip.out .pd.hl{transform:scale(1.2)}
+.pstrip.out small{flex-basis:100%;text-align:left;color:var(--g600);font-weight:500}
+.ask-note{display:block;margin-top:12px;font-size:13px;color:var(--g500)}
+.gpt header small{font-size:13px;color:var(--g500)}
+/* 12/5 시연 결과 카드: AI 셋 */
+.demo .mcols{grid-template-columns:repeat(3,minmax(0,1fr))}
+.demo .mcol header{flex-direction:column;align-items:flex-start;gap:2px}
+@media (max-width:900px){.demo .mcols{grid-template-columns:1fr}}
+
+/* 12/5 시연(#/demo) 다듬기: 한눈에 보기와 같은 기준 (kill-ai-slop: 파란 강조·채운 이름표·번지는 그림자 줄이기,
+   emil-design-eng: 튀는 곡선 대신 ease-out, 누를 때 살짝 작아짐, hover로 들썩이지 않기). .demo 안에서만 */
+.demo{--ease-out:cubic-bezier(.23,1,.32,1)}
+.demo .hook-q{color:var(--g900)}
+.demo .hook.asked .hook-q{animation-timing-function:var(--ease-out)}
+.demo .hook blockquote{border-radius:20px}
+.demo .hook blockquote small{color:var(--g500);font-weight:500}
+.demo .voices span{color:var(--g600);box-shadow:0 0 0 1px var(--g200)}
+.demo .cno{color:var(--g500);font-weight:700}
+.demo .ztag{background:#fff;color:var(--g800);box-shadow:0 0 0 1px var(--g200);font-weight:700}
+.demo .ztag.a{color:var(--b700)}
+.demo .ztag small{opacity:1;color:var(--g500)}
+.demo .schip.pass{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--b500)}
+.demo .qbub{box-shadow:0 0 0 1px var(--g200)}
+.demo .qmove.sent .qbub{box-shadow:0 0 0 2px var(--b500)}
+.demo .stage-card,.demo .mcol{border-radius:16px}
+.demo .mcol{transition:box-shadow .2s ease,transform .12s var(--ease-out)}
+.demo .mcol:hover{transform:none;box-shadow:0 0 0 1px var(--g300)}
+.demo .mcol.on{box-shadow:0 0 0 2px var(--b500)}
+.demo .mbar .fill{transition:width .8s var(--ease-out)}
+.demo .ctrl{box-shadow:0 0 0 1px var(--g200),0 4px 14px rgba(0,0,0,.08)}
+.demo :is(.cnext,.cprev,.ctrl li button,.replay,.seg button,.btn){transition:background-color .15s ease,transform .12s var(--ease-out)}
+.demo :is(.cnext,.cprev,.ctrl li button,.replay,.seg button,.btn):active{transform:scale(.97)}
+.demo .mcol:active{transform:scale(.99)}
+.demo .hook blockquote{text-wrap:balance}
+.demo .aais{grid-template-columns:repeat(3,minmax(0,1fr))}
+.demo .aais .aicard.persona{grid-column:auto}
+.demo .sheet b.lo{color:var(--red)}

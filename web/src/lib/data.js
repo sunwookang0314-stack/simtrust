@@ -71,7 +71,7 @@ async function fetchCsv(name) {
 }
 
 /** 'app:P01;app:P01;web:P02' → Map(P01 → 2, P02 → 1). 같은 페르소나는 앱·웹을 합쳐 센다 */
-function personaCounts(ids) {
+export function personaCounts(ids) {
   const m = new Map();
   for (const x of (ids || "").split(";").map(s => s.trim()).filter(Boolean)) {
     const pid = x.split(":").pop();

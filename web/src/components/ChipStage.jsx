@@ -1,5 +1,5 @@
 // 칩 만들기 장면 (시연 2장, 11/21). 옛 화면 3 이유 뽑기 + 화면 4 코드 붙이기를 한 무대에서 움직임으로 보여 준다.
-// 장 안 박자(step) 0 형광펜 → 1 떼어 냄 → 2 이름표(같은 뜻 합치기) → 3 다른 답도 → 4 답 120개가 쏟아지며 칩이 커짐.
+// 장 안 박자(step) 0 형광펜 → 1 떼어 냄 → 2 이름표(같은 뜻 합치기) → 3 다른 답도 → 4 답 160개가 쏟아지며 칩이 커짐.
 // step -1 = 아직 안 온 장. 박자 4의 칩 자리는 거름망 장면 AI 영역(aiHome)과 똑같아서, 스크롤을 내리면 같은 칩이 거름망 위에 있는 것처럼 이어진다
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFit, useRamp, useSub } from "../lib/motion.js";
@@ -12,7 +12,8 @@ const RAW_Y = { "a1-0": 74, "a1-1": 134, "a2-0": 214, "a3-0": 340, "a3-1": 398 }
 const PILE_YS = [92, 214, 340];                     // 이름표 더미 자리: 처음 나온 순서대로 답 1·2·3 높이에
 // 박자 안의 잔걸음(ms): 2 = 이름표 → 합치기, 3 = 답 2·3이 글 → 칠함 → 떼어 냄 → 이름표 → 합치기
 const OFFSETS = { 2: [0, 1600], 3: [0, 500, 1300, 2300, 3900] };
-const GRID = { cols: 20, rows: 6, x: 70, y: 226, dx: 54, dy: 38 };
+// 답 한 칸 = 답 하나. 12/5 실제 결과는 한 칸에 답 160개 (가상 대학생 40명 × 서비스 2 × 앱·웹)
+const GRID = { cols: 20, rows: 8, x: 70, y: 222, dx: 54, dy: 30, h: 22 };
 // 박자 4: 답 카드가 깔린 뒤(POUR_AT) 칩 알갱이 N_FLY개가 답에서 이름표 더미로 날아가고, 그동안 숫자가 오른다
 const POUR_AT = 450, N_FLY = 56, FLY_GAP = 42, FLY_MS = 750;
 const POUR_MS = N_FLY * FLY_GAP + FLY_MS;
@@ -30,7 +31,7 @@ function ansState(ans, step, sub) {
   return "merged";
 }
 
-/** 알갱이 i가 어느 이름표로 가는지: 답 120개에서 나온 횟수 비율대로 고르게 나눈다 (늘 같은 결과) */
+/** 알갱이 i가 어느 이름표로 가는지: 답 160개에서 나온 횟수 비율대로 고르게 나눈다 (늘 같은 결과) */
 function flyTargets(ai) {
   const total = ai.reduce((a, r) => a + r.ai_episodes_with_code, 0) || 1;
   const quota = ai.map(r => (r.ai_episodes_with_code / total) * N_FLY);
@@ -44,7 +45,7 @@ function flyTargets(ai) {
   return out;
 }
 
-export default function ChipStage({ step, story, rows, modelName = "GPT" }) {
+export default function ChipStage({ step, story, rows, modelName }) {
   const { answers, pieces } = story;
   const codes = [...new Set(pieces.map(p => p.code))];
   const PILE_Y = Object.fromEntries(codes.map((c, i) => [c, PILE_YS[Math.min(i, PILE_YS.length - 1)]]));
@@ -89,7 +90,7 @@ export default function ChipStage({ step, story, rows, modelName = "GPT" }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mergedKey]);
 
-  // 답 120개 기준 이름표 (거름망 장면과 같은 순서)
+  // 답 160개 기준 이름표 (거름망 장면과 같은 순서)
   const ai = (rows ?? []).filter(r => r.type === "ai_reason").sort((a, b) => b.ai_episodes_with_code - a.ai_episodes_with_code);
   const nameOf = code => ai.find(r => r.code === code)?.name ?? code;
   const ramp = useRamp(band, POUR_MS + POUR_AT);
@@ -158,20 +159,20 @@ export default function ChipStage({ step, story, rows, modelName = "GPT" }) {
             );
           })}
 
-          {/* 박자 6: 같은 질문에 답 120개 */}
+          {/* 박자 4: 같은 질문에 답 160개 */}
           <span className={`gridtag${band ? " on" : ""}`} style={{ left: GRID.x - 20, top: GRID.y - 34 }}>
-            {modelName}에게 같은 질문을 여러 번 해서 모은 답 {ai[0]?.ai_episodes ?? 120}개
+            {modelName}에게 같은 질문을 해서 모은 답 {ai[0]?.ai_episodes ?? 0}개 (40명 × 화면 4개)
           </span>
           {Array.from({ length: GRID.cols * GRID.rows }, (_, i) => (
             <i key={i} className={`mini${band ? " on" : ""}${ping.has(i) ? " ping" : ""}`}
-               style={{ left: GRID.x + (i % GRID.cols) * GRID.dx, top: GRID.y + Math.floor(i / GRID.cols) * GRID.dy,
+               style={{ left: GRID.x + (i % GRID.cols) * GRID.dx, top: GRID.y + Math.floor(i / GRID.cols) * GRID.dy, height: GRID.h,
                         transitionDelay: band ? `${(i % GRID.cols) * 12 + Math.floor(i / GRID.cols) * 40}ms` : "0s",
                         animationDelay: ping.has(i) ? `${ping.get(i)}ms` : undefined }} />
           ))}
           {/* 답 카드에서 칩 알갱이가 튀어나와 이름표 더미로 날아간다 */}
           {fly.map((k, i) => {
             const tile = tileOf(i);
-            const fx = GRID.x + (tile % GRID.cols) * GRID.dx + 22, fy = GRID.y + Math.floor(tile / GRID.cols) * GRID.dy + 14;
+            const fx = GRID.x + (tile % GRID.cols) * GRID.dx + 22, fy = GRID.y + Math.floor(tile / GRID.cols) * GRID.dy + GRID.h / 2;
             const to = aiHome(k, ai.length);
             return (
               <i key={i} className="fly" style={{ left: fx, top: fy, "--dx": `${to.x - fx}px`, "--dy": `${to.y - fy}px`,

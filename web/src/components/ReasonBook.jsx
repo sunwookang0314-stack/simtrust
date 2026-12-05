@@ -1,97 +1,56 @@
-// "뽑은 이유 전체 보기" (시연 2장 끝에 접어 둠). 옛 화면 3 이유 뽑기 + 화면 4 코드 붙이기.
-// 위: 원래 말 → 이름표 묶음. 아래: 판정자 두 명이 따로 붙인 기록 표와 kappa (scripts/reason_sheet.py).
-// 실제 시트는 AI 이름·조건을 가리고 순서를 섞는다. kappa 0.6 미만이면 다시 한다 (NFR-07)
-import { useEffect, useMemo, useState } from "react";
+// "이름표와 두 사람 판정" (시연 2장 끝에 접어 둠). 12/5 실제 결과로 바꿈.
+// 위: 이 칸(공고 저장 · 쓸 이유)에 나온 이름표의 코드북 정의와 예시(코드북 `예시` 칸, 공개용으로 고쳐 쓴 문장).
+// 아래: 두 판정자 일치도(kappa). 숫자는 docs/measurement/결과_v1.md 3장. 줄마다 붙인 코드·응답 원문은 공개하지 않는다
+import { useEffect, useState } from "react";
 import { parseCsv } from "../lib/data.js";
-import { EVERYONE, allLines, fname } from "../lib/examples.js";
 
+// 결과 v1 3장 코딩 일치도. 0.6 미만이면 다시 판정 (NFR-07)
+const KAPPA = [
+  { what: "AI 쓰는 이유", lines: 1911, k: 0.545, note: "0.6에 못 미쳐서 쓰는 이유는 참고 칸으로만 냄" },
+  { what: "AI 안 쓰는 이유 (2차)", lines: 62, k: 0.637, note: "1차 0.487 → 기준을 다듬고 한 번 다시 판정" },
+  { what: "대학생 답", lines: 116, k: 0.765, note: "갈린 23줄은 한 사람 코드로 정함" },
+];
 const KAPPA_MIN = 0.6;
 
-function kappa(a, b) {
-  const n = a.length, po = a.filter((x, i) => x === b[i]).length / n;
-  const labels = new Set([...a, ...b]);
-  const pe = [...labels].reduce((s, l) => s + (a.filter(x => x === l).length / n) * (b.filter(x => x === l).length / n), 0);
-  return pe === 1 ? null : (po - pe) / (1 - pe);
-}
-
-// 판정자 화면처럼 순서를 섞는다 (늘 같은 순서가 나오게 고정 시드)
-function shuffled(xs) {
-  const out = [...xs];
-  let seed = 11;
-  for (let i = out.length - 1; i > 0; i--) {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    const j = seed % (i + 1);
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function Code({ code, book }) {
-  const c = book[code];
-  return <span className={`cd ${c?.scope === "기능" ? "f" : ""}`} title={c ? `${c.name} — ${c.정의}` : "코드북에 없음"}>{code}</span>;
-}
-
-export default function ReasonBook() {
+export default function ReasonBook({ rows }) {
   const [book, setBook] = useState({});
-  const [blind, setBlind] = useState(false);
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/codebook.csv`).then(r => r.text())
       .then(t => setBook(Object.fromEntries(parseCsv(t).map(r => [r.code, r]))));
   }, []);
-
-  const lines = useMemo(() => EVERYONE.flatMap(allLines), []);
-  const shown = blind ? shuffled(lines) : lines;
-  const agree = lines.filter(l => l.c1 === l.c2).length;
-  const k = kappa(lines.map(l => l.c1), lines.map(l => l.c2));
-  const aiName = id => EVERYONE.find(a => a.id === id)?.name;
-  const groups = useMemo(() => {
-    const m = new Map();
-    for (const l of lines) m.set(l.fin, [...(m.get(l.fin) ?? []), l]);
-    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
-  }, [lines]);
+  const codes = (rows ?? []).filter(r => r.type === "ai_reason" || r.human_count > 0)
+    .sort((a, b) => b.ai_episodes_with_code - a.ai_episodes_with_code || b.human_count - a.human_count)
+    .filter(r => book[r.code]);
 
   return (
     <>
-      <p>AI 4개의 예시 답에서 뽑은 이유 {lines.length}줄을 이름표 {groups.length}가지로 묶었어요. 대학생 설문 답도 같은 이름표로 묶어요.</p>
-      <div className="cgroups">
-        {groups.map(([code, ls]) => (
-          <section key={code} className={`cgroup${book[code]?.scope === "기능" ? " f" : ""}`}>
-            <header title={book[code]?.정의}>
-              <b>{book[code]?.name ?? code}</b>
-              <span className="cn">{ls.length}줄</span>
-            </header>
-            <ul>
-              {ls.map(l => (
-                <li key={l.id}>
-                  <span className="q">“{l.text}”</span>
-                  <span className="who">{aiName(l.ai)} · {fname(l.feature)}</span>
-                  {l.c1 !== l.c2 && <span className="fix" title={`판정자 1: ${l.c1}, 판정자 2: ${l.c2}`}>의견이 갈려 맞춤</span>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-
-      <p className="cnote">
-        두 사람이 따로 붙여 보고 <b>{lines.length}줄 중 {agree}줄</b>이 같았어요. 다른 줄은 같이 보고 하나로 맞췄어요.
-        <span className="kp">일치도 κ <b className={k != null && k < KAPPA_MIN ? "lo" : ""}>{k == null ? "-" : k.toFixed(2)}</b> (0.6 미만이면 다시)</span>
-      </p>
-      <label className="blind"><input type="checkbox" checked={blind} onChange={e => setBlind(e.target.checked)} /> 판정자에게 보이는 대로 (AI 이름 가리고 섞기)</label>
+      <p>답에서 뗀 말마다 코드북 이름표를 붙여요. 대학생 설문 답도 같은 코드북으로 붙여서, 이름표끼리 견줘요.</p>
       <table className="sheet">
-        <thead><tr>{!blind && <th>AI</th>}<th>이유 줄</th><th>기능</th><th>판정자 1</th><th>판정자 2</th><th>최종</th></tr></thead>
-        <tbody>{shown.map(l => (
-          <tr key={l.id} className={l.c1 !== l.c2 ? "diff" : ""}>
-            {!blind && <td className="ai">{aiName(l.ai)}</td>}
-            <td>{l.text}<small className={`kd ${l.kind}`}>{l.kind === "use" ? "쓸" : "안 쓸"}</small></td>
-            <td>{fname(l.feature)}</td>
-            <td><Code code={l.c1} book={book} /></td>
-            <td><Code code={l.c2} book={book} /></td>
-            <td><Code code={l.fin} book={book} /> <span className="fn">{book[l.fin]?.name}</span></td>
+        <thead><tr><th>이름표</th><th>뜻</th><th>예시</th><th>AI 답</th><th>대학생</th></tr></thead>
+        <tbody>{codes.map(r => (
+          <tr key={r.code}>
+            <td><b>{r.name}</b></td>
+            <td>{book[r.code].정의}</td>
+            <td>“{book[r.code].예시}”</td>
+            <td>{r.ai_episodes_with_code}개</td>
+            <td>{r.human_count}명</td>
           </tr>
         ))}</tbody>
       </table>
-      <p className="basis">코드북 v1.0 작업본 · 파란 코드 = 기능 코드, 회색 = 어느 기능에나 쓰는 공통 코드</p>
+
+      <p className="cnote">이름표는 두 사람이 따로 붙이고, 얼마나 같게 붙였는지(일치도 κ)를 봐요. 0.6 아래면 다시 판정해요.</p>
+      <table className="sheet">
+        <thead><tr><th>무엇</th><th>줄</th><th>κ</th><th></th></tr></thead>
+        <tbody>{KAPPA.map(x => (
+          <tr key={x.what}>
+            <td>{x.what}</td>
+            <td>{x.lines.toLocaleString()}</td>
+            <td><b className={x.k < KAPPA_MIN ? "lo" : ""}>{x.k.toFixed(3)}</b></td>
+            <td>{x.note}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p className="basis">코드북 v1.0.1 · 예시는 공개용으로 고쳐 쓴 문장 · 일치도는 결과 v1 3장</p>
     </>
   );
 }

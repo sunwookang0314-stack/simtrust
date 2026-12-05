@@ -10,6 +10,7 @@ import { POOLED, cellOf, isCandidate, reasonsOf } from "../lib/data.js";
 import { reduceMotion, useFit } from "../lib/motion.js";
 import { AI_ZONE_H, W, aiHome, chipScale, spread, tier } from "../lib/stage.js";
 import { verdictKey, verdictWhy } from "../lib/verdict.js";
+import { GROUPS } from "../lib/results.js";
 
 const H = 470;
 const MESH_Y = 250, REST_Y = 204;
@@ -33,7 +34,7 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
   const rows = reasonsOf(model, POOLED, params.feature, params.kind);
   const ai = rows.filter(r => r.type === "ai_reason")
     .sort((a, b) => b.ai_episodes_with_code - a.ai_episodes_with_code);
-  // 사람 구멍: 이 칸에서 응답자가 말한 코드 전부 (AI 넷 어느 쪽 행에서 봐도 같다)
+  // 사람 구멍: 이 칸에서 응답자가 말한 코드 전부 (AI 셋 어느 쪽 행에서 봐도 같다)
   const holeMap = new Map();
   for (const m of models)
     for (const r of reasonsOf(m, POOLED, params.feature, params.kind))
@@ -47,7 +48,8 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
   const cands = ai.filter(r => !passed.has(r.code) && isCandidate(r));
   const candIdx = new Map(cands.map((r, i) => [r.code, i]));
   const nMissed = holes.filter(h => !ai.some(r => r.code === h.code)).length;
-  const pids = [...new Set(ai.flatMap(r => [...(r.personas?.keys() ?? [])]))].sort();
+  // 가상 대학생 40명 (4묶음 × 10명, id = 이유표 ai_persona_ids의 플랫폼 뒤 부분)
+  const seats = GROUPS.map(g => ({ ...g, ids: Array.from({ length: 10 }, (_, i) => `${g.id}-${String(i + 1).padStart(2, "0")}`) }));
   const hoverRow = ai.find(r => r.code === hover.code);
   const saidBy = pid => hoverRow?.personas?.get(pid) ?? 0;
   const said = r => (hover.pid ? r.personas?.get(hover.pid) ?? 0 : null);
@@ -118,23 +120,6 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
           <div className="zone za" style={{ left: 0, top: 0, width: W, height: AI_ZONE_H }}>
             <span className="ztag a">{model.name}가 말한 이유 {ai.length}개 <small>· 클수록 자주 말함</small></span>
           </div>
-          {model.persona && pids.length > 0 && (
-            <div className="pstrip" style={{ left: W - 20 - 300, top: 10, width: 300 }} aria-label={`페르소나 ${pids.length}명`}>
-              {pids.map(pid => {
-                const n = saidBy(pid);
-                const cls = hover.code ? (n ? " hl" : " dim") : hover.pid === pid ? " hl" : "";
-                return (
-                  <button key={pid} className={`pd${cls}`} title={`페르소나 ${pid}`}
-                          onMouseEnter={() => setHover({ code: null, pid })} onMouseLeave={() => setHover({ code: null, pid: null })}
-                          onFocus={() => setHover({ code: null, pid })} onBlur={() => setHover({ code: null, pid: null })}>
-                    {pid.replace("P", "")}{n > 0 && <sup>{n}</sup>}
-                  </button>
-                );
-              })}
-              <small>{hover.code ? `${hoverRow?.name}: ${[...(hoverRow?.personas?.keys() ?? [])].length}명이 말함`
-                : hover.pid ? `가상 대학생 ${hover.pid}가 한 말이 켜져요` : `가상 대학생 ${pids.length}명 · 올려 보면 누가 말했는지 보여요`}</small>
-            </div>
-          )}
           <div className="zone zh" style={{ left: 0, top: 184, width: SIEVE1_R + 16, height: H - 184 }}>
             <span className="ztag h bottom">진짜 대학생 {cell.n_humans}명이 말한 이유 {holes.length}개 = 거름망 구멍</span>
           </div>
@@ -183,6 +168,27 @@ export default function SieveStage({ models, params, pick, onPick, upto = LAST, 
           })}
         </div>
       </div>
+      {model.persona && (
+        // 12/5 40명이 되어 무대 밖 아래 줄로 옮김. 칩에 올리면 그 이유를 말한 사람이, 동그라미에 올리면 그 사람이 한 이유가 켜진다
+        <div className="pstrip out" aria-label="가상 대학생 40명">
+          {seats.map(g => (
+            <div key={g.id} className="pgrp">
+              <span>{g.name}</span>
+              {g.ids.map(pid => {
+                const n = saidBy(pid);
+                const cls = hover.code ? (n ? " hl" : " dim") : hover.pid === pid ? " hl" : "";
+                return (
+                  <button key={pid} className={`pd${cls}`} title={`가상 대학생 ${pid}`} aria-label={`가상 대학생 ${pid}`}
+                          onMouseEnter={() => setHover({ code: null, pid })} onMouseLeave={() => setHover({ code: null, pid: null })}
+                          onFocus={() => setHover({ code: null, pid })} onBlur={() => setHover({ code: null, pid: null })} />
+                );
+              })}
+            </div>
+          ))}
+          <small>{hover.code ? `${hoverRow?.name}: ${hoverRow?.personas?.size ?? 0}명이 말함`
+            : hover.pid ? `가상 대학생 ${hover.pid}가 말한 이유가 켜져요` : "칩이나 동그라미에 올려 보면 누가 무슨 이유를 말했는지 보여요"}</small>
+        </div>
+      )}
     </section>
   );
 }
