@@ -1258,6 +1258,9 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .quick .q-flip p,.quick .q-flip.nouse p{margin-top:4px;font-size:15px;color:var(--g600)}
 .quick .q-flip p b{color:var(--g900)}
 .quick .q-flip .q-go{height:44px;padding:0 18px;font-size:16px}
+/* 최종 결과 마지막 장: 자세히 보기(보조) + 내 서비스 화면 올려 보기(주) 한 줄 */
+.quick .f-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:48px}
+.quick .f-actions .q-go.ghost{display:inline-flex;align-items:center;height:72px;padding:0 30px;font-size:22px}
 /* 떠오르는 hover → 색만 바꾸고, 누르면 살짝 눌림 (emil: 버튼은 눌렀을 때 반응해야 한다) */
 .quick .q-go{transition:background-color .15s ease,transform .12s var(--ease-out)}
 .quick .q-go:hover{transform:none;background:var(--b600)}
