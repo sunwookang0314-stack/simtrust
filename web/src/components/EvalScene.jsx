@@ -124,7 +124,8 @@ export default function EvalScene({ beat, model, feature, shot, kind = "nouse", 
           const state = beat >= 4 ? (r.passed === "Y" ? " pass" : " stuck") : "";
           return (
             <div key={r.code} className={`ev-chip${state}`}
-                 style={{ left: p.x, top: p.y, opacity: p.o, "--s": p.s,
+                 // 12/5 left/top 대신 transform으로 옮긴다 (--x, --y, styles.css 맨 아래 .quick .ev-chip)
+                 style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, opacity: p.o, "--s": p.s,
                           transitionDelay: quick ? "0ms" : `${beat === 3 ? i * 140 : beat === 4 ? (passIdx.get(r.code) ?? 0) * 160 : 0}ms` }}>
               {r.name || r.code}
               {/* 칩 하나 = 이유 종류 하나. 몇 개 답에서 나왔는지 같이 적는다 */}
