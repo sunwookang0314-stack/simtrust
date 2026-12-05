@@ -1208,3 +1208,17 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .d-rule{font-size:17px;color:var(--g600)}
 .d-cnt{font-size:15px;font-weight:800;color:var(--g700)}
 .r-big .r-foot{justify-content:center}
+
+/* 12/5 마지막 장: 해결책 세 걸음 */
+.f-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;width:100%;margin-top:56px;position:relative}
+.f-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 20px;border-radius:32px;background:#fff;box-shadow:0 0 0 1px var(--g200),0 14px 34px rgba(25,31,40,.06);animation:pop .5s both}
+.f-step:not(:last-child):after{content:"→";position:absolute;right:-36px;top:50%;transform:translateY(-50%);font-size:32px;font-weight:900;color:var(--g300)}
+.f-step span{font-size:24px;font-weight:800;color:var(--g600)}
+.f-step b{font-size:46px;font-weight:900;letter-spacing:-.045em;line-height:1.15}
+.f-step small{font-size:19px;color:var(--g600)}
+.f-step.use{background:var(--b50)}.f-step.use b{color:var(--b600)}
+.f-step.nouse{background:var(--hu-bg)}.f-step.nouse b{color:#C27400}
+.f-step.check{background:var(--g900)}.f-step.check span,.f-step.check small{color:var(--g300)}.f-step.check b{color:#fff}
+.f-again{margin-top:48px}
+@media (prefers-reduced-motion:reduce){.f-step{animation:none!important}}
+.f-step b{font-size:40px;white-space:nowrap}

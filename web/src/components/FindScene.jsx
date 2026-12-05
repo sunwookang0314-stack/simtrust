@@ -2,7 +2,7 @@
 // 처음 보는 사람용: 한 화면에 큰 문장 하나와 그림 하나. 박자(beat) 0 → 1 → 2
 //   0  AI 답 640개를 점으로. '안 쓸 것 같다'만 빨간 점 (결과 v1 5장: 조건 2는 640개 중 9개)
 //   1  진짜 대학생과 견줌. 같은 질문 "최근 6개월 안에 공고 서비스를 써 본 적이 없다" (결과 v1 6장 탐색 분석 1, 사람 43.9% · AI 조건 2 5.1%)
-//   2  그래서: 쓰는 이유는 참고, 안 쓰는 이유는 사람에게
+//   2  그래서 이렇게 쓰세요: 쓰는 이유는 AI에게 먼저 → 안 쓰는 이유는 사람에게 → AI 말이 맞는지는 SimTrust로 확인
 // 박자 수(마지막 2)는 Quick.jsx의 FIND_LAST. 컴포넌트 파일에서 상수를 같이 내보내면 개발 서버 자동 갱신이 깨진다
 // nNo·total은 판정 결과(public/data/main/cells.csv)의 안 쓸 이유 칸 AI 답 수를 더해 넘겨받는다
 // 결과 v1 6장 표. 사전등록 밖 탐색 분석이라 화면에도 그 말을 붙인다
@@ -45,22 +45,24 @@ export default function FindScene({ beat, nNo, total, onUse }) {
       </section>
     );
   }
+  // 12/5 마지막 장은 '결과가 이래요'로 끝내지 않고 '그래서 이렇게 쓰세요'(해결책)로 끝낸다
   return (
     <section className="f-scene f2">
-      <h1>그래서, AI 가상 사용자는</h1>
-      <div className="f-cards">
-        <div className="f-card use">
-          <span>쓰는 이유</span>
-          <b>참고할 만해요</b>
-          <small>절반 넘게 맞힌 기능도 있어요</small>
-        </div>
-        <div className="f-card nouse">
-          <span>안 쓰는 이유</span>
-          <b>사람에게 물어보세요</b>
-          <small>AI는 ‘안 쓴다’를 거의 말하지 않아요</small>
-        </div>
+      <h1>그래서, 이렇게 쓰세요</h1>
+      <div className="f-steps">
+        {[
+          ["use", "쓰는 이유는", "AI에게 먼저", "절반 넘게 맞힌 기능도 있어요"],
+          ["nouse", "안 쓰는 이유는", "사람에게 직접", "AI는 ‘안 쓴다’를 거의 말하지 않아요"],
+          ["check", "AI 말이 맞는지는", "SimTrust로 확인", "진짜 사용자 답과 견줘 알려 드려요"],
+        ].map(([k, top, big, sub], i) => (
+          <div key={k} className={`f-step ${k}`} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
+            <span>{top}</span>
+            <b>{big}</b>
+            <small>{sub}</small>
+          </div>
+        ))}
       </div>
-      {onUse && <button className="q-go ghost f-again" onClick={onUse}>처음으로</button>}
+      {onUse && <button className="q-go f-again" onClick={onUse}>내 서비스 화면 올려 보기 →</button>}
     </section>
   );
 }
