@@ -367,11 +367,6 @@ export default function Quick() {
   // 판정이 났어도 AI 답이 아주 적으면 밝힌다 (결과 v1 4장: F3 안 쓸 이유 조건 2는 AI 답 2개)
   const thin = verdict === "자료 부족" ? `진짜 대학생이 ${cell?.n_humans ?? 0}명뿐이라 판정은 보류해요`
     : L.c !== "off" && L.c !== "bias" && nSaid > 0 && nSaid < 10 ? `단, AI 답 ${nSaid}개로 낸 판정이에요` : "";
-  // 다른 기능 결과로 바로 넘어가기 (같은 AI · 같은 칸 종류)
-  const pickFeature = f => vt(() => {
-    if (mine) URL.revokeObjectURL(mine.src);
-    setMine(null); setFeature(f); setRun(x => x + 1); window.scrollTo({ top: 0 });
-  });
   // 결과 아래쪽(자세히): 말풍선(접힘) · 다른 AI · 반대로 보기 · 처음으로
   const details = cell && model && (
     <>
@@ -538,20 +533,11 @@ export default function Quick() {
             ))}
             {hidden.length > 0 && <p className="r-board-more">{hidden.join(" · ")} 더 있어요 (자세히)</p>}
           </div>
+          {/* 12/5 기능 4개 바로 가기 버튼은 뺌 (다른 기능은 처음으로 돌아가 고른다) */}
           <div className="r-foot">
-            <div className="r-strip" aria-label="다른 기능">
-              {FEATURES.map(f => {
-                return (
-                  <button key={f.id} className={f.id === feature ? "on" : ""} aria-pressed={f.id === feature} onClick={() => pickFeature(f.id)}>
-                    {f.name}
-                  </button>
-                );
-              })}
-            </div>
             <button className="q-go ghost" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? "접기" : "자세히"}</button>
-            {kind === "use"
-              ? <button className="q-go" onClick={() => startEval("nouse")}>안 쓰는 이유는? →</button>
-              : <button className="q-go" onClick={startFind}>그래서 알게 된 것 →</button>}
+            {/* 12/5 쓰는 이유 결과에서는 다음 버튼을 뺌 (→ 키나 자세히 안 '안 쓸 이유 보기'로 넘어간다) */}
+            {kind === "nouse" && <button className="q-go" onClick={startFind}>그래서 알게 된 것 →</button>}
           </div>
 
           {more && <div className="r-more">
