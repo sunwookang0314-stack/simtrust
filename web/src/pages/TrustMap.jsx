@@ -1,73 +1,97 @@
-// 결과 지도(신뢰도 지도): 기능 × AI 넷(페르소나 없는 모델 3개 + 페르소나 AI). 칸을 누르면 시연 3장 거름망에서 그 칸을 본다
-// 바탕 모델 열과 페르소나 AI 열을 견주면 페르소나 효과(조건 0 대비)가 보인다. 바탕 모델은 주소 ?base= (팀 결정 대기)
+// 결과 지도: 기능 4개 × AI 셋(gpt-5-mini 조건 0·1·2). 칸을 누르면 시연 3장 거름망에서 그 칸을 본다.
+// 12/5 가짜 견본(AI 넷, data/sample) → 실제 결과(public/data/main/, results.js). 판정은 계산기 verdict 그대로 (동결 규칙 v1과 같음).
+// 두 표를 위아래로: 안 쓸 이유(본 판정, 사전등록 11/24) 먼저, 쓸 이유(참고 칸, AI 쓰는 이유 kappa 0.6 미만)는 아래.
+// 판정이 안 난 칸은 왜 안 났는지(대학생 수, AI 답 수)를 칸 안에 같이 적는다. 결과 v1 4·5장
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CellPicker, PageHead } from "../components/ui.jsx";
-import { useBaseModel, useCellParams } from "../lib/params.js";
-import { FEATURES, KINDS, POOLED, cellOf, loadAll } from "../lib/data.js";
+import { PageHead } from "../components/ui.jsx";
+import { FEATURES, POOLED, cellOf } from "../lib/data.js";
+import { NOUSE_TOTAL, SCALE, USED6M, loadMain } from "../lib/results.js";
 import { VERDICT_STYLE, pct, verdictKey } from "../lib/verdict.js";
 
+const judged = c => (VERDICT_STYLE[c?.verdict]?.rank ?? 9) < 3;
+const rank = c => VERDICT_STYLE[c?.verdict]?.rank ?? 9;
+
+/** 판정이 안 난 칸의 까닭 한 줄 */
+function whyNot(c, kind) {
+  if (!c) return "";
+  if (c.verdict === "자료 부족") return `대학생 ${c.n_humans}명뿐${c.ai_episodes ? ` · AI 답 ${c.ai_episodes}개` : ""}`;
+  if (c.verdict === "계산 불가") {
+    if (!c.ai_episodes) return kind === "nouse" ? "AI가 안 쓸 거라고 한 답이 없음" : "AI 답이 없음";
+    if (Number(c.human_codes) === 0) return `대학생 ${c.n_humans}명 답에서 뽑힌 이유가 없음`;
+  }
+  return "";
+}
+
+function Grid({ models, kind, open }) {
+  return (
+    <div className="map" style={{ gridTemplateColumns: `200px repeat(${models.length}, minmax(0,1fr))` }}>
+      <div className="mh" />
+      {models.map(m => <div className="mh" key={m.id}>{m.name}<small>{m.sub}</small></div>)}
+      {FEATURES.map(f => {
+        const n = cellOf(models[0], POOLED, f.id, kind)?.n_humans;
+        return [
+          <div className="fc" key={f.id}>{f.name}<small>대학생 {n ?? 0}명</small></div>,
+          ...models.map(m => {
+            const c = cellOf(m, POOLED, f.id, kind);
+            return (
+              <button key={m.id + f.id} className={`vc v-${verdictKey(c?.verdict)}`} onClick={() => open(f.id, kind, m.id)}
+                      aria-label={`${f.name} ${m.name} ${c?.verdict ?? "결과 없음"} 거름망 보기`}>
+                <span className="vn">{c?.verdict ?? "-"}</span>
+                <span className="vp">{judged(c) ? `맞음 ${pct(c.precision)}% · 찾음 ${pct(c.recall)}%` : whyNot(c, kind)}</span>
+              </button>
+            );
+          }),
+        ];
+      })}
+    </div>
+  );
+}
+
 export default function TrustMap() {
-  const params = useCellParams();
   const nav = useNavigate();
-  const [base] = useBaseModel();
   const [models, setModels] = useState(null);
   const [err, setErr] = useState(null);
-  useEffect(() => { loadAll().then(setModels, e => setErr(e.message)); }, []);
+  useEffect(() => { loadMain().then(setModels, e => setErr(e.message)); }, []);
+  const open = (f, kind, m) => nav(`/demo?feature=${f}&kind=${kind}&ai=${m}&go=sieve`);
 
-  const kind = KINDS.find(k => k.id === params.kind).name;
-  const trustCount = m => FEATURES.filter(f => cellOf(m, POOLED, f.id, params.kind)?.verdict === "믿고 써도 됨").length;
-  const ranked = models ? [...models].sort((a, b) => trustCount(b) - trustCount(a)) : [];
-  const open = (f, m) => nav(`/demo?feature=${f}&kind=${params.kind}&ai=${m}&go=sieve`);
-  const baseM = models?.find(m => m.id === base), personaM = models?.find(m => m.persona);
-  const effect = baseM && personaM ? trustCount(personaM) - trustCount(baseM) : null;
+  const cells = kind => (models ?? []).flatMap(m => FEATURES.map(f => cellOf(m, POOLED, f.id, kind)));
+  const mainJudged = cells("nouse").filter(judged).length;
+  const countUse = v => cells("use").filter(c => c?.verdict === v).length;
+  // 가상 대학생 AI(조건 2)가 그냥 AI(조건 0)보다 나은 칸·못한 칸 (둘 다 판정이 난 쓸 이유 칸만)
+  const c0 = models?.find(m => m.condition === "0"), c2 = models?.find(m => m.condition === "2");
+  const pairs = c0 && c2 ? FEATURES.map(f => [cellOf(c0, POOLED, f.id, "use"), cellOf(c2, POOLED, f.id, "use")]).filter(([a, b]) => judged(a) && judged(b)) : [];
+  const better = pairs.filter(([a, b]) => rank(b) < rank(a)).length, worse = pairs.filter(([a, b]) => rank(b) > rank(a)).length;
 
   return (
-    <div className="page">
-      <PageHead eyebrow="결과 지도 · 기능 4개 전체"
-                title={!models ? "불러오는 중" : trustCount(ranked[0])
-                  ? `${kind}는 ${ranked[0].name} 말을 기능 ${FEATURES.length}개 중 ${trustCount(ranked[0])}개에서 믿어도 돼요`
-                  : `${kind}는 아직 어느 AI 말도 그대로 믿기 어려워요`}
-                sub="진한 파랑일수록 믿을 만해요. 칸을 누르면 그 칸의 거름망을 볼 수 있어요." />
-      <div className="map-top">
-        <CellPicker params={params} only={["kind"]} />
-        <div className="legend">
-          {Object.entries(VERDICT_STYLE).filter(([, s]) => s.rank < 3).map(([v, s]) => <span key={v}><i className={`v-${s.key}`} />{v}</span>)}
-        </div>
-      </div>
+    <div className="page tmap">
+      <PageHead title={models ? `본 판정 ${cells("nouse").length}칸 중 판정이 난 칸은 ${mainJudged}칸이에요` : "불러오는 중"}
+                sub="AI 셋이 거의 모든 기능을 쓰겠다고 해서, 안 쓸 이유는 견줄 AI 답이 거의 없었어요. 칸을 누르면 그 칸의 거름망을 봐요." />
       {err && <p className="err">{err}</p>}
       {models && (
-        <div className="map" style={{ gridTemplateColumns: `180px repeat(${models.length}, 1fr)` }}>
-          <div className="mh" />
-          {models.map(m => (
-            <div className={`mh${m.persona ? " pz" : ""}`} key={m.id}>
-              {m.persona ? "페르소나 AI" : m.name}
-              <small>{m.persona ? `${baseM?.name ?? ""} + 가상 대학생 10명` : "그대로 물어봄"}</small>
-            </div>
-          ))}
-          {FEATURES.map(f => [
-            <div className="fc" key={f.id}>{f.name}</div>,
-            ...models.map(m => {
-              const c = cellOf(m, POOLED, f.id, params.kind);
-              const shown = c && VERDICT_STYLE[c.verdict]?.key !== "none";
-              return (
-                <button key={m.id + f.id} className={`vc v-${verdictKey(c?.verdict)}`} onClick={() => open(f.id, m.id)}
-                        aria-label={`${f.name} ${m.name} ${c?.verdict ?? "결과 없음"} 이유 보기`}>
-                  <span className="vn">{c?.verdict ?? "-"}</span>
-                  {shown && <span className="vp">맞음 {pct(c.precision)}% · 찾음 {pct(c.recall)}%</span>}
-                  {c?.verdict === "자료 부족" && <span className="vp">대학생 {c.n_humans}명뿐</span>}
-                </button>
-              );
-            }),
-          ])}
-        </div>
-      )}
-      <p className="mnote"><b>맞음</b> = AI가 말한 이유 중 대학생도 말한 비율 · <b>찾음</b> = 대학생이 말한 이유 중 AI도 말한 비율</p>
-      {effect != null && (
-        <p className="effect">
-          <b>페르소나를 씌우면?</b> {baseM.name} 그대로 믿을 칸 {trustCount(baseM)}개 → 페르소나 AI {trustCount(personaM)}개
-          {" "}({effect > 0 ? `${effect}개 늘었어요` : effect < 0 ? `${-effect}개 줄었어요` : "같아요"})
-        </p>
+        <>
+          <section className="tsec">
+            <header><h2>안 쓸 이유</h2><span>본 판정</span></header>
+            <Grid models={models} kind="nouse" open={open} />
+            <p className="mnote">
+              AI가 '안 쓸 것 같다'고 한 답은 {SCALE.allFeatures}개 중 {models.map(m => `${m.name} ${NOUSE_TOTAL[m.id]}개`).join(", ")}.
+              같은 질문에 대학생은 {USED6M.human.pct}%가 최근 6개월 안 썼다고 했어요.
+            </p>
+          </section>
+
+          <section className="tsec">
+            <header><h2>쓸 이유</h2><span>참고</span></header>
+            <Grid models={models} kind="use" open={open} />
+            <p className="mnote">
+              믿고 써도 됨 {countUse("믿고 써도 됨")}칸 · 참고용 {countUse("참고용")}칸 · 사람에게 물어볼 것 {countUse("사람에게 물어볼 것")}칸.
+              {pairs.length > 0 && ` 가상 대학생을 연기시켜도 그냥 AI보다 나은 칸은 ${better}개, 못한 칸은 ${worse}개예요.`}
+              {" "}AI 쓰는 이유는 두 사람 판정 일치도(kappa)가 0.6에 못 미쳐서 참고로만 봐요.
+            </p>
+          </section>
+
+          <p className="mnote"><b>맞음</b> = AI가 말한 이유 중 대학생도 말한 비율 · <b>찾음</b> = 대학생이 말한 이유 중 AI도 말한 비율.
+            둘 다 70% 이상이면 믿고 써도 됨, 둘 다 50% 이상이면 참고용이에요. 대학생이 {SCALE.minHumans}명보다 적으면 자료 부족이에요.</p>
+        </>
       )}
     </div>
   );

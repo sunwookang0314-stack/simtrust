@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import Demo from "./pages/Demo.jsx";
 import TrustMap from "./pages/TrustMap.jsx";
@@ -6,8 +6,6 @@ import Quick from "./pages/Quick.jsx";
 import { NAV } from "./lib/steps.js";
 
 function Layout() {
-  // 12/5 시연은 실제 결과로 바꿨다. 가짜 견본은 결과 지도만 남았다
-  const sample = useLocation().pathname.startsWith("/map");
   return (
     <>
       <header className="gnb">
@@ -16,8 +14,7 @@ function Layout() {
           <nav aria-label="메뉴">
             {NAV.map(s => <NavLink key={s.path} to={s.path} className={({ isActive }) => (isActive ? "on" : "")}>{s.name}</NavLink>)}
           </nav>
-          {/* 가짜 견본·지어낸 예시라는 표시는 화면마다 달지 않고 여기 한 번만 */}
-          {sample && <span className="demo-pill" title="결과 지도는 아직 가짜 견본이에요. 실제 결과로 바꿀 차례예요">예시 데이터</span>}
+          {/* 12/5 시연·결과 지도까지 실제 결과로 바꿔서 '예시 데이터' 표시를 뺐다. 예시 문장은 그 자리에 적는다 */}
         </div>
       </header>
       <main className="in"><Outlet /></main>
