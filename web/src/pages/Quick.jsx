@@ -108,7 +108,8 @@ function EmptyPanel({ mode, aiId, aiName, fname, cell, aiOnly, humanOnly }) {
           <div className="q-bbar">
             <div className="q-bbar-top">
               <span>{fname} · {aiName}</span>
-              <b>안 씀 0% <em>(전체 4기능 {nouseTotal}/{SCALE.allFeatures} · {nouseTotalPct}%)</em></b>
+              {/* 12/6 막대는 '쓸 것 같다' 비율이라 이름도 그렇게 (전엔 '안 씀 0%' 옆에 꽉 찬 막대라 거꾸로 읽혔다) */}
+              <b>‘쓸 것 같다’ {aiUsedPct}% <em>(안 쓸 것 같다: 전체 4기능 {nouseTotal}/{SCALE.allFeatures} · {nouseTotalPct}%)</em></b>
             </div>
             <div className="q-track">
               <i className="fill-use" style={{ width: `${aiUsedPct}%` }} />
@@ -404,7 +405,8 @@ export default function Quick() {
         <div className="q-flip nouse">
           <div>
             <h3>AI는 <em>안 쓸 이유</em>를 거의 말하지 않았어요</h3>
-            <p>최근 6개월 미사용 (같은 질문): 대학생 <b>43.9%</b> vs AI <b>5.1%</b></p>
+            {/* 12/6 위 증거 패널(긍정 편향)에 같은 숫자가 있으면 되풀이하지 않는다 */}
+            {emptyMode !== "no-ai" && emptyMode !== "low-human-no-ai" && <p>최근 6개월 미사용 (같은 질문): 대학생 <b>43.9%</b> vs AI <b>5.1%</b></p>}
           </div>
           <button className="q-go ghost" onClick={() => vt(() => { setKind("use"); setRun(x => x + 1); window.scrollTo({ top: 0 }); })}>← 쓸 이유 보기</button>
         </div>
