@@ -16,7 +16,7 @@
 //   '한 무대' 안과 비교한 뒤 이 방식으로 정함. 지원 안 하는 브라우저는 전처럼 그냥 넘어간다
 // 12/4 결과 화면을 처음 보는 사람용으로 다시: 큰 문장 하나 + 이유 세 칸(둘 다 말함 · AI만 말함 · AI가 놓침).
 //   신호등 카드·점수·겹치는 원·말풍선·다른 AI는 '자세히' 안으로. 안 쓸 이유 결과 다음에 '알게 된 것' 장면(FindScene)
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import EvalScene from "../components/EvalScene.jsx";
@@ -26,7 +26,7 @@ import Shot from "../components/Shot.jsx";
 import { FEATURES, POOLED, cellOf, parseCsv, reasonsOf } from "../lib/data.js";
 import { CONDITIONS, NOUSE_TOTAL, SCALE, USED6M, loadMain } from "../lib/results.js";
 import { AI_SAY } from "../lib/voices.js";
-import { reduceMotion, useFit } from "../lib/motion.js";
+import { reduceMotion } from "../lib/motion.js";
 import { pct, verdictV1 } from "../lib/verdict.js";
 
 const AI = Object.fromEntries(CONDITIONS.map(c => [c.id, c]));
@@ -63,38 +63,6 @@ const CUES = { F1: ["검색창", "채용형태·직무·지역 필터"], F2: ["�
 
 /** 칸과 이유: 판정 계산기 결과 그대로 (12/4 실제 결과로 바꾸며 예시 데이터용 시연 시나리오는 뺌) */
 const viewOf = (m, feature, kind) => ({ cell: cellOf(m, POOLED, feature, kind), rows: reasonsOf(m, POOLED, feature, kind) });
-
-/** 겹치는 원 그림: 왼쪽 AI만, 가운데 둘 다, 오른쪽 사람만(AI가 놓침) */
-function Venn({ aiName, humans, both, aiOnly, humanOnly }) {
-  const box = useRef(null);
-  const W = 940, H = 440, scale = useFit(box, W);
-  const col = (list, cls, x) => {
-    const shown = list.slice(0, 6), more = list.length - shown.length;
-    return (
-      <div className={`q-col ${cls}`} style={{ left: x }}>
-        {shown.map((r, i) => <span key={r.code} className="q-chip" style={{ animationDelay: `${0.25 + i * 0.12}s` }}>{r.name || r.code}</span>)}
-        {more > 0 && <span className="q-more">외 {more}개</span>}
-        {list.length === 0 && <span className="q-none">없음</span>}
-      </div>
-    );
-  };
-  return (
-    <div className="q-venn-box" ref={box} style={{ height: H * scale }}>
-      <div className="q-venn" style={{ width: W, height: H, transform: `scale(${scale})` }}>
-        <div className="q-circle ai" />
-        <div className="q-circle hu" />
-        <span className="q-clab ai">{aiName}가 말한 이유</span>
-        <span className="q-clab hu">진짜 대학생 {humans}명이 말한 이유</span>
-        <span className="q-rlab ai">AI만 말함</span>
-        <span className="q-rlab both">✓ 둘 다 말함</span>
-        <span className="q-rlab hu">AI가 놓침</span>
-        {col(aiOnly, "ai", 170)}
-        {col(both, "both", 470)}
-        {col(humanOnly, "hu", 770)}
-      </div>
-    </div>
-  );
-}
 
 /** 판단 불가(계산 불가·자료 부족) 칸의 오른쪽 영역: 글은 줄이고 핵심 막대 2개 + 놓친 이유 칩만 크게 보여 준다 */
 function EmptyPanel({ mode, aiId, aiName, fname, cell, aiOnly, humanOnly }) {
@@ -196,8 +164,8 @@ function Talk({ aiName, both, aiOnly, humanOnly, book }) {
     : onlyAi
       ? [["ai", "AI만 말함", "대학생 서술 없음", aiOnly]]
       : [
-        ["both", "맞힘", "둘 다 말함", both],
-        ["ai", "지어냄", "AI만 말함", aiOnly],
+        ["both", "같음", "둘 다 말함", both],
+        ["ai", "AI만", "AI만 말함", aiOnly],
         ["hu", "놓침", "대학생만 말함", humanOnly],
       ];
   const limit = onlyMissed || onlyAi ? 4 : 2;
@@ -205,7 +173,7 @@ function Talk({ aiName, both, aiOnly, humanOnly, book }) {
     <section className="q-talk" aria-label="예시 말풍선">
       <button type="button" className={`q-talk-toggle${open ? " on" : ""}`} onClick={() => setOpen(x => !x)} aria-expanded={open}>
         <span>예시 말풍선 보기</span>
-        <small>맞힘 {both.length} · AI만 {aiOnly.length} · 놓침 {humanOnly.length}</small>
+        <small>같음 {both.length} · AI만 {aiOnly.length} · 놓침 {humanOnly.length}</small>
         <b>{open ? "접기 ▴" : "펼치기 ▾"}</b>
       </button>
       {open && (
@@ -238,11 +206,17 @@ function Talk({ aiName, both, aiOnly, humanOnly, book }) {
   );
 }
 
-function Light({ verdict, big = false }) {
-  const c = LIGHT[verdict]?.c ?? "off";
+/** 자세히의 비율 막대 (12/5 신호등 대신): 판정 기준선 50% · 70%를 막대 위에 긋는다 */
+function RateBar({ label, num, den, v }) {
+  const p = v == null ? 0 : pct(v);
   return (
-    <div className={`q-light${big ? " big" : ""}`} aria-label={verdict}>
-      {["red", "yellow", "green"].map(x => <i key={x} className={`${x}${c === x ? " on" : ""}`} />)}
+    <div className="d-bar">
+      <span className="d-bar-l">{label}</span>
+      <div className="d-track">
+        <i className={p >= 70 ? "hi" : p >= 50 ? "mid" : "lo"} style={{ width: `${p}%` }} />
+        <em style={{ left: "50%" }}>50%</em><em style={{ left: "70%" }}>70%</em>
+      </div>
+      <b>{num}/{den}<small>{v == null ? "-" : `${p}%`}</small></b>
     </div>
   );
 }
@@ -370,16 +344,29 @@ export default function Quick() {
     : <Shot service={SCREEN[feature]} platform="web" feature={feature} />);
   const nSaid = cell?.ai_episodes ?? 0;
   const reasonWord = kind === "use" ? "쓰는 이유" : "안 쓰는 이유";
-  const head = BIG[verdict] ? { top: `AI가 말한 ${reasonWord},`, big: BIG[verdict] }
-    : verdict === "사람에게 물어볼 것" ? { top: `AI가 말한 ${reasonWord},`, big: (cell?.precision ?? 0) < 0.5 ? "사람은 안 한 말이 많아요" : "사람 말을 많이 놓쳐요" }
-      : verdict === "자료 부족" ? { top: "견줄 진짜 대학생이", big: `${cell?.n_humans ?? 0}명뿐이에요` }
-        : aiRows.length === 0 ? { top: `AI에게 ${SCALE.perFeature}번 물었는데`, big: `‘${say.answer}’ ${nSaid}번` }
-          : { top: `AI가 말한 ${reasonWord}와`, big: "견줄 대학생 답이 없어요" };
+  // 12/5 신호등을 뺐다: 처음 보는 사람에게는 신호등 약속(빨강 = 사람에게 물어볼 것)부터 설명해야 하고, 판정 안 난 칸은 꺼진 신호등이라 고장 나 보였다.
+  //   대신 AI 이유와 대학생 이유를 양쪽에 놓고 같은 것끼리 잇는다(r-board). 판정 말은 작은 딱지로만
+  const head = aiRows.length === 0 ? { top: `AI에게 ${SCALE.perFeature}번 물었는데`, big: `‘${say.answer}’ ${nSaid}번` }
+    : humanN === 0 ? { top: `AI가 말한 ${reasonWord}와`, big: "견줄 대학생 답이 없어요" }
+      : { top: `AI와 진짜 대학생의 ${reasonWord}`, big: both.length ? `${both.length}개가 같았어요` : "같은 게 없었어요" };
+  const judged = !emptyMode && !!LIGHT[verdict];
+  const verdictTag = BIG[verdict] ? { c: L.c, t: LIGHT[verdict].say } : verdict === "사람에게 물어볼 것" ? { c: "red", t: LIGHT[verdict].say } : null;
+  // 이어 보기 판: 같은 이유 → AI만 → 대학생만. 한 화면에 6줄까지
+  const ROWS = 6;
+  //   줄이 넘치면 AI만 말한 이유부터 줄인다 (AI가 놓친 대학생 이유는 2줄까지 꼭 보인다)
+  const huN0 = Math.min(humanOnly.length, 2);
+  const bothN = Math.min(both.length, ROWS - huN0);
+  const aiN = Math.min(aiOnly.length, ROWS - huN0 - bothN);
+  const huN = Math.min(humanOnly.length, ROWS - bothN - aiN);
+  const boardRows = [...both.slice(0, bothN).map(r => ["both", r]), ...aiOnly.slice(0, aiN).map(r => ["ai", r]), ...humanOnly.slice(0, huN).map(r => ["hu", r])];
+  const hidden = [both.length - bothN && `같은 이유 ${both.length - bothN}개`, aiOnly.length - aiN && `AI만 말한 이유 ${aiOnly.length - aiN}개`,
+    humanOnly.length - huN && `AI가 놓친 이유 ${humanOnly.length - huN}개`].filter(Boolean);
   // 알게 된 것 장면: 가상 대학생 AI가 기능 4개에 '안 쓸 것 같다'고 한 답 수 (결과 v1 5장 9 / 640)
   const c2 = models?.find(m => m.id === "c2");
   const nNo = c2 ? FEATURES.reduce((n, f) => n + (cellOf(c2, POOLED, f.id, "nouse")?.ai_episodes ?? 0), 0) : 0;
   // 판정이 났어도 AI 답이 아주 적으면 밝힌다 (결과 v1 4장: F3 안 쓸 이유 조건 2는 AI 답 2개)
-  const thin = L.c !== "off" && nSaid > 0 && nSaid < 10 ? `단, AI 답 ${nSaid}개로 낸 판정이에요` : "";
+  const thin = verdict === "자료 부족" ? `진짜 대학생이 ${cell?.n_humans ?? 0}명뿐이라 판정은 보류해요`
+    : L.c !== "off" && L.c !== "bias" && nSaid > 0 && nSaid < 10 ? `단, AI 답 ${nSaid}개로 낸 판정이에요` : "";
   // 다른 기능 결과로 바로 넘어가기 (같은 AI · 같은 칸 종류)
   const pickFeature = f => vt(() => {
     if (mine) URL.revokeObjectURL(mine.src);
@@ -394,11 +381,14 @@ export default function Quick() {
         <h3>다른 AI 조건과 비교</h3>
         <div className="q-others-row">
           {models.map(m => {
-            const mv = verdictV1(viewOf(m, feature, kind).cell);
+            // 12/5 신호등 대신 결과 화면과 같은 말(같음 · AI만 · 놓침)로
+            const mr = viewOf(m, feature, kind).rows;
+            const ma = mr.filter(r => r.type === "ai_reason");
+            const mb = ma.filter(r => r.passed === "Y").length;
             return (
               <button key={m.id} className={m.id === ai ? "on" : ""} onClick={() => { setAi(m.id); setRun(x => x + 1); }}>
-                <Light verdict={mv} />
                 <b>{AI[m.id]?.name ?? m.name}</b>
+                <span className="d-cnt">같음 {mb} · AI만 {ma.length - mb} · 놓침 {mr.filter(r => r.type === "missed").length}</span>
                 <small>{otherLabel(m)}</small>
               </button>
             );
@@ -445,9 +435,10 @@ export default function Quick() {
           <div className="q-min-text">
             <h1 style={{ viewTransitionName: "q-title" }}>AI 가상 사용자,<br /><em>믿어도 될까요?</em></h1>
             <ol className="q-flow-bar" aria-label="검증 흐름">
-              <li><b>1</b>화면 입력</li>
-              <li><b>2</b>AI {SCALE.personas}명 vs 대학생 {SCALE.humans}명</li>
-              <li><b>3</b>신뢰도 신호등</li>
+              {/* 12/5 결과에서 신호등을 빼서 3단계도 결과 화면이 하는 일(이유 견주기)로. 첫 화면은 설문 동의 57명, 결과 화면은 칸마다 실제 인원 */}
+              <li><b>1</b>화면 올리기</li>
+              <li><b>2</b>AI {SCALE.personas}명에게 묻기</li>
+              <li><b>3</b>대학생 {SCALE.surveyed}명 설문과 비교</li>
             </ol>
           </div>
           <label className={`q-plus q-plus-main${over ? " over" : ""}`} style={{ viewTransitionName: "shot-mine" }}
@@ -529,30 +520,30 @@ export default function Quick() {
             <span className={`k-${kind}`}>{kind === "use" ? "쓰는 이유 · 참고" : "안 쓰는 이유 · 본 판정"}</span>
             {mine && <span className="q-rh-mine">{mine.verified ? "검증 화면" : `${fname} 기준`}</span>}
           </p>
-          <div className={`r-head c-${L.c}`}>
-            <Light verdict={verdict} big />
+          <div className="r-head">
             <h1><small>{head.top}</small>{head.big}</h1>
+            {(verdictTag || thin) && <div className="r-tags">
+              {verdictTag && <span className={`r-verdict c-${verdictTag.c}`}>{verdictTag.t}</span>}
+              {thin && <span className="r-thin">{thin}</span>}
+            </div>}
           </div>
-          {thin && <p className="r-thin">{thin}</p>}
-          <div className="r-cols">
-            {[["both", "둘 다 말함", both], ["ai", "AI만 말함", aiOnly], ["hu", "AI가 놓침", humanOnly]].map(([k, lab, list], ci) => (
-              <div key={k} className={`r-col ${k}`} style={{ animationDelay: `${0.5 + ci * 0.15}s` }}>
-                <strong>{list.length}</strong>
-                <b>{lab}</b>
-                <div className="r-chips">
-                  {list.slice(0, 3).map(r => <span key={r.code}>{r.name || r.code}</span>)}
-                  {list.length > 3 && <span className="r-more-n">외 {list.length - 3}개</span>}
-                </div>
+          <div className="r-board">
+            <div className="r-row r-bh"><b className="ai">AI 가상 사용자</b><i /><b className="hu">진짜 대학생 {cell.n_humans}명</b></div>
+            {boardRows.map(([k, r], i) => (
+              <div key={r.code} className={`r-row ${k}`} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
+                {k === "hu" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}</span>}
+                <i className="r-link">{k === "both" ? "같음" : ""}</i>
+                {k === "ai" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}{r.human_count > 0 && <small>{r.human_count}명</small>}</span>}
               </div>
             ))}
+            {hidden.length > 0 && <p className="r-board-more">{hidden.join(" · ")} 더 있어요 (자세히)</p>}
           </div>
           <div className="r-foot">
             <div className="r-strip" aria-label="다른 기능">
               {FEATURES.map(f => {
-                const fv = verdictV1(viewOf(model, f.id, kind).cell);
                 return (
                   <button key={f.id} className={f.id === feature ? "on" : ""} aria-pressed={f.id === feature} onClick={() => pickFeature(f.id)}>
-                    <Light verdict={fv} /><span>{f.name}</span>
+                    {f.name}
                   </button>
                 );
               })}
@@ -564,87 +555,26 @@ export default function Quick() {
           </div>
 
           {more && <div className="r-more">
-          <div className="q-main">
-            <div className="q-left">
-              <div className={`q-verdict c-${L.c}`}>
-                <Light verdict={verdict} big />
-                {L.tag && <span className="q-vtag">{L.tag}</span>}
-                <h2>{L.say}</h2>
-                <p>{L.sub}</p>
-              </div>
-              {emptyMode === "no-ai" ? (
-                <div className="q-scores">
-                  <div>
-                    <span>AI ‘{say.answer}’</span>
-                    <strong>{cell.ai_episodes}<small>/{SCALE.perFeature}</small></strong>
-                    <em>0%</em>
-                  </div>
-                  <div>
-                    <span>AI가 놓친 대학생 이유</span>
-                    <strong>{humanOnly.length}<small>가지</small></strong>
-                    <em>{cell.n_humans}명 응답</em>
-                  </div>
-                </div>
-              ) : emptyMode === "no-human" ? (
-                <div className="q-scores">
-                  <div>
-                    <span>AI가 말한 이유</span>
-                    <strong>{aiRows.length}<small>가지</small></strong>
-                    <em>{cell.ai_episodes}/{SCALE.perFeature}번</em>
-                  </div>
-                  <div>
-                    <span>대학생 자유 서술</span>
-                    <strong>0<small>가지</small></strong>
-                    <em>계속 씀 {cell.n_humans}명</em>
-                  </div>
-                </div>
-              ) : emptyMode === "low-human-no-ai" || emptyMode === "low-human-preview" ? (
-                <div className="q-scores">
-                  <div className="q-min-gauge">
-                    <span>최소 판정 인원</span>
-                    <strong>{cell.n_humans}<small>/{SCALE.minHumans}명</small></strong>
-                    <div className="q-dots5" aria-label={`최소 ${SCALE.minHumans}명 중 ${cell.n_humans}명`}>
-                      {Array.from({ length: SCALE.minHumans }, (_, i) => <i key={i} className={i < cell.n_humans ? "on" : ""} />)}
-                    </div>
-                  </div>
-                  <div>
-                    <span>AI ‘{say.answer}’</span>
-                    <strong>{cell.ai_episodes}<small>/{SCALE.perFeature}</small></strong>
-                    <em>{((cell.ai_episodes / SCALE.perFeature) * 100).toFixed(1)}%</em>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="q-scores">
-                    <div>
-                      <span>AI 이유 중 맞힘</span>
-                      <strong>{both.length}<small>/{aiRows.length}</small></strong>
-                      <em>{pct(cell.precision)}%</em>
-                    </div>
-                    <div>
-                      <span>대학생 이유 중 찾음</span>
-                      <strong>{both.length}<small>/{humanN}</small></strong>
-                      <em>{pct(cell.recall)}%</em>
-                    </div>
-                  </div>
-                  <p className="q-rule">70%↑ <i className="dot green" />초록 · 50%↑ <i className="dot yellow" />노랑 · 미만 <i className="dot red" />빨강</p>
-                  {kind === "nouse" && cell.ai_episodes <= 5 && (
-                    <p className="q-caveat">AI 답 <b>{cell.ai_episodes}/{SCALE.perFeature}</b> 근거 · 2개 서비스(13명) 기준 <b>사람에게 물어볼 것</b></p>
-                  )}
-                </>
+          {/* 12/5 신호등을 뺌: 판정 말 + 판정을 정하는 두 비율 막대(기준선 50% · 70%). 판단 불가 칸은 김민우 증거 패널 */}
+          <div className={`d-verdict c-${judged ? L.c : "off"}`}>
+            <span>판정</span>
+            <b>{judged ? L.say : "판단 보류"}</b>
+            {!judged && <p>{L.say}{L.tag ? ` · ${L.tag}` : ""}</p>}
+          </div>
+          {(judged || emptyMode === "low-human-preview") && (
+            <div className="d-bars">
+              {emptyMode === "low-human-preview" && <p className="q-preview-bar"><b>참고 미리보기</b> 대학생 {cell.n_humans}명 (최소 {SCALE.minHumans}명 미만 · 정식 판정 제외)</p>}
+              <RateBar label="AI가 말한 이유 중 사람도 말한 것" num={both.length} den={aiRows.length} v={cell.precision} />
+              <RateBar label="사람이 말한 이유 중 AI도 말한 것" num={both.length} den={humanN} v={cell.recall} />
+              <p className="d-rule">둘 다 70% 넘으면 ‘믿어도 돼요’ · 둘 다 50% 넘으면 ‘참고할 만해요’ · 아니면 ‘사람에게 물어보세요’</p>
+              {kind === "nouse" && judged && cell.ai_episodes <= 5 && (
+                <p className="q-caveat">AI 답 <b>{cell.ai_episodes}/{SCALE.perFeature}</b> 근거 · 2개 서비스(13명) 기준 <b>사람에게 물어볼 것</b></p>
               )}
             </div>
-            {emptyMode === "no-ai" || emptyMode === "no-human" || emptyMode === "low-human-no-ai" ? (
-              <EmptyPanel mode={emptyMode} aiId={ai} aiName={AI[ai].name} fname={fname} cell={cell} aiOnly={aiOnly} humanOnly={humanOnly} />
-            ) : emptyMode === "low-human-preview" ? (
-              <div className="q-preview-wrap">
-                <p className="q-preview-bar"><b>참고 미리보기</b> 대학생 {cell.n_humans}명 (최소 {SCALE.minHumans}명 미만 · 정식 판정 제외)</p>
-                <Venn aiName={AI[ai].name} humans={cell.n_humans} both={both} aiOnly={aiOnly} humanOnly={humanOnly} />
-              </div>
-            ) : (
-              <Venn aiName={AI[ai].name} humans={cell.n_humans} both={both} aiOnly={aiOnly} humanOnly={humanOnly} />
-            )}
-          </div>
+          )}
+          {(emptyMode === "no-ai" || emptyMode === "no-human" || emptyMode === "low-human-no-ai") && (
+            <EmptyPanel mode={emptyMode} aiId={ai} aiName={AI[ai].name} fname={fname} cell={cell} aiOnly={aiOnly} humanOnly={humanOnly} />
+          )}
 
           {details}
           </div>}

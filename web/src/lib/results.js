@@ -13,7 +13,8 @@ export const CONDITIONS = [
 ];
 
 // 결과 v1 1·2·5장 숫자. perFeature = 조건 하나에서 기능 하나에 대한 답 (40명 × 서비스 2 × 앱·웹, 640 = 160 × 기능 4)
-export const SCALE = { humans: 31, personas: 40, episodes: 480, perFeature: 160, allFeatures: 640, minHumans: 5 };
+// surveyed = 설문 동의 57명(결과 v1 2장·6장: 응답 60명 중 동의 안 함 3명 뺌). 이유 비교에 들어간 사람은 humans 31명(최근 6개월 써 본 32명 중 정리 시트 31명)
+export const SCALE = { surveyed: 57, humans: 31, personas: 40, episodes: 480, perFeature: 160, allFeatures: 640, minHumans: 5 };
 
 // 결과 v1 5·6장 숫자 (판단 불가 칸을 '빈 칸'이 아니라 '긍정 편향·열성 쏠림 근거'로 설명하는 데 쓴다)
 export const NOUSE_TOTAL = { c0: 1, c1: 4, c2: 9 };
