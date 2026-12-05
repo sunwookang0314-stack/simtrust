@@ -3,6 +3,7 @@
 사용법:
     python scripts/use_provider.py openai   # 유료. 최종 실험 수치용
     python scripts/use_provider.py gemini   # 무료. 개발/디버깅용
+    python scripts/use_provider.py claude   # 유료. 탐색 비교용 (Anthropic OpenAI 호환 주소)
 
 TinyTroupe 는 실행 폴더의 config.ini 를 읽으므로, config.<provider>.ini 를
 config.ini 로 복사하는 방식으로 제공자를 바꾼다.
@@ -20,11 +21,12 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 GEMINI_HOST = "generativelanguage.googleapis.com"
+ANTHROPIC_HOST = "api.anthropic.com"
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in ("openai", "gemini"):
-        print("사용법: python scripts/use_provider.py [openai|gemini]")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("openai", "gemini", "claude"):
+        print("사용법: python scripts/use_provider.py [openai|gemini|claude]")
         return 1
 
     provider = sys.argv[1]
@@ -46,6 +48,13 @@ def main() -> int:
         print("       config.ini 는 바꾸지 않았다. .env 에 아래 두 줄을 넣어라.")
         print("       OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/")
         print("       OPENAI_API_KEY=<https://aistudio.google.com/apikey 에서 발급>")
+        return 2
+
+    if provider == "claude" and ANTHROPIC_HOST not in base_url:
+        print("\n[중단] claude 설정인데 OPENAI_BASE_URL 이 Anthropic 호환 주소를 가리키지 않는다.")
+        print("       config.ini 는 바꾸지 않았다. .env 에 아래 두 줄을 넣어라.")
+        print("       OPENAI_BASE_URL=https://api.anthropic.com/v1/")
+        print("       OPENAI_API_KEY=<https://console.anthropic.com/ 에서 발급한 sk-ant-... 키>")
         return 2
 
     if provider == "openai" and base_url:

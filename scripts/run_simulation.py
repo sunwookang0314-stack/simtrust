@@ -47,6 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = "configs/simulation.json"
 GEMINI_HOST = "generativelanguage.googleapis.com"
+ANTHROPIC_HOST = "api.anthropic.com"
 PLATFORMS = ("app", "web")
 
 EXIT_OK, EXIT_USAGE, EXIT_SETTINGS, EXIT_COST, EXIT_INPUT, EXIT_API = 0, 1, 2, 3, 4, 5
@@ -57,8 +58,8 @@ EPISODE_KEY = ("service", "platform", "condition", "persona_id", "repeat", "prov
                "protocol_version", "snapshot_version", "input_mode", "question_order")
 
 # NFR-04: 호출 1회 응답 토큰 상한. NFR-05: 동시 호출 상한.
-MAX_COMPLETION_LIMIT = {"openai": 2048, "gemini": 8192}
-CONCURRENCY_LIMIT = {"openai": 2, "gemini": 1}
+MAX_COMPLETION_LIMIT = {"openai": 2048, "gemini": 8192, "claude": 2048}
+CONCURRENCY_LIMIT = {"openai": 2, "gemini": 1, "claude": 2}
 
 # FR-03-01: 조건 0은 슬롯 C0-01~C0-40으로 돌린다 (다른 조건의 페르소나 수와 호출 수를 맞춘다).
 # 처음엔 페르소나 10명이라 10이었다. 11/18 패널 40명으로 바뀌어서 40으로 올림 (11/23 민우)
@@ -526,18 +527,22 @@ def check_env(root: Path):
         provider = "openai"
     elif GEMINI_HOST in base_url:
         provider = "gemini"
+    elif ANTHROPIC_HOST in base_url:
+        provider = "claude"
     else:
-        raise Stop(EXIT_SETTINGS, f"OPENAI_BASE_URL 이 OpenAI 기본 주소도 Gemini 도 아니다: {base_url}")
+        raise Stop(EXIT_SETTINGS, f"OPENAI_BASE_URL 이 OpenAI/Gemini/Anthropic 주소가 아니다: {base_url}")
     return provider, base_url
 
 
 def check_tinytroupe_settings(config_manager, provider: str):
     model = str(config_manager.get("model"))
-    if ("gemini" in model.lower()) != (provider == "gemini"):
+    ml = model.lower()
+    expected = "gemini" if "gemini" in ml else "claude" if "claude" in ml else "openai"
+    if expected != provider:
         raise Stop(
             EXIT_SETTINGS,
             f"config.ini 의 모델({model})과 OPENAI_BASE_URL({provider})이 어긋난다. "
-            "python scripts/use_provider.py [openai|gemini] 로 맞춰라.",
+            "python scripts/use_provider.py [openai|gemini|claude] 로 맞춰라.",
         )
     mct = config_manager.get("max_completion_tokens")
     if mct is None or int(mct) > MAX_COMPLETION_LIMIT[provider]:
@@ -723,11 +728,17 @@ def install_guards():
         # 다시 만드는데, 여기서 penalty를 빼거나 TinyTroupe _raw_model_call이 stream(응답 형식을 줄 때)·temperature
         # (gpt-5 계열)를 지우면 재시도 뒤 응답이 다른 키로 저장돼서 다시 돌릴 때 캐시를 못 찾는다(11/9 김승하 리뷰)
         chat_api_params = dict(chat_api_params)
-        # Gemini 호환 주소는 frequency/presence_penalty를 400으로 거부한다 (FINDINGS 3번, run_smoke.py와 같은 처리)
+        # Gemini/Anthropic 호환 주소는 frequency/presence_penalty를 400으로 거부한다 (FINDINGS 3번)
         base_url = os.getenv("OPENAI_BASE_URL") or ""
         if base_url and "openai.com" not in base_url:
             chat_api_params.pop("frequency_penalty", None)
             chat_api_params.pop("presence_penalty", None)
+        if ANTHROPIC_HOST in base_url:
+            # Claude 4.x는 temperature와 top_p 동시 전달을 거부한다
+            if "temperature" in chat_api_params:
+                chat_api_params.pop("top_p", None)
+            if "max_completion_tokens" in chat_api_params and "max_tokens" not in chat_api_params:
+                chat_api_params["max_tokens"] = chat_api_params.pop("max_completion_tokens")
         try:
             return orig_raw(self, model, chat_api_params)
         except Exception as e:
