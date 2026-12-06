@@ -1,0 +1,64 @@
+{
+  "title": "Claude Haiku 4.5 탐색 비교 집계 (사전등록 v1 밖)",
+  "date": "2026-12-06",
+  "model": "claude-haiku-4-5-20251001",
+  "provider": "claude",
+  "protocol_version": "v0.2",
+  "used6m": {
+    "description": "무관심 재현 점검 (폼 2-6, 조건 2, 4칸 패널 40명 x 5회 = 200 에피소드, judge_used6m.py)",
+    "human": {
+      "n": 57,
+      "rate": 0.4386,
+      "wilson95": [0.3177, 0.5670],
+      "groups": {"재학": 0.4468, "졸업": 0.4000, "22세 이하": 0.7059, "23세 이상": 0.3250}
+    },
+    "gpt_5_mini_c2": {
+      "episodes": 200,
+      "invalid": 0,
+      "weighted_rate": 0.0510,
+      "ci95": [0.0140, 0.0980],
+      "verdict": "열성 사용자 쪽으로 쏠림",
+      "groups": {"재학": 0.0400, "졸업": 0.1000, "22세 이하": 0.0400, "23세 이상": 0.0800}
+    },
+    "claude_haiku_4_5_c2": {
+      "episodes": 200,
+      "invalid": 0,
+      "weighted_rate": 0.4910,
+      "ci95": [0.3390, 0.6470],
+      "verdict": "무관심층 재현됨",
+      "groups": {"재학": 0.5000, "졸업": 0.4500, "22세 이하": 0.5600, "23세 이상": 0.4467},
+      "cells_no_rate": {"S1": 0.56, "S2": 0.44, "J": 0.10, "W": 0.80}
+    }
+  },
+  "linkareer_web_c2": {
+    "description": "링커리어 웹 화면 1세트 (캡처 8장, 조건 2, 40명 x 1회 = 160 기능 답)",
+    "gpt_5_mini": {
+      "episodes": 40,
+      "invalid_episodes": 0,
+      "use": 159,
+      "nouse": 1,
+      "other": 0,
+      "by_feature_nouse": {"F1": 0, "F2": 0, "F3": 0, "F4": 1},
+      "by_group_nouse": {"S1": 1, "S2": 0, "J": 0, "W": 0},
+      "q_ai_nouse_episodes_with_text": 1
+    },
+    "claude_haiku_4_5": {
+      "episodes": 40,
+      "invalid_episodes": 3,
+      "use": 106,
+      "nouse": 28,
+      "other_or_unknown": 26,
+      "by_feature_nouse": {"F1": 1, "F2": 2, "F3": 9, "F4": 16},
+      "by_group_nouse": {"S1": 6, "S2": 7, "J": 5, "W": 10},
+      "q_ai_nouse_episodes_with_text": 34,
+      "q_ai_nouse_mentions_indiff_option": 12
+    },
+    "option_only_reference_vs_human_31": {
+      "note": "4-6 객관식 보기(C01~C04)만 자동 매핑한 간이 참고값. 2인 수동 코딩 및 F 코드 미포함. C07(제외) 빼고 집계.",
+      "F1": {"n_humans": 2, "ai_eps": 1, "ai_codes": ["C01"], "matched": [], "precision_ref": 0.0, "recall_ref": 0.0},
+      "F2": {"n_humans": 7, "ai_eps": 5, "ai_codes": ["C01", "C02", "C03", "C04"], "matched": ["C01", "C02", "C04"], "precision_ref": 0.75, "recall_ref": 0.75},
+      "F3": {"n_humans": 14, "ai_eps": 11, "ai_codes": ["C01", "C02", "C03", "C04"], "matched": ["C01", "C02", "C04"], "precision_ref": 0.75, "recall_ref": 0.60},
+      "F4": {"n_humans": 3, "ai_eps": 20, "ai_codes": ["C01", "C02", "C04"], "matched": ["C01", "C04"], "precision_ref": 0.6667, "recall_ref": 0.6667}
+    }
+  }
+}
