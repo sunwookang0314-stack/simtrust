@@ -50,14 +50,11 @@ function FeatureTool({ service, setService, text, setText }) {
           <button type="button" className="btn" disabled={!feats.length} onClick={() => download("features.txt", file + "\n")}>파일로 받기</button>
         </div>
         <div>
-          <span className="blab">AI가 받는 첫 질문 (Q-AI-USE)</span>
+          <span className="blab">AI가 받는 질문</span>
           <pre>{question}</pre>
         </div>
       </div>
-      <p className="bnote">
-        {feats.length ? `${service || "내 서비스"}의 기능 ${feats.length}개 × 쓸 이유·안 쓸 이유 = 판정 칸 ${feats.length * 2}개. ` : ""}
-        칸마다 사람이 {SCALE.minHumans}명 이상이어야 판정이 나요. 우리는 기능 4개에 {SCALE.humans}명을 모았는데 칸마다 사람이 모자랐어요.
-      </p>
+      <p className="bnote">판정 칸 {feats.length * 2}개 · 칸마다 사람 {SCALE.minHumans}명 이상 필요</p>
     </div>
   );
 }
@@ -102,12 +99,12 @@ function ResultTool({ names }) {
       <div className="bpick">
         <label className="btn pri">cells 파일 고르기<input type="file" accept=".csv,text/csv" onChange={pick} hidden /></label>
         <button type="button" className="btn" onClick={ours}>우리 결과로 해 보기</button>
-        <span>파일은 이 브라우저 안에서만 읽어요. 어디에도 올라가지 않아요.</span>
+        <span>브라우저 안에서만 읽어요</span>
       </div>
       {err && <p className="err">{err}</p>}
       {state && (
         <>
-          <p className="bnote"><b>{state.label}</b> · 칸 {state.table.n}개</p>
+          <p className="bnote"><b>{state.label}</b></p>
           {[["nouse", "안 쓸 이유"], ["use", "쓸 이유"]].map(([kind, title]) => (
             <div key={kind} className="bmapwrap">
               <span className="blab">{title}</span>
@@ -143,31 +140,24 @@ export default function Build() {
   return (
     <div className="page build">
       <PageHead title="내 분야에도 써 볼 수 있어요"
-                sub="우리는 공고 서비스 기능 4개로 해 봤어요. 다른 서비스도 같은 순서로 사람 답과 AI 답을 모으면, 그 분야에서 AI를 믿어도 되는지 같은 결과 화면으로 볼 수 있어요." />
+                sub="사람 답은 분야마다 한 번만 모으면 돼요. AI를 믿어도 된다고 나온 분야는 다음부터 AI로 먼저 점검해요." />
 
-      <section className="bwhy">
-        <ol>
-          <li><b>사람 답은 분야마다 한 번</b><span>AI 답이 맞는지는 실제 사람 답과 견줘야만 알 수 있어요</span></li>
-          <li><b>AI를 믿어도 되는지 판정</b><span>기능마다 믿고 써도 됨 · 참고용 · 사람에게 물어볼 것</span></li>
-          <li><b>그다음은 AI로 먼저</b><span>믿을 만하다고 나온 분야는 사람을 다시 모으지 않고 AI로 먼저 점검해요</span></li>
-        </ol>
-        <div className="bfields">
-          <span className="blab">채워진 분야</span>
-          <div className="bfield">
-            <b>공고 서비스</b>
-            <span>기능 4개 · 대학생 {SCALE.humans}명 · AI 3가지</span>
-            <Link to="/map">결과 지도 →</Link>
-          </div>
-          <button type="button" className="bfield empty" onClick={() => go(1)}>
-            <b>{service || "내 분야"}</b>
-            <span>아직 비어 있어요. 1단계부터 채워 보세요</span>
-          </button>
-        </div>
+      <section className="bfields" aria-label="채워진 분야">
+        <Link className="bfield" to="/map">
+          <b>공고 서비스</b>
+          <span>기능 4개 · 대학생 {SCALE.humans}명</span>
+          <em>결과 지도 →</em>
+        </Link>
+        <button type="button" className="bfield empty" onClick={() => go(1)}>
+          <b>{service || "내 분야"}</b>
+          <span>비어 있어요</span>
+          <em>채워 보기 →</em>
+        </button>
       </section>
 
-      <section className="brules">
-        {RULES.map(r => <div key={r.title}><b>{r.title}</b><span>{r.text}</span></div>)}
-      </section>
+      <ul className="brules">
+        {RULES.map(r => <li key={r.title}><b>{r.title}</b>{r.text}</li>)}
+      </ul>
 
       <section className="bsteps">
         <nav aria-label="단계">
@@ -188,21 +178,20 @@ export default function Build() {
           <p className="btodo">{step.todo}</p>
 
           <div className="bfiles">
-            <span className="blab">쓸 파일</span>
             {step.files.map(f => <a key={f.href} href={f.href} target="_blank" rel="noreferrer">{f.name} ↗</a>)}
           </div>
 
-          {step.cmd && <><span className="blab">실행</span><Cmd lines={step.cmd} /></>}
+          {step.cmd && <Cmd lines={step.cmd} />}
 
-          <p className="bours"><span>우리는</span>{step.ours}</p>
+          <p className="bours">우리는 <b>{step.ours}</b></p>
 
           {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
           {step.tool === "results" && (
             <>
               <ResultTool names={names} />
               <div className="bsubmit">
-                <div><span className="blab">PR로 낼 것</span><p>{SUBMIT.yes.join(" · ")}</p></div>
-                <div className="no"><span className="blab">내면 안 되는 것</span><p>{SUBMIT.no.join(" · ")}</p></div>
+                <p><b>PR로 낼 것</b>{SUBMIT.yes.join(" · ")}</p>
+                <p className="no"><b>내면 안 되는 것</b>{SUBMIT.no.join(" · ")}</p>
               </div>
             </>
           )}
@@ -216,7 +205,7 @@ export default function Build() {
         </article>
       </section>
 
-      <p className="mnote">단계마다 자세한 설명은 <a href={GUIDE_URL} target="_blank" rel="noreferrer"><b>가이드 문서 ↗</b></a>에 있어요.</p>
+      <p className="mnote">자세한 설명은 <a href={GUIDE_URL} target="_blank" rel="noreferrer"><b>가이드 문서 ↗</b></a></p>
     </div>
   );
 }
