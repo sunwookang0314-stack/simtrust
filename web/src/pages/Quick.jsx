@@ -446,7 +446,7 @@ export default function Quick() {
           {/* 12/5 기능 4개 바로 가기 버튼은 뺌 (다른 기능은 처음으로 돌아가 고른다) */}
           <div className="r-foot">
             <button className="q-go ghost" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? "접기" : "자세히"}</button>
-            <button className="q-go" onClick={startFind}>{kind === "use" ? "그럼 ‘안 쓸 이유’는? →" : "최종 결과 보기 →"}</button>
+            <button className="q-go" onClick={startFind}>{kind === "use" ? "결과 보기 →" : "최종 결과 보기 →"}</button>
           </div>
 
           {more && <div className="r-more">
