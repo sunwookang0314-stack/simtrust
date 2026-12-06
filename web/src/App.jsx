@@ -2,6 +2,7 @@ import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import Demo from "./pages/Demo.jsx";
 import TrustMap from "./pages/TrustMap.jsx";
 import Quick from "./pages/Quick.jsx";
+import Extend from "./pages/Extend.jsx";
 import { NAV } from "./lib/steps.js";
 
 function Layout() {
@@ -31,6 +32,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="demo" element={<Demo />} />
         <Route path="map" element={<TrustMap />} />
+        <Route path="extend" element={<Extend />} />
         {/* 11/21 전 주소: 화면 1~5는 시연 한 페이지로 합쳤고, 새 MVP 점검은 뺐다 */}
         {["service", "ask", "extract", "coding"].map(p => <Route key={p} path={p} element={<Navigate to="/demo" replace />} />)}
         <Route path="reasons" element={<Navigate to="/demo?go=sieve" replace />} />

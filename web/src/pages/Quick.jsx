@@ -39,18 +39,18 @@ const LIGHT = {
 // 결과 한 문장 (12/4): 신호등은 '기능이 좋은가'가 아니라 'AI가 말한 이유가 진짜 대학생과 맞는가'
 //   빨강은 어느 쪽이 모자란지로 말을 나눈다 (통과율이 낮으면 사람은 안 한 말이 많음, 재현율이 낮으면 사람 말을 많이 놓침)
 const BIG = { "믿고 써도 됨": "거의 다 맞아요", "참고용": "절반 넘게 맞아요" };
-// 알게 된 것 장면 박자 수 (FindScene)
-const FIND_LAST = 3;   // 12/5 탐색 분석 3 장면을 더해 3
+// 알게 된 것 장면 박자 수 (FindScene: 0 640중9 → 1 44%vs5% → 2 2장 대비 결론)
+const FIND_LAST = 2;
 // 기능 카드에 띄울 화면 (그린 화면, 실제 캡처는 public/captures/에 넣으면 뜬다)
 // 발표용 실제 캡처는 링커리어 웹 인턴 세트 4장 (본실험에서 AI에게 보여 준 화면, public/captures/linkareer/web/F1~F4.png, 커밋·배포 안 함)
 const SCREEN = { F1: "linkareer", F2: "linkareer", F3: "linkareer", F4: "linkareer" };
 const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
-// 카드를 누르면 그 화면을 훑는 장면 (12/2 다시 넣음). cues = 화면에서 짚어 주는 부분. 실제 이미지 인식은 아니다
-const SCAN_MS = 2200;
+// 카드를 누르면 그 화면을 훑는 장면. cues = 화면에서 짚어 주는 부분. 실제 이미지 인식은 아니다
+const SCAN_MS = 1300;
 // 평가 과정 박자마다 머무는 시간 (ms). 마지막 박자에서는 멈추고 결과 보기 버튼
 const EVAL_MS = [1400, 2300, 2100, 1900];
-// 첫 화면 예시: F3(마감 알림)은 쓰는 이유 칸에 대학생 서술이 0건이라 첫 예시에서 제외하고, 대표 예시 F2(공고 저장)를 맨 앞에 둔다
-const EXAMPLES = ["F2", "F1", "F4"];
+// 발표용 캡처 4장의 기능 (설문·본실험 4개 기능 그대로 유지)
+const EXAMPLES = ["F1", "F2", "F3", "F4"];
 /** 직접 올린 캡처의 기능: 파일 이름에 든 말로 정한다. 못 찾으면 공고 검색·필터 */
 const GUESS = [["F2", /저장|스크랩|찜|북마크|save|scrap|bookmark/i], ["F3", /알림|마감|alarm|notif/i],
   ["F4", /추천|인기|recommend|popular/i], ["F1", /검색|필터|search|filter/i]];
@@ -220,13 +220,14 @@ export default function Quick() {
     const t = setTimeout(() => setEvBeat(b => b + 1), EVAL_MS[evBeat]);
     return () => clearTimeout(t);
   }, [scan, evBeat]);
+  const defaultKind = feature === "F3" ? "nouse" : "use";
   // 발표용: Enter·→ = 다음 단계, ← = 직전 단계로 한 칸씩 뒤로 (처음으로 확 튕기지 않게)
   useEffect(() => {
     const onKey = e => {
       if (e.target.closest?.("input, textarea, select")) return;
       // → 는 버튼에 초점이 있어도 넘긴다 (발표 중 버튼을 누른 뒤에도 키로 이어 가게). Enter는 버튼 누르기와 겹쳐서 버튼 밖에서만
       const go = e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"));
-      if (go && scan === "found") { e.preventDefault(); startEval("use"); }
+      if (go && scan === "found") { e.preventDefault(); startEval(defaultKind); }
       else if (go && scan === "eval") { e.preventDefault(); nextBeat(); }
       else if (go && scan === "done") { e.preventDefault(); startFind(); }
       else if (go && scan === "find" && findBeat < FIND_LAST) { e.preventDefault(); findStep(1); }
@@ -331,7 +332,10 @@ export default function Quick() {
       <header className="q-top">
         <button type="button" className="logo q-logo-btn" onClick={reset}><i />SimTrust</button>
         <span className="q-tag">AI 가상 사용자 검증</span>
-        <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>
+        <div className="q-top-right">
+          <Link to="/map" className="q-deep-link">전체 결과 · 과정</Link>
+          <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>
+        </div>
       </header>
       {err && <p className="err">{err}</p>}
 
@@ -389,8 +393,8 @@ export default function Quick() {
           </div>
           {scan === "found" && (
             <div className="q-question">
-              <span className="q-bubble">“{fname}, <b>사람들이 쓸까?</b>”</span>
-              <button className="q-go" onClick={() => startEval("use")}>검증 과정 보기 →</button>
+              <span className="q-bubble">“{fname}, <b>{defaultKind === "nouse" ? "왜 안 쓸까?" : "사람들이 쓸까?"}</b>”</span>
+              <button className="q-go" onClick={() => startEval(defaultKind)}>검증 과정 보기 →</button>
             </div>
           )}
         </section>
@@ -480,7 +484,13 @@ export default function Quick() {
         <div className="f-wrap" key={findBeat} style={{ viewTransitionName: "f-scene" }}>
           <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} fromUse={kind === "use"}
                      onUse={findBeat === FIND_LAST ? reset : null}
-                     qaLink={findBeat === FIND_LAST ? <Link className="f-qa-link" to="/map">발표·Q&A용 전체 결과 지도 보기 →</Link> : null} />
+                     qaLink={findBeat === FIND_LAST ? (
+                       <span className="f-qa-links">
+                         <Link className="f-qa-link" to="/map">전체 결과 지도</Link>
+                         <i aria-hidden="true">·</i>
+                         <Link className="f-qa-link" to="/extend">오픈소스 확장하기 →</Link>
+                       </span>
+                     ) : null} />
           <div className="q-eval-foot">
             <button className="q-skip" onClick={() => findStep(-1)}>← 이전</button>
             <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: FIND_LAST + 1 }, (_, i) => <i key={i} className={i <= findBeat ? "on" : ""} />)}</div>

@@ -16,7 +16,6 @@ export function evalText(beat, model, feature, kind) {
   const cell = cellOf(model, POOLED, feature, kind);
   const rows = reasonsOf(model, POOLED, feature, kind);
   const ai = rows.filter(r => r.type === "ai_reason");
-  const both = ai.filter(r => r.passed === "Y").length;
   const holes = rows.filter(r => r.human_count > 0).length;
   const n = cell?.ai_episodes ?? 0, total = SCALE.perFeature;
   const ask = model.condition === "0" ? "AI에게 같은 질문을 40번" : `AI ${SCALE.personas}명에게 물어요`;
@@ -27,6 +26,6 @@ export function evalText(beat, model, feature, kind) {
   const sieve = ai.length ? `이유 ${ai.length}가지를 걸러 봐요` : "걸러 볼 AI 이유가 없어요";
   const end = !ai.length ? "걸러 볼 AI 이유가 없어요"
     : !holes ? "견줄 대학생 답이 없어요"
-      : both ? `${both}개가 같았어요` : "같은 게 없었어요";
+      : "대학생 답과 비교를 마쳤어요";
   return { h: [ask, `답 ${total}개`, lit, sieve, end][beat], p: "" };
 }
