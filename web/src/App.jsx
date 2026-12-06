@@ -33,7 +33,8 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="demo" element={<Demo />} />
         <Route path="map" element={<TrustMap />} />
-        {/* 12/6 내 분야에 적용하기: 데이터를 채울 사람(생성자)용. docs/새분야_적용가이드.md를 화면으로 */}
+        {/* 12/6 확장하기 (내 분야에 적용하기 + 김민우 #/extend 3사 비교·CSV 뷰어를 한 화면으로). 옛 주소 #/build도 같은 화면 */}
+        <Route path="extend" element={<Build />} />
         <Route path="build" element={<Build />} />
         {/* 11/21 전 주소: 화면 1~5는 시연 한 페이지로 합쳤고, 새 MVP 점검은 뺐다 */}
         {["service", "ask", "extract", "coding"].map(p => <Route key={p} path={p} element={<Navigate to="/demo" replace />} />)}

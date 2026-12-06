@@ -62,7 +62,7 @@ export default function Home() {
         <Link className="btn lg" to="/map">결과부터 보기</Link>
       </div>
       {/* 12/6 두 갈래: 결과를 보는 사람 / 내 분야 데이터를 채우는 사람 */}
-      <p className="home-build">내 서비스에도 써 보고 싶다면 <Link to="/build">내 분야에 적용하기 →</Link></p>
+      <p className="home-build">내 서비스에도 써 보고 싶다면 <Link to="/extend">확장하기 →</Link></p>
 
       <nav className="steps-mini" aria-label="시연 장 바로 가기">
         <span>바로 가기</span>
