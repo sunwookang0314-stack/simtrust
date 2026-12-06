@@ -330,7 +330,8 @@ export default function Quick() {
   return (
     <div className="quick">
       <header className="q-top">
-        <button type="button" className="logo q-logo-btn" onClick={reset}><i />SimTrust</button>
+        {/* 12/6 로고는 홈(#/, 위쪽 메뉴 있음)으로. 처음으로는 ← 키·"다른 기능도 해 보기" (김승하) */}
+        <Link to="/" className="logo"><i />SimTrust</Link>
         <span className="q-tag">AI 가상 사용자 검증</span>
         <div className="q-top-right">
           <Link to="/map" className="q-deep-link">전체 결과 · 과정</Link>
