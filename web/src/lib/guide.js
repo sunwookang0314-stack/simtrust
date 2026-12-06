@@ -3,8 +3,9 @@
 export const REPO = "https://github.com/sunwookang0314-stack/simtrust";
 // 12/6 가이드 문서가 아직 master에 없어서(404) 배포 브랜치(Pages 출처)를 가리킨다. master에 합치면 "master"로 바꾼다
 const BRANCH = "feat/ui-demo-v2";
-const blob = path => `${REPO}/blob/${BRANCH}/${path}`;
-const tree = path => `${REPO}/tree/${BRANCH}/${path}`;
+// 한글 파일 이름은 미리 인코딩한다 (카카오톡 인앱 브라우저 등에서 한글 주소가 깨지는 것 막기, 12/6)
+const blob = path => encodeURI(`${REPO}/blob/${BRANCH}/${path}`);
+const tree = path => encodeURI(`${REPO}/tree/${BRANCH}/${path}`);
 export const GUIDE_URL = blob("docs/새분야_적용가이드.md");
 
 export const GROUPS = [
