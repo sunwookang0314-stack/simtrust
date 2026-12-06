@@ -1,9 +1,10 @@
 // 내 분야에 적용하기 (#/build) 단계 내용. docs/새분야_적용가이드.md와 같은 순서·같은 명령이다.
 // 가이드 문서를 고치면 여기도 같이 고친다. 명령은 각 스크립트 맨 위 사용법에서 옮겼다
 export const REPO = "https://github.com/sunwookang0314-stack/simtrust";
-// 12/6 가이드 문서는 아직 feat/apply-domain 브랜치에만 있다. master에 합치면 blob/master로 열린다
-const blob = path => `${REPO}/blob/master/${path}`;
-const tree = path => `${REPO}/tree/master/${path}`;
+// 12/6 가이드 문서가 아직 master에 없어서(404) 배포 브랜치(Pages 출처)를 가리킨다. master에 합치면 "master"로 바꾼다
+const BRANCH = "feat/ui-demo-v2";
+const blob = path => `${REPO}/blob/${BRANCH}/${path}`;
+const tree = path => `${REPO}/tree/${BRANCH}/${path}`;
 export const GUIDE_URL = blob("docs/새분야_적용가이드.md");
 
 export const GROUPS = [
