@@ -15,7 +15,7 @@ const COLS = 40;
 /** 빨간 점 자리: 고르게 흩어 놓는다 (어느 답인지는 뜻이 없다) */
 const redSpots = (n, total) => new Set(Array.from({ length: n }, (_, i) => Math.min(total - 1, Math.max(0, Math.floor(((i + 0.5) * total) / n + ((i * 37) % 23) - 11)))));
 
-export default function FindScene({ beat, nNo, total, fromUse = true, onUse, qaLink }) {
+export default function FindScene({ beat, nNo, total, fromUse = true, onUse, more }) {
   if (beat === 0) {
     const red = redSpots(nNo, total);
     return (
@@ -89,12 +89,13 @@ export default function FindScene({ beat, nNo, total, fromUse = true, onUse, qaL
           </div>
         ))}
       </div>
-      {onUse && (
+      {/* 12/5 결과 화면처럼 자세히 보기(자세한 비교 과정, #/demo)를 옆에 둔다 (12/6 결과 지도 링크 대신 다시, 김승하) */}
+      {(onUse || more) && (
         <div className="f-actions">
-          <button className="q-go" onClick={onUse}>다른 기능도 해 보기 →</button>
+          {more}
+          {onUse && <button className="q-go" onClick={onUse}>다른 기능도 해 보기 →</button>}
         </div>
       )}
-      {qaLink && <div className="f-qa-wrap">{qaLink}</div>}
     </section>
   );
 }

@@ -480,7 +480,7 @@ export default function Quick() {
         <div className="f-wrap" key={findBeat} style={{ viewTransitionName: "f-scene" }}>
           <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} fromUse={kind === "use"}
                      onUse={findBeat === FIND_LAST ? reset : null}
-                     qaLink={findBeat === FIND_LAST ? <Link className="f-qa-link" to="/map">발표·Q&A용 전체 결과 지도 보기 →</Link> : null} />
+                     more={findBeat === FIND_LAST ? <Link className="q-go ghost" to="/demo">자세히 보기</Link> : null} />
           <div className="q-eval-foot">
             <button className="q-skip" onClick={() => findStep(-1)}>← 이전</button>
             <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: FIND_LAST + 1 }, (_, i) => <i key={i} className={i <= findBeat ? "on" : ""} />)}</div>
