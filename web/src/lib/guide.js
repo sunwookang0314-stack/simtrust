@@ -1,4 +1,4 @@
-// 내 분야에 적용하기 (#/build) 단계 내용. docs/새분야_적용가이드.md와 같은 순서·같은 명령이다.
+// 확장하기 (#/extend, 옛 #/build) 단계 내용. docs/새분야_적용가이드.md와 같은 순서·같은 명령이다.
 // 가이드 문서를 고치면 여기도 같이 고친다. 명령은 각 스크립트 맨 위 사용법에서 옮겼다
 export const REPO = "https://github.com/sunwookang0314-stack/simtrust";
 // 12/6 가이드 문서가 아직 master에 없어서(404) 배포 브랜치(Pages 출처)를 가리킨다. master에 합치면 "master"로 바꾼다

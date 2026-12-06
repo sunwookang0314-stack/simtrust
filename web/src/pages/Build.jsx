@@ -1,13 +1,14 @@
-// 내 분야에 적용하기 (#/build, 12/6). 결과 화면(쓰는 사람용)과 달리, 자기 분야의 사람·AI 데이터를 채울 사람(생성자)용.
-// 단계 내용은 lib/guide.js (= docs/새분야_적용가이드.md). 도구 둘은 브라우저 안에서만 돈다(서버·업로드 없음):
-//   1단계 기능 적어 보기 → features.txt와 AI 질문 미리 보기, 11단계 결과 파일 넣어 보기 → cells CSV를 결과 지도처럼 그림
+// 확장하기 (#/extend, 옛 #/build, 12/6). 결과 화면(쓰는 사람용)과 달리, 자기 분야의 사람·AI 데이터를 채울 사람(생성자)용.
+// 김승하 '내 분야에 적용하기'에 김민우 #/extend의 3사 비교(ModelBench)와 결과 파일 뷰어(CellsViewer)를 합쳤다.
+// 김민우 방법 A(설문 없이 새 모델 검증)는 뺐다: 사람 코드·캡처를 레포에 안 넣어서 남이 따라 할 수 없다. 3사 비교 설명 한 줄로 대신한다
+// 단계 내용은 lib/guide.js (= docs/새분야_적용가이드.md). 도구는 브라우저 안에서만 돈다(서버·업로드 없음)
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui.jsx";
-import { FEATURES, parseCsv } from "../lib/data.js";
 import { GROUPS, GUIDE_URL, REPO, RULES, STEPS, SUBMIT } from "../lib/guide.js";
-import { CONDITIONS, SCALE } from "../lib/results.js";
-import { verdictKey } from "../lib/verdict.js";
+import { SCALE } from "../lib/results.js";
+import ModelBench from "../components/ModelBench.jsx";
+import CellsViewer from "../components/CellsViewer.jsx";
 
 const DEFAULT_FEATURES = "메뉴 검색\n찜한 가게\n";
 
@@ -59,88 +60,21 @@ function FeatureTool({ service, setService, text, setText }) {
   );
 }
 
-/** cells CSV 줄 → { feature × condition × kind } 표. 서비스를 합친 칸(*)이 있으면 그걸 쓴다 */
-function tableOf(rows) {
-  const need = ["feature_id", "kind", "condition", "verdict"];
-  const miss = need.filter(k => !(k in (rows[0] ?? {})));
-  if (!rows.length || miss.length) throw new Error(`계산기 cells 파일이 아니에요${miss.length ? ` (없는 칸: ${miss.join(", ")})` : ""}`);
-  const use = rows.filter(r => (r.scope ?? "main") === "main" || !r.scope);
-  const pooled = use.some(r => r.service === "*") ? use.filter(r => r.service === "*") : use;
-  const map = new Map();
-  for (const r of pooled) {
-    const k = `${r.feature_id}|${r.condition}|${r.kind}`;
-    if (!map.has(k)) map.set(k, r);
-  }
-  const feats = [...new Set(pooled.map(r => r.feature_id))].sort();
-  const conds = [...new Set(pooled.map(r => r.condition))].sort();
-  return { map, feats, conds, n: pooled.length };
-}
-
-/** 11단계 도구: 계산기가 만든 cells 파일을 브라우저에서 읽어 결과 지도처럼 그린다 */
-function ResultTool({ names }) {
-  const [state, setState] = useState(null); // { table, label, ours }
-  const [err, setErr] = useState(null);
-  const show = (text, label, ours) => {
-    try { setState({ table: tableOf(parseCsv(text)), label, ours }); setErr(null); }
-    catch (e) { setErr(e.message); setState(null); }
-  };
-  const pick = e => {
-    const f = e.target.files?.[0];
-    if (f) f.text().then(t => show(t, f.name, false));
-    e.target.value = "";
-  };
-  const ours = () => fetch(`${import.meta.env.BASE_URL}data/main/cells.csv`).then(r => r.text()).then(t => show(t, "공고 서비스 (우리 결과)", true), e => setErr(e.message));
-  const fname = id => (state?.ours ? FEATURES.find(f => f.id === id)?.name : names[id]) ?? id;
-  const cname = c => CONDITIONS.find(x => x.condition === c)?.name ?? `조건 ${c}`;
-
-  return (
-    <div className="btool">
-      <h3>결과 파일 넣어 보기</h3>
-      <div className="bpick">
-        <label className="btn pri">cells 파일 고르기<input type="file" accept=".csv,text/csv" onChange={pick} hidden /></label>
-        <button type="button" className="btn" onClick={ours}>우리 결과로 해 보기</button>
-        <span>브라우저 안에서만 읽어요</span>
-      </div>
-      {err && <p className="err">{err}</p>}
-      {state && (
-        <>
-          <p className="bnote"><b>{state.label}</b></p>
-          {[["nouse", "안 쓸 이유"], ["use", "쓸 이유"]].map(([kind, title]) => (
-            <div key={kind} className="bmapwrap">
-              <span className="blab">{title}</span>
-              <div className="map bmap" style={{ gridTemplateColumns: `160px repeat(${state.table.conds.length}, minmax(0,1fr))` }}>
-                <div className="mh" />
-                {state.table.conds.map(c => <div className="mh" key={c}>{cname(c)}</div>)}
-                {state.table.feats.map(f => [
-                  <div className="fc" key={f}>{fname(f)}</div>,
-                  ...state.table.conds.map(c => {
-                    const cell = state.table.map.get(`${f}|${c}|${kind}`);
-                    return <div key={f + c} className={`vc v-${verdictKey(cell?.verdict)}`}><span className="vn">{cell?.verdict || "-"}</span></div>;
-                  }),
-                ])}
-              </div>
-            </div>
-          ))}
-        </>
-      )}
-    </div>
-  );
-}
-
 export default function Build() {
   const [params, setParams] = useSearchParams();
   const no = Math.min(Math.max(Number(params.get("step") ?? 1) || 0, 0), STEPS.length - 1);
   const step = STEPS[no];
   const go = n => setParams({ step: String(n) }, { replace: true });
-  // 1단계에서 적은 기능 이름을 11단계 결과 표에서 쓴다 (F1, F2 ...)
+  // 1단계에서 적은 서비스 이름을 위 '내 분야' 카드에 쓴다
   const [service, setService] = useState("");
   const [text, setText] = useState(DEFAULT_FEATURES);
-  const names = Object.fromEntries(toFeatures(text).map(f => [f.id, f.name]));
 
   return (
-    <div className="page build">
+    <div className="page build ext tmap">
       <PageHead title="내 분야에도 써 볼 수 있어요"
                 sub="사람 답은 분야마다 한 번만 모으면 돼요. AI를 믿어도 된다고 나온 분야는 다음부터 AI로 먼저 점검해요." />
+
+      <ModelBench />
 
       <section className="bfields" aria-label="채워진 분야">
         <Link className="bfield" to="/map">
@@ -188,7 +122,7 @@ export default function Build() {
           {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
           {step.tool === "results" && (
             <>
-              <ResultTool names={names} />
+              <CellsViewer />
               <div className="bsubmit">
                 <p><b>PR로 낼 것</b>{SUBMIT.yes.join(" · ")}</p>
                 <p className="no"><b>내면 안 되는 것</b>{SUBMIT.no.join(" · ")}</p>
