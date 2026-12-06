@@ -1398,3 +1398,15 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .demo .mcol .verd.v-none{color:var(--g500)}
 .demo .mcol .why{min-height:0;color:var(--g600)}
 .tmap .map .vc.v-ask{background:var(--g200);color:var(--g800)}
+
+/* 12/6 두 트랙 분리 및 흐름 다듬기: 로고 초기화 버튼, 시연 안내, 브릿지 문구, Q&A 링크, 시연 선택 칸 안내 */
+.q-logo-btn{border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.q-sim-note{margin-top:6px;font-size:13px;font-weight:600;color:var(--g500)}
+.r-bh b small{font-size:14px;font-weight:700;color:var(--g500);margin-left:4px}
+.f-bridge{font-size:18px;font-weight:700;color:var(--g600);margin-bottom:14px;animation:pop .4s both}
+.f-qa-wrap{margin-top:20px}
+.f-qa-link{font-size:14px;font-weight:600;color:var(--g500);text-decoration:underline;text-decoration-color:var(--g300);text-underline-offset:4px}
+.f-qa-link:hover{color:var(--g800);text-decoration-color:var(--g600)}
+.demo-cell-note{margin:0 0 16px;padding:10px 16px;border-radius:12px;background:var(--b50);color:var(--g700);font-size:14px;line-height:1.5}
+.demo-cell-note b{color:var(--b700)}
+@media (prefers-reduced-motion:reduce){.f-bridge{animation:none!important}}

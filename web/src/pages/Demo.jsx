@@ -176,8 +176,15 @@ export default function Demo() {
       </>)}
 
       {sec(byId.sieve, models && (
-        <SieveStage models={models} params={params} pick={pickId} onPick={setPick}
-                    upto={SIEVE_UPTO[local("sieve")] ?? -1} stamp={local("sieve") >= 4} cellLabel={`${label("feature")} ${label("kind")}`} />
+        <>
+          {(params.feature !== STORY_FEATURE || params.kind !== STORY_KIND) && (
+            <p className="demo-cell-note">
+              위 0~2장은 대표 예시(공고 저장 · 쓸 이유)로 과정을 설명하고, 아래 3~4장은 선택한 칸(<b>{label("feature")} · {label("kind")}</b>) 결과를 보여 줘요.
+            </p>
+          )}
+          <SieveStage models={models} params={params} pick={pickId} onPick={setPick}
+                      upto={SIEVE_UPTO[local("sieve")] ?? -1} stamp={local("sieve") >= 4} cellLabel={`${label("feature")} ${label("kind")}`} />
+        </>
       ))}
 
       {sec(byId.result, <>

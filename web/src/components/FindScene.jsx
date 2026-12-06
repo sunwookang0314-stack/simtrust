@@ -15,11 +15,16 @@ const COLS = 40;
 /** 빨간 점 자리: 고르게 흩어 놓는다 (어느 답인지는 뜻이 없다) */
 const redSpots = (n, total) => new Set(Array.from({ length: n }, (_, i) => Math.min(total - 1, Math.max(0, Math.floor(((i + 0.5) * total) / n + ((i * 37) % 23) - 11)))));
 
-export default function FindScene({ beat, nNo, total, onUse, more }) {
+export default function FindScene({ beat, nNo, total, fromUse = true, onUse, qaLink }) {
   if (beat === 0) {
     const red = redSpots(nNo, total);
     return (
       <section className="f-scene f0">
+        <p className="f-bridge">
+          {fromUse
+            ? "방금 본 건 ‘쓰는 이유’였어요 · 반대로 ‘안 쓸 이유’를 물었더니"
+            : "기능 4개 전체에서 ‘안 쓸 이유’를 물었더니"}
+        </p>
         <h1>AI는 거의 다<br /><em>“쓸 것 같아요”</em>라고 했어요</h1>
         <div className="f-dots" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }} aria-hidden="true">
           {Array.from({ length: total }, (_, i) => (
@@ -74,7 +79,7 @@ export default function FindScene({ beat, nNo, total, onUse, more }) {
       <div className="f-steps">
         {[
           ["use", "쓰는 이유는", "AI에게 먼저", "절반 넘게 맞힌 기능도 있어요"],
-          ["nouse", "안 쓰는 이유는", "사람에게 직접", "AI는 ‘안 쓴다’를 거의 말하지 않아요"],
+          ["nouse", "안 쓰는 이유는", "사람에게 직접", "AI는 ‘안 쓴다’를 놓치기 쉬워요"],
           ["check", "AI 말이 맞는지는", "SimTrust로 확인", "진짜 사용자 답과 견줘 알려 드려요"],
         ].map(([k, top, big, sub], i) => (
           <div key={k} className={`f-step ${k}`} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
@@ -84,13 +89,12 @@ export default function FindScene({ beat, nNo, total, onUse, more }) {
           </div>
         ))}
       </div>
-      {/* 12/5 결과 화면처럼 자세히 보기(자세한 비교 과정, #/demo)를 옆에 둔다 */}
-      {(onUse || more) && (
+      {onUse && (
         <div className="f-actions">
-          {more}
-          {onUse && <button className="q-go" onClick={onUse}>내 서비스 화면 올려 보기 →</button>}
+          <button className="q-go" onClick={onUse}>다른 기능도 해 보기 →</button>
         </div>
       )}
+      {qaLink && <div className="f-qa-wrap">{qaLink}</div>}
     </section>
   );
 }

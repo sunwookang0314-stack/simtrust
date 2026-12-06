@@ -23,9 +23,8 @@ import EvalScene from "../components/EvalScene.jsx";
 import FindScene from "../components/FindScene.jsx";
 import { EVAL_LAST, KIND_SAY, evalText } from "../lib/evalText.js";
 import Shot from "../components/Shot.jsx";
-import { FEATURES, POOLED, cellOf, parseCsv, reasonsOf } from "../lib/data.js";
+import { FEATURES, POOLED, cellOf, reasonsOf } from "../lib/data.js";
 import { CONDITIONS, NOUSE_TOTAL, SCALE, USED6M, loadMain } from "../lib/results.js";
-import { AI_SAY } from "../lib/voices.js";
 import { reduceMotion } from "../lib/motion.js";
 import { pct, verdictV1 } from "../lib/verdict.js";
 
@@ -50,8 +49,8 @@ const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
 const SCAN_MS = 2200;
 // 평가 과정 박자마다 머무는 시간 (ms). 마지막 박자에서는 멈추고 결과 보기 버튼
 const EVAL_MS = [1400, 2300, 2100, 1900];
-// 발표용 캡처 4장의 기능 (지문을 미리 재 두고, 첫 화면 맨 아래 아주 작은 예시로도 쓴다)
-const EXAMPLES = ["F1", "F2", "F3", "F4"];
+// 첫 화면 예시: F3(마감 알림)은 쓰는 이유 칸에 대학생 서술이 0건이라 첫 예시에서 제외하고, 대표 예시 F2(공고 저장)를 맨 앞에 둔다
+const EXAMPLES = ["F2", "F1", "F4"];
 /** 직접 올린 캡처의 기능: 파일 이름에 든 말로 정한다. 못 찾으면 공고 검색·필터 */
 const GUESS = [["F2", /저장|스크랩|찜|북마크|save|scrap|bookmark/i], ["F3", /알림|마감|alarm|notif/i],
   ["F4", /추천|인기|recommend|popular/i], ["F1", /검색|필터|search|filter/i]];
@@ -149,64 +148,6 @@ function EmptyPanel({ mode, aiId, aiName, fname, cell, aiOnly, humanOnly }) {
   );
 }
 
-/** 실제 문장 대비: 평소엔 접어 두고 필요할 때 펼쳐 본다 */
-function Talk({ aiName, both, aiOnly, humanOnly, book }) {
-  const [open, setOpen] = useState(false);
-  const base = c => c.split("@")[0];
-  const say = text => (text ? `“${text}”` : "여러 가지 다른 이유를 말했어요");
-  const aiSay = r => say(AI_SAY[base(r.code)]);
-  const huSay = r => say(book[base(r.code)]?.예시);
-  const total = both.length + aiOnly.length + humanOnly.length;
-  if (total === 0) return null;
-  const onlyMissed = both.length === 0 && aiOnly.length === 0 && humanOnly.length > 0;
-  const onlyAi = both.length === 0 && humanOnly.length === 0 && aiOnly.length > 0;
-  const cols = onlyMissed
-    ? [["hu", "놓침", "AI가 못 말한 대학생 이유", humanOnly]]
-    : onlyAi
-      ? [["ai", "AI만 말함", "대학생 서술 없음", aiOnly]]
-      : [
-        ["both", "같음", "둘 다 말함", both],
-        ["ai", "AI만", "AI만 말함", aiOnly],
-        ["hu", "놓침", "대학생만 말함", humanOnly],
-      ];
-  const limit = onlyMissed || onlyAi ? 4 : 2;
-  return (
-    <section className="q-talk" aria-label="예시 말풍선">
-      <button type="button" className={`q-talk-toggle${open ? " on" : ""}`} onClick={() => setOpen(x => !x)} aria-expanded={open}>
-        <span>예시 말풍선 보기</span>
-        <small>같음 {both.length} · AI만 {aiOnly.length} · 놓침 {humanOnly.length}</small>
-        <b>{open ? "접기 ▴" : "펼치기 ▾"}</b>
-      </button>
-      {open && (
-        <>
-          <div className={`q-talk-cols${cols.length === 1 ? " single" : ""}`}>
-            {cols.map(([k, tag, desc, list]) => (
-              <div key={k} className={`q-talk-col ${k}`}>
-                <header><b>{tag}</b><span>{desc}</span><em>{list.length}</em></header>
-                {list.length === 0 && <p className="q-talk-none">없어요</p>}
-                <div className={cols.length === 1 ? "q-talk-grid" : "q-talk-stack"}>
-                  {list.slice(0, limit).map((r, i) => (
-                    <div key={r.code} className="q-pair" style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
-                      <span className="q-pair-name">{r.name}{r.human_count > 0 && k === "hu" ? ` · ${r.human_count}명` : ""}</span>
-                      {k === "hu"
-                        ? <p className="q-b empty"><small>{aiName}</small>말하지 않음</p>
-                        : <p className="q-b ai"><small>{aiName}</small>{aiSay(r)}</p>}
-                      {k === "ai"
-                        ? <p className="q-b empty"><small>대학생</small>{onlyAi ? "서술 없음" : "이런 말 없음"}</p>
-                        : <p className="q-b hu"><small>대학생</small>{huSay(r)}</p>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="q-talk-note">이해를 돕는 코드북 예시 문장이에요 (응답 원문 비공개).</p>
-        </>
-      )}
-    </section>
-  );
-}
-
 /** 자세히의 비율 막대 (12/5 신호등 대신): 판정 기준선 50% · 70%를 막대 위에 긋는다 */
 function RateBar({ label, num, den, v }) {
   const p = v == null ? 0 : pct(v);
@@ -231,14 +172,9 @@ export default function Quick() {
   const [models, setModels] = useState(null);
   const [err, setErr] = useState(null);
   const [feature, setFeature] = useState(null);
-  const [ai, setAi] = useState("c2");           // 처음 보여 줄 AI: 조건 2(가상 대학생 AI)
+  const ai = "c2";                              // 기본 시연 대표 AI: 조건 2(가상 대학생 AI)
   const [run, setRun] = useState(0);            // 결과 움직임 다시 시작
-  const [book, setBook] = useState({});
   useEffect(() => { loadMain().then(setModels, e => setErr(e.message)); }, []);
-  useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/codebook.csv`).then(r => r.text())
-      .then(t => setBook(Object.fromEntries(parseCsv(t).map(r => [r.code, r]))));
-  }, []);
   // ask(카드 고르기) → scan(그 화면을 훑음) → found(기능을 짚음) → eval(평가 과정) → result
   const [scan, setScan] = useState("idle");
   const [evBeat, setEvBeat] = useState(0);
@@ -250,7 +186,7 @@ export default function Quick() {
   const [mine, setMine] = useState(null);       // 직접 올린 캡처 { src, name, verified(검증에 쓴 바로 그 화면인지) }
   const [known, setKnown] = useState(new Map()); // 발표용 캡처 지문 → 기능
   useEffect(() => {
-    Promise.all(EXAMPLES.map(async f => {
+    Promise.all(Object.keys(SCREEN).map(async f => {
       const res = await fetch(`${import.meta.env.BASE_URL}captures/${SCREEN[f]}/web/${f}.png`);
       if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) return null;
       return [await fingerprint(await res.arrayBuffer()), f];
@@ -284,7 +220,7 @@ export default function Quick() {
     const t = setTimeout(() => setEvBeat(b => b + 1), EVAL_MS[evBeat]);
     return () => clearTimeout(t);
   }, [scan, evBeat]);
-  // 발표용: 기능을 짚었으면 Enter·→ = 평가 과정, 과정에서 Enter·→ = 다음 박자(마지막이면 결과), ← = 처음으로
+  // 발표용: Enter·→ = 다음 단계, ← = 직전 단계로 한 칸씩 뒤로 (처음으로 확 튕기지 않게)
   useEffect(() => {
     const onKey = e => {
       if (e.target.closest?.("input, textarea, select")) return;
@@ -292,10 +228,15 @@ export default function Quick() {
       const go = e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"));
       if (go && scan === "found") { e.preventDefault(); startEval("use"); }
       else if (go && scan === "eval") { e.preventDefault(); nextBeat(); }
-      // 12/5 쓰는 이유 결과에서도 → 는 바로 최종 결과(알게 된 것)로. 안 쓸 이유는 자세히 안에서 골라 본다
       else if (go && scan === "done") { e.preventDefault(); startFind(); }
       else if (go && scan === "find" && findBeat < FIND_LAST) { e.preventDefault(); findStep(1); }
       else if (e.key === "ArrowLeft" && scan === "find") { e.preventDefault(); findStep(-1); }
+      else if (e.key === "ArrowLeft" && scan === "done") { e.preventDefault(); vt(() => { setMore(false); setEvBeat(EVAL_LAST); setScan("eval"); }); }
+      else if (e.key === "ArrowLeft" && scan === "eval") {
+        e.preventDefault();
+        if (evBeat > 0) setEvBeat(b => b - 1);
+        else vt(() => { setScan("found"); });
+      }
       else if (e.key === "ArrowLeft" && phase !== "ask") { e.preventDefault(); reset(); }
     };
     window.addEventListener("keydown", onKey);
@@ -327,18 +268,6 @@ export default function Quick() {
         : emptyMode === "low-human-preview"
           ? { c: "off", tag: `자료 부족 · ${cell.n_humans}/${SCALE.minHumans}명`, say: "대학생이 아직 적어요", sub: `정식 판정엔 최소 ${SCALE.minHumans}명 필요` }
           : L0;
-  // 다른 AI 버튼 아래 짧은 이유 표시
-  const otherLabel = m => {
-    const mc = viewOf(m, feature, kind).cell;
-    const mrows = viewOf(m, feature, kind).rows;
-    const mv = verdictV1(mc);
-    if (mv === "계산 불가") {
-      const hasAi = mrows.some(r => r.type === "ai_reason");
-      return hasAi ? "사람 서술 0건" : `AI 답 ${mc?.ai_episodes ?? 0}/${SCALE.perFeature}`;
-    }
-    if (mv === "자료 부족") return `사람 ${mc?.n_humans ?? 0}/${SCALE.minHumans}명`;
-    return LIGHT[mv]?.say ?? "-";
-  };
   // "반대로" 버튼에 미리 보여 줄 숫자: 안 쓸 이유 칸에서 AI가 '안 쓸 것 같다'고 한 답 수
   const nouseCell = model && feature ? cellOf(model, POOLED, feature, "nouse") : null;
   const shotName = mine ? "shot-mine" : `shot-${feature}`;
@@ -353,8 +282,8 @@ export default function Quick() {
       : { top: `AI와 진짜 대학생의 ${reasonWord}`, big: both.length ? `${both.length}개가 같았어요` : "같은 게 없었어요" };
   const judged = !emptyMode && !!LIGHT[verdict];
   const verdictTag = BIG[verdict] ? { c: L.c, t: LIGHT[verdict].say } : verdict === "사람에게 물어볼 것" ? { c: "red", t: LIGHT[verdict].say } : null;
-  // 이어 보기 판: 같은 이유 → AI만 → 대학생만. 한 화면에 6줄까지
-  const ROWS = 6;
+  // 이어 보기 판: 같은 이유 → AI만 → 대학생만. 한 화면에 8줄까지
+  const ROWS = 8;
   //   줄이 넘치면 AI만 말한 이유부터 줄인다 (AI가 놓친 대학생 이유는 2줄까지 꼭 보인다)
   const huN0 = Math.min(humanOnly.length, 2);
   const bothN = Math.min(both.length, ROWS - huN0);
@@ -369,30 +298,9 @@ export default function Quick() {
   // 판정이 났어도 AI 답이 아주 적으면 밝힌다 (결과 v1 4장: F3 안 쓸 이유 조건 2는 AI 답 2개)
   const thin = verdict === "자료 부족" ? `진짜 대학생이 ${cell?.n_humans ?? 0}명뿐이라 판정은 보류해요`
     : L.c !== "off" && L.c !== "bias" && nSaid > 0 && nSaid < 10 ? `단, AI 답 ${nSaid}개로 낸 판정이에요` : "";
-  // 결과 아래쪽(자세히): 말풍선(접힘) · 다른 AI · 반대로 보기 · 처음으로
+  // 결과 아래쪽(자세히): 기본 시연용 핵심 근거(판정 기준 + 반대로 보기 + 다른 기능). 다른 AI 비교·상세 과정은 자세히 보기 트랙(#/demo, #/map)으로 분리
   const details = cell && model && (
     <>
-      <Talk aiName={AI[ai].name} both={both} aiOnly={aiOnly} humanOnly={humanOnly} book={book} />
-
-      <div className="q-others">
-        <h3>다른 AI 조건과 비교</h3>
-        <div className="q-others-row">
-          {models.map(m => {
-            // 12/5 신호등 대신 결과 화면과 같은 말(같음 · AI만 · 놓침)로
-            const mr = viewOf(m, feature, kind).rows;
-            const ma = mr.filter(r => r.type === "ai_reason");
-            const mb = ma.filter(r => r.passed === "Y").length;
-            return (
-              <button key={m.id} className={m.id === ai ? "on" : ""} onClick={() => { setAi(m.id); setRun(x => x + 1); }}>
-                <b>{AI[m.id]?.name ?? m.name}</b>
-                <span className="d-cnt">같음 {mb} · AI만 {ma.length - mb} · 놓침 {mr.filter(r => r.type === "missed").length}</span>
-                <small>{otherLabel(m)}</small>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {kind === "use" ? (
         <div className="q-flip">
           <div>
@@ -414,7 +322,6 @@ export default function Quick() {
 
       <div className="q-actions">
         <button className="q-go ghost" onClick={reset}>← 다른 기능 보기</button>
-        <Link className="q-link" to="/demo">자세한 비교 과정 →</Link>
       </div>
     </>
   );
@@ -422,7 +329,7 @@ export default function Quick() {
   return (
     <div className="quick">
       <header className="q-top">
-        <Link to="/" className="logo"><i />SimTrust</Link>
+        <button type="button" className="logo q-logo-btn" onClick={reset}><i />SimTrust</button>
         <span className="q-tag">AI 가상 사용자 검증</span>
         <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>
       </header>
@@ -433,10 +340,9 @@ export default function Quick() {
           <div className="q-min-text">
             <h1 style={{ viewTransitionName: "q-title" }}>AI 가상 사용자,<br /><em>믿어도 될까요?</em></h1>
             <ol className="q-flow-bar" aria-label="검증 흐름">
-              {/* 12/5 결과에서 신호등을 빼서 3단계도 결과 화면이 하는 일(이유 견주기)로. 첫 화면은 설문 동의 57명, 결과 화면은 칸마다 실제 인원 */}
               <li><b>1</b>화면 올리기</li>
               <li><b>2</b>AI {SCALE.personas}명에게 묻기</li>
-              <li><b>3</b>대학생 {SCALE.surveyed}명 설문과 비교</li>
+              <li><b>3</b>대학생 설문과 비교</li>
             </ol>
           </div>
           <label className={`q-plus q-plus-main${over ? " over" : ""}`} style={{ viewTransitionName: "shot-mine" }}
@@ -446,6 +352,7 @@ export default function Quick() {
             <span className="plus">+</span>
             <b>서비스 화면 캡처 올리기</b>
             <small>클릭 또는 드래그</small>
+            <span className="q-sim-note">시연용 · 검증된 4개 기능 중 가까운 기능과 연결돼요</span>
           </label>
           <div className="q-ex q-ex-tiny">
             <span>예시</span>
@@ -526,7 +433,7 @@ export default function Quick() {
             </div>}
           </div>
           <div className="r-board">
-            <div className="r-row r-bh"><b className="ai">AI 가상 사용자</b><i /><b className="hu">진짜 대학생 {cell.n_humans}명</b></div>
+            <div className="r-row r-bh"><b className="ai">AI 가상 사용자</b><i /><b className="hu">진짜 대학생 {cell.n_humans}명 <small>(이 기능 응답)</small></b></div>
             {boardRows.map(([k, r], i) => (
               <div key={r.code} className={`r-row ${k}`} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
                 {k === "hu" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}</span>}
@@ -534,13 +441,12 @@ export default function Quick() {
                 {k === "ai" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}{r.human_count > 0 && <small>{r.human_count}명</small>}</span>}
               </div>
             ))}
-            {hidden.length > 0 && <p className="r-board-more">{hidden.join(" · ")} 더 있어요 (자세히)</p>}
+            {hidden.length > 0 && <p className="r-board-more">{hidden.join(" · ")} 더 있어요</p>}
           </div>
           {/* 12/5 기능 4개 바로 가기 버튼은 뺌 (다른 기능은 처음으로 돌아가 고른다) */}
           <div className="r-foot">
             <button className="q-go ghost" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? "접기" : "자세히"}</button>
-            {/* 12/5 쓰는 이유 결과에서도 안 쓸 이유를 거치지 않고 바로 최종 결과로 (안 쓸 이유는 자세히 안에서) */}
-            <button className="q-go" onClick={startFind}>최종 결과 보기 →</button>
+            <button className="q-go" onClick={startFind}>{kind === "use" ? "그럼 ‘안 쓸 이유’는? →" : "최종 결과 보기 →"}</button>
           </div>
 
           {more && <div className="r-more">
@@ -572,8 +478,9 @@ export default function Quick() {
 
       {phase === "find" && (
         <div className="f-wrap" key={findBeat} style={{ viewTransitionName: "f-scene" }}>
-          <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} onUse={findBeat === FIND_LAST ? reset : null}
-                     more={findBeat === FIND_LAST ? <Link className="q-go ghost" to="/demo">자세히 보기</Link> : null} />
+          <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} fromUse={kind === "use"}
+                     onUse={findBeat === FIND_LAST ? reset : null}
+                     qaLink={findBeat === FIND_LAST ? <Link className="f-qa-link" to="/map">발표·Q&A용 전체 결과 지도 보기 →</Link> : null} />
           <div className="q-eval-foot">
             <button className="q-skip" onClick={() => findStep(-1)}>← 이전</button>
             <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: FIND_LAST + 1 }, (_, i) => <i key={i} className={i <= findBeat ? "on" : ""} />)}</div>

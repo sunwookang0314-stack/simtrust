@@ -74,8 +74,8 @@ export default function TrustMap() {
             <header><h2>안 쓸 이유</h2><span>본 판정</span></header>
             <Grid models={models} kind="nouse" open={open} />
             <p className="mnote">
-              AI가 '안 쓸 것 같다'고 한 답은 {SCALE.allFeatures}개 중 {models.map(m => `${m.name} ${NOUSE_TOTAL[m.id]}개`).join(", ")}.
-              같은 질문에 대학생은 {USED6M.human.pct}%가 최근 6개월 안 썼다고 했어요.
+              AI가 ‘안 쓸 것 같다’고 한 답은 {SCALE.allFeatures}개 중 {models.map(m => `${m.name} ${NOUSE_TOTAL[m.id]}개`).join(", ")}.
+              별도로 같은 질문(‘최근 6개월 동안 공고 서비스를 써 본 적이 없다’)을 물었을 때도 대학생은 {USED6M.human.pct}%, 가상 대학생 AI는 {USED6M.c2.pct}%였어요.
             </p>
           </section>
 
