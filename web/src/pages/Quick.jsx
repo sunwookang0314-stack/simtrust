@@ -352,7 +352,6 @@ export default function Quick() {
             <span className="plus">+</span>
             <b>서비스 화면 캡처 올리기</b>
             <small>클릭 또는 드래그</small>
-            <span className="q-sim-note">시연용 · 검증된 4개 기능 중 가까운 기능과 연결돼요</span>
           </label>
           <div className="q-ex q-ex-tiny">
             <span>예시</span>

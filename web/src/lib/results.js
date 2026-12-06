@@ -51,6 +51,9 @@ async function fetchCsv(name) {
 
 let cache = null;
 
+// 화면에 보이는 이름만 바꾼다 (코드·숫자·판정은 그대로). 12/6 '기타'(코드북 어느 이유에도 안 맞는 답, U98·C98)가 시연에서 어색해서
+const SHOW_NAME = { 기타: "그 밖의 이유" };
+
 /** 조건마다 { id, name, cells, reasons }. 판정 칸(scope=main)만 남긴다 */
 export function loadMain() {
   cache ??= Promise.all([fetchCsv("cells.csv"), fetchCsv("reasons.csv")]).then(([cells, reasons]) =>
@@ -61,7 +64,7 @@ export function loadMain() {
         precision: num(x.precision), recall: num(x.recall),
       })),
       reasons: reasons.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
-        ...x, human_count: num(x.human_count), n_humans: num(x.n_humans),
+        ...x, name: SHOW_NAME[x.name] ?? x.name, human_count: num(x.human_count), n_humans: num(x.n_humans),
         ai_episodes_with_code: num(x.ai_episodes_with_code), ai_episodes: num(x.ai_episodes),
         personas: personaCounts(x.ai_persona_ids),   // 시연 거름망: 이 이유를 말한 동그라미(페르소나)와 횟수
       })),
