@@ -1406,3 +1406,5 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .demo-cell-note{margin:0 0 16px;padding:10px 16px;border-radius:12px;background:var(--b50);color:var(--g700);font-size:14px;line-height:1.5}
 .demo-cell-note b{color:var(--b700)}
 @media (prefers-reduced-motion:reduce){.f-bridge{animation:none!important}}
+/* 12/6 결과 지도 맺음말: 페르소나를 줘도 좋아진다는 보장이 없다 → 사람 답과 견줘 봐야 한다 */
+.tmap .mnote.mclose{margin-top:32px;font-size:15px;font-weight:700;color:var(--g800)}

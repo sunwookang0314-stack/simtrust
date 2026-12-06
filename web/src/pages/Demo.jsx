@@ -45,9 +45,18 @@ function chapterText(ch, k, x) {
       { title: "대학생은 말했는데 AI가 놓친 이유도 있어요", sub: "" },
       { title: `그래서, ${x.model} 말을 믿어도 될까요?`, sub: `위 버튼으로 ${x.others}도 걸러 볼 수 있어요.` },
     ],
-    result: [{ title: x.headline, sub: "두 비율이 모두 70%를 넘어야 믿고 써도 돼요. 카드를 누르면 그 AI의 거름망을 다시 봐요." }],
+    // 12/6 쓸 이유는 참고 칸이라고 밝히고, 미리 정한 본 판정(안 쓸 이유) 결과를 같이 말한다
+    result: [{ title: x.headline, sub: x.useKind
+      ? `쓸 이유는 참고 칸이에요. 미리 정한 본 판정(안 쓸 이유)에서는 ${x.mainOnly ? `${x.mainOnly}만 판정까지 갔어요` : "판정이 거의 나지 않았어요"}. 카드를 누르면 그 AI의 거름망을 다시 봐요.`
+      : "두 비율이 모두 70%를 넘어야 믿고 써도 돼요. 카드를 누르면 그 AI의 거름망을 다시 봐요." }],
   };
   return T[ch]?.[Math.max(k, 0)];
+}
+
+/** 본 판정(안 쓸 이유)에서 판정이 난 칸이 있는 AI가 하나뿐이면 그 이름 */
+function mainJudgedBy(models) {
+  const who = (models ?? []).filter(m => FEATURES.some(f => (VERDICT_STYLE[cellOf(m, POOLED, f.id, "nouse")?.verdict]?.rank ?? 9) < 3));
+  return who.length === 1 ? who[0].name : "";
 }
 
 function ModelCard({ model, params, on, pick }) {
@@ -132,11 +141,12 @@ export default function Demo() {
     const best = Math.min(...vs.map(([, v]) => VERDICT_STYLE[v]?.rank ?? 9));
     const top = vs.filter(([, v]) => (VERDICT_STYLE[v]?.rank ?? 9) === best);
     const who = top.length === vs.length ? "AI 셋 모두" : top.map(x => x[0]).join("·");
-    headline = `${label("feature")}의 ${label("kind")}: ${who} ${best === 0 ? "믿고 써도 돼요" : best === 1 ? "참고할 만해요" : best === 2 ? "아직 사람에게 물어봐야 해요" : "판정할 수 없어요"}`;
+    headline = `${label("feature")}의 ${label("kind")}${params.kind === "use" ? "(참고)" : ""}: ${who} ${best === 0 ? "믿고 써도 돼요" : best === 1 ? "참고할 만해요" : best === 2 ? "아직 사람에게 물어봐야 해요" : "판정할 수 없어요"}`;
   }
   const ctx = { episodes: quoteRow?.ai_episodes ?? SCALE.perFeature, humans: sieveCell?.n_humans ?? "", headline, model: pickM?.name ?? "",
                 others: (models ?? []).filter(m => m.id !== pickId).map(m => m.name).join("·"), story: storyM?.name ?? "가상 대학생 AI",
-                name: story.name, n1: nameOf(p1.code), p2: p2.t, n2: nameOf(p2.code) };
+                name: story.name, n1: nameOf(p1.code), p2: p2.t, n2: nameOf(p2.code),
+                useKind: params.kind === "use", mainOnly: mainJudgedBy(models) };
   const local = id => localOf(beat, id);
   const chapState = i => (i < chIdx ? "past" : i === chIdx ? "now" : "future");
 
@@ -203,7 +213,7 @@ export default function Demo() {
             <p>쓸 이유는 참고로만 봐요. 미리 정한 본 판정은 안 쓸 이유인데, AI 셋이 거의 다 쓰겠다고 해서 대부분 판정할 수 없었어요.</p>
             <p className="basis">판정 규칙 fixed_70 (configs/rules.v1.json, 결과를 보기 전에 동결) · 결과 v1</p>
           </More>
-          <Link className="btn pri lg" to={`/map?kind=${params.kind}`}>기능 전체 결과 보기 →</Link>
+          <Link className="btn pri lg" to="/map">기능 전체 결과 보기 →</Link>
         </div>
       </>)}
 
@@ -218,7 +228,7 @@ export default function Demo() {
         </ol>
         {BEATS[beat].next
           ? <button className="cnext" onClick={next}>다음: {BEATS[beat].next} →</button>
-          : <Link className="cnext" to={`/map?kind=${params.kind}`}>기능 전체 결과 보기 →</Link>}
+          : <Link className="cnext" to="/map">기능 전체 결과 보기 →</Link>}
       </nav>
     </div>
   );
