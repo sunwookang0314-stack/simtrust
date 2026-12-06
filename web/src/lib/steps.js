@@ -5,6 +5,7 @@ export const NAV = [
   { path: "quick", name: "한눈에" },
   { path: "demo", name: "시연" },
   { path: "map", name: "결과 지도" },
+  { path: "build", name: "내 분야에 적용" },   // 12/6 생성자용 (docs/새분야_적용가이드.md)
 ];
 
 // 시연 한 페이지의 장. 장 안에서는 "다음"이 박자를 넘기고, 장이 바뀌면 스크롤이 내려간다.

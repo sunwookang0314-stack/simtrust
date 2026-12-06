@@ -1408,3 +1408,79 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.f-bridge{animation:none!important}}
 /* 12/6 결과 지도 맺음말: 페르소나를 줘도 좋아진다는 보장이 없다 → 사람 답과 견줘 봐야 한다 */
 .tmap .mnote.mclose{margin-top:32px;font-size:15px;font-weight:700;color:var(--g800)}
+
+/* ===== 12/6 내 분야에 적용하기 (#/build). 결과 지도·홈과 같은 흰 카드(1px 선, 모서리 18), 파랑은 링크·지금 단계만 ===== */
+.home-build{text-align:center;margin-top:18px;font-size:15px;color:var(--g600)}
+.home-build a{color:var(--b600);font-weight:700}
+.build .blab{display:block;font-size:12px;font-weight:700;color:var(--g500);margin-bottom:8px}
+.build pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-all;color:var(--g800)}
+.bfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.bfield{display:flex;align-items:baseline;gap:10px;background:#fff;border:0;border-radius:18px;padding:20px 22px;box-shadow:0 0 0 1px var(--g200);text-align:left;font:inherit;color:inherit;cursor:pointer;transition:box-shadow .15s}
+.bfield:hover{box-shadow:0 0 0 1px var(--g300)}
+.bfield b{font-size:18px;font-weight:800}
+.bfield span{font-size:14px;color:var(--g600)}
+.bfield em{font-style:normal;margin-left:auto;font-size:14px;font-weight:700;color:var(--b600)}
+.bfield.empty{background:transparent;box-shadow:none;outline:1.5px dashed var(--g300);outline-offset:-1.5px}
+.bfield.empty b{color:var(--g600)}
+.bfield.empty:hover{background:#fff}
+.brules{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:14px;color:var(--g600)}
+.brules b{color:var(--g800);margin-right:6px}
+.bsteps{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;margin-top:32px;align-items:start}
+.bsteps nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
+.bgroup{display:flex;flex-direction:column;gap:2px}
+.bgroup button{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;color:var(--g700);text-align:left;transition:background-color .15s}
+.bgroup button:hover{background:#fff}
+.bgroup button i,.bdetail h2 i{font-style:normal;font-size:12px;font-weight:700;color:var(--g500);width:18px;text-align:right;flex:none}
+.bgroup button em{font-style:normal;font-size:11px;font-weight:700;color:var(--b600);margin-left:auto}
+.bgroup button.on{background:#fff;color:var(--g900);font-weight:700;box-shadow:0 0 0 1px var(--g200)}
+.bgroup button.on i{color:var(--b600)}
+.bdetail{background:#fff;border-radius:18px;padding:28px;box-shadow:0 0 0 1px var(--g200);display:flex;flex-direction:column;gap:18px;animation:bin .25s ease-out}
+@keyframes bin{from{opacity:0;transform:translateY(4px)}}
+.bdetail h2{display:flex;align-items:baseline;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.bdetail h2 i{font-size:15px;width:auto}
+.btodo{font-size:16px;line-height:1.6;color:var(--g800)}
+.bfiles{display:flex;flex-wrap:wrap;gap:6px 16px}
+.bfiles a{font-size:14px;font-weight:600;color:var(--b600)}
+.bfiles a:hover{text-decoration:underline}
+.bcmd{position:relative;background:var(--g50);border-radius:12px;padding:14px 72px 14px 16px;box-shadow:0 0 0 1px var(--g200)}
+.bcmd button{position:absolute;right:10px;top:10px;height:28px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:var(--g700);font-size:12px;font-weight:600;box-shadow:0 0 0 1px var(--g200)}
+.bours{font-size:14px;color:var(--g500)}
+.bours b{color:var(--g800);font-weight:600;margin-left:4px}
+.btool{border-radius:14px;background:var(--g50);padding:20px;display:flex;flex-direction:column;gap:14px}
+.btool h3{font-size:16px;font-weight:800}
+.bform{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px}
+.bform label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--g500)}
+.bform input,.bform textarea{font:inherit;font-size:15px;font-weight:500;color:var(--g900);border:0;border-radius:10px;padding:10px 12px;background:#fff;box-shadow:0 0 0 1px var(--g200);resize:vertical}
+.bform input:focus,.bform textarea:focus{outline:2px solid var(--b500);outline-offset:0}
+.bout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.bout>div{background:#fff;border-radius:10px;padding:14px;box-shadow:0 0 0 1px var(--g200);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.bout .btn{height:36px;padding:0 14px;font-size:13px;border-radius:10px;margin-top:auto}
+.build .btn{border:0;font:inherit;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.bnote{font-size:13px;color:var(--g600)}
+.bpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bpick .btn{height:40px;font-size:14px;cursor:pointer}
+.bpick span{font-size:13px;color:var(--g500)}
+.bmapwrap{margin-top:4px}
+.bmap{margin-top:0}
+.bmap .fc{height:56px;font-size:14px}
+.bmap .vc{height:56px;cursor:default}
+.bmap .vc:hover{transform:none;box-shadow:none}
+.bmap .vn{font-size:14px}
+.bmap .vc.v-ask{background:var(--g200);color:var(--g800)}
+.bsubmit{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--g700)}
+.bsubmit b{color:var(--g900);margin-right:10px}
+.bsubmit .no,.bsubmit .no b{color:var(--red)}
+.bnav{display:flex;justify-content:space-between;gap:10px;padding-top:6px;border-top:1px solid var(--g100)}
+.bnav .btn{height:42px;font-size:14px;margin-top:12px;transition:background-color .15s,transform .12s}
+.bnav .btn:active:not(:disabled){transform:scale(.97)}
+@media (max-width:900px){
+  .bfields,.bsteps,.bform,.bout{grid-template-columns:minmax(0,1fr)}
+  .bsteps>*{min-width:0}
+  .bsteps nav{position:static;flex-direction:row;overflow-x:auto;gap:12px}
+  .bgroup{flex-direction:row}
+  .bgroup .blab{display:none}
+  .bgroup button{white-space:nowrap}
+  .bdetail{padding:20px 18px}
+}
+@media (prefers-reduced-motion:reduce){.bdetail{animation:none}}
