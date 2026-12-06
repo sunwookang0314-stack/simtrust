@@ -49,8 +49,8 @@ const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
 const SCAN_MS = 2200;
 // 평가 과정 박자마다 머무는 시간 (ms). 마지막 박자에서는 멈추고 결과 보기 버튼
 const EVAL_MS = [1400, 2300, 2100, 1900];
-// 첫 화면 예시: F3(마감 알림)은 쓰는 이유 칸에 대학생 서술이 0건이라 첫 예시에서 제외하고, 대표 예시 F2(공고 저장)를 맨 앞에 둔다
-const EXAMPLES = ["F2", "F1", "F4"];
+// 첫 화면 예시: 기능 4개를 다 보여 준다 (12/6 김민우가 F3을 뺐던 것을 되돌림, 김승하). 발표는 F2 공고 저장으로 한다
+const EXAMPLES = ["F1", "F2", "F3", "F4"];
 /** 직접 올린 캡처의 기능: 파일 이름에 든 말로 정한다. 못 찾으면 공고 검색·필터 */
 const GUESS = [["F2", /저장|스크랩|찜|북마크|save|scrap|bookmark/i], ["F3", /알림|마감|alarm|notif/i],
   ["F4", /추천|인기|recommend|popular/i], ["F1", /검색|필터|search|filter/i]];
