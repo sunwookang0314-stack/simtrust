@@ -78,7 +78,6 @@ export const STEPS = [
       { name: "사전등록 문서 틀", href: blob("docs/measurement/사전등록_v1.md") },
     ],
     cmd: ["python experiments/sample_size_sim/simulate.py --pilot \"p_nouse=0.42,common=0.71,p_two=0.35\" --rules <내 규칙 JSON> --out <결과 JSON>"],
-    ours: "목표 80명, 실제 31명 → 대부분 '자료 부족'",
   },
   {
     no: 7, group: "collect", title: "사람 응답 모아 정리",

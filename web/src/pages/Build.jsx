@@ -183,7 +183,7 @@ export default function Build() {
 
           {step.cmd && <Cmd lines={step.cmd} />}
 
-          <p className="bours">우리는 <b>{step.ours}</b></p>
+          {step.ours && <p className="bours">우리는 <b>{step.ours}</b></p>}
 
           {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
           {step.tool === "results" && (
