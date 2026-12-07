@@ -1695,3 +1695,32 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .lc-key span{display:flex;align-items:center;gap:6px}
 .lc-key i{width:12px;height:12px;border-radius:3px;background:var(--g50);box-shadow:inset 0 0 0 1px var(--g200)}
 .lc-key .trust i{background:var(--b50);box-shadow:inset 0 0 0 1px var(--b100)}
+/* 12/7 점 그림 (components/DotGrid.jsx) */
+.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:8px 4px}
+.dg-one{margin:0}
+.dg-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:220px}
+.dg-grid i{position:relative;aspect-ratio:1;border-radius:3px;background:var(--g100);overflow:hidden}
+.dg-grid b{position:absolute;left:0;top:0;bottom:0;background:var(--b500)}
+.dg-one.human .dg-grid b{background:var(--g800)}
+.dg-one figcaption{display:flex;flex-direction:column;margin-top:12px}
+.dg-one strong{font-size:28px;font-weight:800;color:var(--g900);letter-spacing:-.02em}
+.dg-one.human strong{color:var(--g900)}
+.dg-one span{font-size:14px;font-weight:700;color:var(--g700)}
+.dg-one em{font-style:normal;font-size:12px;color:var(--g500)}
+@media (max-width:760px){.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 12/7 산점도 (components/ZoneScatter.jsx) */
+.zs{position:relative;max-width:680px;margin:0 auto}
+.zs svg{display:block;width:100%;height:auto;overflow:visible}
+.zs-z.ref{fill:var(--g50)}
+.zs-z.trust{fill:var(--b50)}
+.zs-zl{font-size:12px;font-weight:700;fill:var(--g500)}
+.zs-zl.trust{fill:var(--b700)}
+.zs-ax line{stroke:var(--g200);stroke-width:1}
+.zs-ax text{font-size:12px;fill:var(--g500)}
+.zs-at{font-size:12px;fill:var(--g600)}
+.zs-arrow{stroke-width:2;stroke-dasharray:5 4}
+.zs-pt circle:not(.zs-hit){stroke:#fff;stroke-width:2.5}
+.zs-hit{fill:transparent}
+.zs-pt.click{cursor:pointer}
+.zs-pt text .n{font-size:13px;font-weight:700;fill:var(--g800)}
+.zs-pt text .m{font-size:12px;fill:var(--g500)}
