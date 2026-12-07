@@ -1658,3 +1658,40 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
   .vb-verd{grid-column:2}
 }
 .build .ext-bench > header{margin-bottom:14px}
+/* 12/7 결과 지도 꺾은선 (components/LineChart.jsx) */
+.lc-card{margin-top:14px;background:#fff;border-radius:18px;padding:18px 20px 12px;box-shadow:0 0 0 1px var(--g200)}
+.lc-card h3{display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:700;color:var(--g900)}
+.lc-card h3 span{font-size:13px;font-weight:500;color:var(--g500)}
+.lc-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lc-pair .lc-card{margin-top:14px}
+.lc{position:relative}
+.lc svg{display:block;width:100%;height:auto;overflow:visible}
+.lc-grid line{stroke:var(--g200);stroke-width:1}
+.lc-grid text{font-size:12px;fill:var(--g500);text-anchor:end}
+.lc-x{font-size:13px;font-weight:600;fill:var(--g700);text-anchor:middle}
+.lc-xt{font-size:12px;fill:var(--g500);text-anchor:middle}
+.lc-band rect{fill:var(--g50)}
+.lc-band.trust rect{fill:var(--b50)}
+.lc-band text{font-size:11px;font-weight:600;fill:var(--g500)}
+.lc-band.trust text{fill:var(--b700)}
+.lc-gap polygon{fill:var(--b50)}
+.lc-gap text{font-size:15px;font-weight:800;fill:var(--b700);text-anchor:end}
+.lc-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.lc-line.dash{stroke-dasharray:6 5;stroke-width:2}
+.lc-pt circle:not(.lc-hit){stroke:#fff;stroke-width:2}
+.lc-hit{fill:transparent}
+.lc-pt.click{cursor:pointer}
+.lc-pt:hover circle:not(.lc-hit){r:7}
+.lc-end text{font-size:13px;font-weight:700;fill:var(--g800)}
+.lc-end text .n{font-weight:500;fill:var(--g600)}
+.lc-end line{stroke-width:2;stroke-dasharray:4 3}
+.lc-tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:var(--g900);color:#fff;font-size:12px;line-height:1.5;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:2}
+.lc-tip b{font-weight:700;margin-right:4px}
+.vdetails{margin-top:28px}
+.vdetails summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--g700)}
+.vdetails h3{margin-top:18px;font-size:15px;font-weight:700;color:var(--g800)}
+@media (max-width:760px){.lc-pair{grid-template-columns:1fr}}
+.lc-key{display:flex;gap:16px;margin:2px 0 4px 44px;font-size:12px;color:var(--g600)}
+.lc-key span{display:flex;align-items:center;gap:6px}
+.lc-key i{width:12px;height:12px;border-radius:3px;background:var(--g50);box-shadow:inset 0 0 0 1px var(--g200)}
+.lc-key .trust i{background:var(--b50);box-shadow:inset 0 0 0 1px var(--b100)}
