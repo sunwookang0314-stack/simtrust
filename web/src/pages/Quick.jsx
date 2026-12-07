@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
+import Gnb from "../components/Gnb.jsx";
 import EvalScene from "../components/EvalScene.jsx";
 import FindScene from "../components/FindScene.jsx";
 import { EVAL_LAST, KIND_SAY, evalText } from "../lib/evalText.js";
@@ -328,16 +329,10 @@ export default function Quick() {
   );
 
   return (
+    <>
+    {/* 12/7 다른 화면과 같은 위쪽 메뉴. 전에 있던 '전체 결과 · 과정' 링크는 뺐다 (결과로 바로 가는 길 없앰) */}
+    <Gnb right={<span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>} />
     <div className="quick">
-      <header className="q-top">
-        {/* 12/6 로고는 홈(#/, 위쪽 메뉴 있음)으로. 처음으로는 ← 키·"다른 기능도 해 보기" (김승하) */}
-        <Link to="/" className="logo"><i />SimTrust</Link>
-        <span className="q-tag">AI 가상 사용자 검증</span>
-        <div className="q-top-right">
-          <Link to="/map" className="q-deep-link">전체 결과 · 과정</Link>
-          <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>
-        </div>
-      </header>
       {err && <p className="err">{err}</p>}
 
       {phase === "ask" && (
@@ -484,14 +479,8 @@ export default function Quick() {
         <div className="f-wrap" key={findBeat} style={{ viewTransitionName: "f-scene" }}>
           <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} fromUse={kind === "use"}
                      onUse={findBeat === FIND_LAST ? reset : null}
-                     more={findBeat === FIND_LAST ? <Link className="q-go ghost" to="/demo">자세히 보기</Link> : null}
-                     qaLink={findBeat === FIND_LAST ? (
-                       <span className="f-qa-links">
-                         <Link className="f-qa-link" to="/map">전체 결과 지도</Link>
-                         <i aria-hidden="true">·</i>
-                         <Link className="f-qa-link" to="/extend">오픈소스 확장하기 →</Link>
-                       </span>
-                     ) : null} />
+                     more={findBeat === FIND_LAST ? <Link className="q-go ghost" to="/demo">판정 과정 보기</Link> : null}
+                     qaLink={findBeat === FIND_LAST ? <Link className="f-qa-link" to="/extend">내 분야에 적용 →</Link> : null} />
           <div className="q-eval-foot">
             <button className="q-skip" onClick={() => findStep(-1)}>← 이전</button>
             <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: FIND_LAST + 1 }, (_, i) => <i key={i} className={i <= findBeat ? "on" : ""} />)}</div>
@@ -500,5 +489,6 @@ export default function Quick() {
         </div>
       )}
     </div>
+    </>
   );
 }

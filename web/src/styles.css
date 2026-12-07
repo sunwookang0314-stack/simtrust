@@ -1620,3 +1620,38 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .build .ext-takeaways{grid-template-columns:repeat(2,minmax(0,1fr))}
 .build .ext-viewer .ext-drop-wrap{margin-top:0}
 @media (max-width:900px){.build .ext-takeaways{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== 12/7 결과 지도 막대그래프 (#/map). 기능마다 카드, AI마다 맞음·찾음 막대. 막대 8px·끝 4px 둥글게, 기준선 1px, 글자는 글자색만 ===== */
+.vb-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px;color:var(--g600);align-items:center}
+.vb-legend b{color:var(--g800);margin-right:4px}
+.vb-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.vb-legend s{display:inline-block;width:1px;height:12px;background:var(--g500);margin-right:6px;vertical-align:-2px}
+.vbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.vb-card{background:#fff;border-radius:18px;padding:18px 18px 10px;box-shadow:0 0 0 1px var(--g200)}
+.vb-card header{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.vb-card header b{font-size:17px;font-weight:800}
+.vb-card header span{font-size:13px;color:var(--g500)}
+.vb-row{display:grid;grid-template-columns:118px minmax(0,1fr) 128px;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 8px;border:0;border-top:1px solid var(--g100);background:transparent;text-align:left;font:inherit;color:inherit;border-radius:10px;transition:background-color .15s}
+.vb-row:first-of-type{border-top:0}
+.vb-row:hover{background:var(--g50)}
+.vb-name{font-size:14px;font-weight:700;color:var(--g800);line-height:1.3}
+.vb-pair{display:flex;flex-direction:column;gap:6px}
+.vb-line{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;align-items:center;gap:8px}
+.vb-line em{font-style:normal;font-size:12px;color:var(--g500)}
+.vb-line b{font-size:13px;font-weight:700;color:var(--g800);text-align:right}
+.vb-track{position:relative;height:8px;border-radius:4px;background:var(--g100)}
+.vb-track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.vb-track s{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--g400)}
+.vb-why{font-size:13px;color:var(--g500)}
+.vb-verd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--g800)}
+.vb-verd i{width:10px;height:10px;border-radius:3px;flex:none}
+.vb-row.off .vb-verd{color:var(--g500);font-weight:600}
+.vbars .v-trust,.vb-legend .v-trust{background:var(--b500)}
+.vbars .v-ref,.vb-legend .v-ref{background:var(--b200)}
+.vbars .v-ask,.vb-legend .v-ask{background:var(--g400)}
+.vbars .v-none,.vb-legend .v-none{background:var(--g200)}
+@media (max-width:900px){
+  .vbars{grid-template-columns:minmax(0,1fr)}
+  .vb-row{grid-template-columns:90px minmax(0,1fr);}
+  .vb-verd{grid-column:2}
+}
