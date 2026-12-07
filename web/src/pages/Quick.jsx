@@ -43,7 +43,7 @@ const BIG = { "믿고 써도 됨": "거의 다 맞아요", "참고용": "절반 
 // 알게 된 것 장면 박자 수 (FindScene: 0 640중9 → 1 44%vs5% → 2 2장 대비 결론)
 const FIND_LAST = 2;
 // 기능 카드에 띄울 화면 (그린 화면, 실제 캡처는 public/captures/에 넣으면 뜬다)
-// 발표용 실제 캡처는 링커리어 웹 인턴 세트 4장 (본실험에서 AI에게 보여 준 화면, public/captures/linkareer/web/F1~F4.png, 커밋·배포 안 함)
+// 발표용 실제 캡처는 링커리어 웹 인턴 세트 4장 (본실험에서 AI에게 보여 준 화면, public/captures/linkareer/web/F1~F4.png, 12/7부터 이 4장만 레포·배포에 넣음)
 const SCREEN = { F1: "linkareer", F2: "linkareer", F3: "linkareer", F4: "linkareer" };
 const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
 // 카드를 누르면 그 화면을 훑는 장면. cues = 화면에서 짚어 주는 부분. 실제 이미지 인식은 아니다
