@@ -17,6 +17,7 @@ AI 가상 사용자(페르소나)가 서비스 기능을 왜 쓰고 왜 안 쓰�
 
 | 문서 | 내용 |
 |---|---|
+| [`docs/새분야_적용가이드.md`](docs/새분야_적용가이드.md) | 내 분야에 적용하기: 사람·AI 데이터를 모아 판정까지 가는 단계별 안내 (뼈대) |
 | [`docs/measurement/결과_v1.md`](docs/measurement/결과_v1.md) | 결과, 사전등록 7장 항목, 한계 |
 | [`docs/measurement/사전등록_v1.md`](docs/measurement/사전등록_v1.md) | 합격 기준, 판정 규칙 고르는 법, 목표 인원, 변경 기록 (v1.1·v1.2 추가안은 같은 폴더) |
 | [`docs/measurement/판정계산기.md`](docs/measurement/판정계산기.md) | 판정 시트와 계산기, 판정 이름의 정의 |
