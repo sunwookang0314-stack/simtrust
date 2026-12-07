@@ -98,10 +98,11 @@ export default function TrustMap() {
   const mainJudged = cells("nouse").filter(judged).length;
   // 12/6 본 판정(안 쓸 이유)을 먼저 말한다: 판정까지 간 AI, 안 쓸 답이 많은 순서, 판정 난 칸
   const mainWho = (models ?? []).filter(m => FEATURES.some(f => judged(cellOf(m, POOLED, f.id, "nouse"))));
-  const title = !models ? "불러오는 중"
-    : mainWho.length === 1 ? `본 판정까지 간 AI는 ${mainWho[0].name}뿐이에요`
-    : `본 판정 ${cells("nouse").length}칸 중 판정이 난 칸은 ${mainJudged}칸이에요`;
-  const others = (models ?? []).filter(m => !mainWho.includes(m)).map(m => m.name).join("와 ");
+  // 12/7 제목은 'AI가 별로였다'가 아니라 '판정기가 찾아냈다'로. 옛 제목(본 판정까지 간 AI)은 부제로 내림
+  const title = !models ? "불러오는 중" : "AI 답, 사람 답과 견줘 보니 이랬어요";
+  const pageSub = mainWho.length === 1 ? `본 판정까지 간 AI는 ${mainWho[0].name}뿐이에요.`
+    : `본 판정 ${cells("nouse").length}칸 중 판정이 난 칸은 ${mainJudged}칸이에요.`;
+  const aiMax = Math.max(...(models ?? []).map(m => (NOUSE_TOTAL[m.id] / SCALE.allFeatures) * 100), 0);
 
   // 12/7 점 그림(안 쓸 것 같다 비율)과 산점도(쓸 이유 맞음·찾음). 꺾은선은 조건 셋이 이어진 변화처럼 보여서 바꿈
   const dots = models && [
@@ -120,15 +121,12 @@ export default function TrustMap() {
 
   return (
     <div className="page tmap">
-      <PageHead title={title}
-                sub={mainWho.length === 1
-                  ? `${others}는 '안 쓸 것 같다'는 답이 거의 없었어요.`
-                  : "AI 셋이 거의 다 쓰겠다고 해서 견줄 답이 거의 없었어요."} />
+      <PageHead title={title} sub={pageSub} />
       {err && <p className="err">{err}</p>}
       {models && (
         <>
           <section className="tsec">
-            <header><h2>AI는 ‘안 쓸 것 같다’고 거의 안 해요</h2><span>안 쓸 이유 · 본 판정</span></header>
+            <header><h2>대학생 {Math.round(HUMAN_NONUSE.pct)}%가 안 쓴다는데, AI는 {Math.round(aiMax)}%만 그렇게 말했어요</h2><span>안 쓸 이유 · 본 판정</span></header>
             <div className="lc-card">
               <DotGrid groups={dots} label={`'안 쓸 것 같다' 비율: ${dots.map(g => `${g.name} ${g.pct.toFixed(1)}%`).join(", ")}`} />
             </div>
@@ -136,7 +134,7 @@ export default function TrustMap() {
           </section>
 
           <section className="tsec">
-            <header><h2>정보를 더 줘도 나아지지 않았어요</h2><span>쓸 이유 · 참고</span></header>
+            <header><h2>페르소나를 줘도 믿을 칸은 늘지 않았어요</h2><span>쓸 이유 · 참고</span></header>
             <div className="lc-card">
               <ZoneScatter feats={feats} onPoint={(f, p) => open(f.id, "use", p.id)}
                            label={`쓸 이유 맞음·찾음: ${feats.map(f => `${f.name} ${f.pts.map(p => `${p.short} 맞음 ${Math.round(p.y)}% 찾음 ${Math.round(p.x)}%`).join(", ")}`).join("; ")}`} />
@@ -144,7 +142,7 @@ export default function TrustMap() {
             <p className="mnote">점을 누르면 그 칸의 거름망을 봐요. {noFeats && `${noFeats}은 판정이 안 나서 뺐어요. `}판정자 일치도가 낮아(kappa 0.545) 참고로만 봐요.</p>
           </section>
 
-          <p className="mnote mclose">그래서 AI 답을 쓰기 전에 진짜 사용자 답과 견줘 봐야 해요.</p>
+          <p className="mnote mclose">판정 없이 AI 답만 봤다면 몰랐을 거예요. 그래서 AI 답을 쓰기 전에 진짜 사용자 답과 견줘 봐야 해요.</p>
 
           <details className="tsec vdetails">
             <summary>칸별 숫자 보기</summary>
