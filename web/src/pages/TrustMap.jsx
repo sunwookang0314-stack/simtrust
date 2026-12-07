@@ -7,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { PageHead } from "../components/ui.jsx";
 import { FEATURES, POOLED, cellOf } from "../lib/data.js";
 import { HUMAN_NONUSE, NOUSE_TOTAL, SCALE, loadMain } from "../lib/results.js";
-import LineChart from "../components/LineChart.jsx";
+import DotGrid from "../components/DotGrid.jsx";
+import ZoneScatter from "../components/ZoneScatter.jsx";
 import { VERDICT_STYLE, pct, verdictKey } from "../lib/verdict.js";
 
 const judged = c => (VERDICT_STYLE[c?.verdict]?.rank ?? 9) < 3;
@@ -102,20 +103,19 @@ export default function TrustMap() {
     : `본 판정 ${cells("nouse").length}칸 중 판정이 난 칸은 ${mainJudged}칸이에요`;
   const others = (models ?? []).filter(m => !mainWho.includes(m)).map(m => m.name).join("와 ");
 
-  // 12/7 꺾은선: x축 = 조건 0·1·2 (AI에게 준 정보 순서)
-  const xs = (models ?? []).map(m => m.name.replace(" AI", "").replace("만 준", "만"));
-  const noseriesOf = models && [
-    { id: "human", name: "대학생", color: "var(--g800)", dash: true, values: models.map(() => HUMAN_NONUSE.pct) },
-    { id: "ai", name: "AI", color: "var(--b500)", values: models.map(m => (NOUSE_TOTAL[m.id] / SCALE.allFeatures) * 100) },
+  // 12/7 점 그림(안 쓸 것 같다 비율)과 산점도(쓸 이유 맞음·찾음). 꺾은선은 조건 셋이 이어진 변화처럼 보여서 바꿈
+  const dots = models && [
+    { id: "human", name: "대학생", human: true, pct: HUMAN_NONUSE.pct, count: HUMAN_NONUSE.count, total: HUMAN_NONUSE.total },
+    ...models.map(m => ({ id: m.id, name: m.name, pct: (NOUSE_TOTAL[m.id] / SCALE.allFeatures) * 100, count: NOUSE_TOTAL[m.id], total: SCALE.allFeatures })),
   ];
   const COLORS = ["#3182F6", "#f47230", "#00b894"];
+  const SHORT = { c0: "그냥", c1: "나이·직업", c2: "가상 대학생" };
   const useFeats = FEATURES.filter(f => (models ?? []).some(m => judged(cellOf(m, POOLED, f.id, "use"))));
-  const seriesOf = key => useFeats.map((f, k) => ({
+  const feats = models && useFeats.map((f, k) => ({
     id: f.id, name: f.name, color: COLORS[k],
-    values: models.map(m => { const c = cellOf(m, POOLED, f.id, "use"); return judged(c) ? c[key] * 100 : null; }),
+    pts: models.map(m => ({ m, c: cellOf(m, POOLED, f.id, "use") })).filter(({ c }) => judged(c))
+      .map(({ m, c }) => ({ id: m.id, model: m.name, short: SHORT[m.id], x: c.recall * 100, y: c.precision * 100, verdict: c.verdict })),
   }));
-  const BANDS = [{ from: 70, to: 100, label: "믿고 써도 됨", cls: "trust" }, { from: 50, to: 70, label: "참고용", cls: "ref" }];
-  const useTip = (s, i) => { const c = cellOf(models[i], POOLED, s.id, "use"); return <><b>{s.name}</b> {models[i].name}<br />맞음 {pct(c.precision)}% · 찾음 {pct(c.recall)}% · {c.verdict}</>; };
   const noFeats = FEATURES.filter(f => !useFeats.includes(f)).map(f => f.name).join(", ");
 
   return (
@@ -130,24 +130,16 @@ export default function TrustMap() {
           <section className="tsec">
             <header><h2>AI는 ‘안 쓸 것 같다’고 거의 안 해요</h2><span>안 쓸 이유 · 본 판정</span></header>
             <div className="lc-card">
-              <LineChart xs={xs} series={noseriesOf} yMax={50} ticks={[0, 25, 50]} gap={["human", "ai"]} w={1100} h={300}
-                         label={`'안 쓸 것 같다' 비율: 대학생 ${HUMAN_NONUSE.pct}%, AI ${xs.map((n, i) => `${n} ${noseriesOf[1].values[i].toFixed(1)}%`).join(", ")}`}
-                         tip={(s, i, v) => <><b>{s.name}</b>{s.dash ? ` ${HUMAN_NONUSE.count}/${HUMAN_NONUSE.total}` : ` ${xs[i]} · ${NOUSE_TOTAL[models[i].id]}/${SCALE.allFeatures}`} · {v.toFixed(1)}%</>} />
+              <DotGrid groups={dots} label={`'안 쓸 것 같다' 비율: ${dots.map(g => `${g.name} ${g.pct.toFixed(1)}%`).join(", ")}`} />
             </div>
             <p className="mnote">그래서 안 쓸 이유는 대부분 견줄 수 없었어요.</p>
           </section>
 
           <section className="tsec">
             <header><h2>정보를 더 줘도 나아지지 않았어요</h2><span>쓸 이유 · 참고</span></header>
-            <div className="lc-pair">
-              {[["precision", "맞음", "AI 이유 중 대학생도 말함"], ["recall", "찾음", "대학생 이유 중 AI도 말함"]].map(([key, t, d]) => (
-                <div className="lc-card" key={key}>
-                  <h3>{t}<span>{d}</span></h3>
-                  <LineChart xs={xs} series={seriesOf(key)} bands={BANDS} ticks={[0, 50, 70, 100]} tip={useTip}
-                             label={`쓸 이유 ${t}: ${seriesOf(key).map(s => `${s.name} ${s.values.map(v => (v == null ? "-" : Math.round(v) + "%")).join("→")}`).join(", ")}`}
-                             onPoint={(s, i) => open(s.id, "use", models[i].id)} />
-                </div>
-              ))}
+            <div className="lc-card">
+              <ZoneScatter feats={feats} onPoint={(f, p) => open(f.id, "use", p.id)}
+                           label={`쓸 이유 맞음·찾음: ${feats.map(f => `${f.name} ${f.pts.map(p => `${p.short} 맞음 ${Math.round(p.y)}% 찾음 ${Math.round(p.x)}%`).join(", ")}`).join("; ")}`} />
             </div>
             <p className="mnote">점을 누르면 그 칸의 거름망을 봐요. {noFeats && `${noFeats}은 판정이 안 나서 뺐어요. `}판정자 일치도가 낮아(kappa 0.545) 참고로만 봐요.</p>
           </section>
