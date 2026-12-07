@@ -1643,6 +1643,8 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
 .vb-track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
 .vb-track s{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--g400)}
 .vb-why{font-size:13px;color:var(--g500)}
+.vb-none{display:flex;align-items:center;gap:8px;padding:12px 8px;font-size:14px;color:var(--g500)}
+.vb-none i{width:10px;height:10px;border-radius:3px;flex:none}
 .vb-verd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--g800)}
 .vb-verd i{width:10px;height:10px;border-radius:3px;flex:none}
 .vb-row.off .vb-verd{color:var(--g500);font-weight:600}
@@ -1655,3 +1657,4 @@ code{font-size:12px;background:var(--g100);padding:1px 5px;border-radius:4px}
   .vb-row{grid-template-columns:90px minmax(0,1fr);}
   .vb-verd{grid-column:2}
 }
+.build .ext-bench > header{margin-bottom:14px}
