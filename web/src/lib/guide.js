@@ -127,7 +127,7 @@ export const STEPS = [
     no: 11, group: "judge", title: "결과 보기와 내기",
     todo: "결과 파일을 넣어 보고, 집계 파일만 PR로 보태요.",
     files: [{ name: "우리 결과 파일", href: tree("experiments/main_results") }],
-    ours: "이 사이트의 결과 지도",
+    ours: "판정 과정 마지막의 결과 지도",
     tool: "results",
   },
 ];

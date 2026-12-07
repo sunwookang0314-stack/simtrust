@@ -77,10 +77,10 @@ export default function Build() {
       <ModelBench />
 
       <section className="bfields" aria-label="채워진 분야">
-        <Link className="bfield" to="/map">
+        <Link className="bfield" to="/demo">
           <b>공고 서비스</b>
           <span>기능 4개 · 대학생 {SCALE.humans}명</span>
-          <em>결과 지도 →</em>
+          <em>판정 과정 →</em>
         </Link>
         <button type="button" className="bfield empty" onClick={() => go(1)}>
           <b>{service || "내 분야"}</b>

@@ -1,4 +1,4 @@
-// 결과 지도: 기능 4개 × AI 셋(gpt-5-mini 조건 0·1·2). 칸을 누르면 시연 3장 거름망에서 그 칸을 본다.
+// 결과 지도: 기능 4개 × AI 셋(gpt-5-mini 조건 0·1·2). 12/7 표 → 막대그래프. 판정 과정(#/demo) 마지막 버튼으로만 온다. 줄을 누르면 판정 과정 3장 거름망에서 그 칸을 본다.
 // 12/5 가짜 견본(AI 넷, data/sample) → 실제 결과(public/data/main/, results.js). 판정은 계산기 verdict 그대로 (동결 규칙 v1과 같음).
 // 두 표를 위아래로: 안 쓸 이유(본 판정, 사전등록 11/24) 먼저, 쓸 이유(참고 칸, AI 쓰는 이유 kappa 0.6 미만)는 아래.
 // 판정이 안 난 칸은 왜 안 났는지(대학생 수, AI 답 수)를 칸 안에 같이 적는다. 결과 v1 4·5장
@@ -23,27 +23,61 @@ function whyNot(c, kind) {
   return "";
 }
 
-function Grid({ models, kind, open }) {
+/** 막대 하나: 0~100% 눈금 위에 판정 색 막대, 50%·70% 기준선 */
+function Bar({ label, v, vk }) {
   return (
-    <div className="map" style={{ gridTemplateColumns: `200px repeat(${models.length}, minmax(0,1fr))` }}>
-      <div className="mh" />
-      {models.map(m => <div className="mh" key={m.id}>{m.name}<small>{m.sub}</small></div>)}
+    <div className="vb-line">
+      <em>{label}</em>
+      <div className="vb-track">
+        <i className={`v-${vk}`} style={{ width: `${Math.max(2, pct(v))}%` }} />
+        <s style={{ left: "50%" }} /><s style={{ left: "70%" }} />
+      </div>
+      <b>{pct(v)}%</b>
+    </div>
+  );
+}
+
+// 12/7 표(칸 격자) → 기능마다 카드 하나, AI마다 맞음·찾음 막대 두 개 (작은 그래프 여러 개). 색은 판정 색 그대로(진할수록 믿을 만함)
+function Bars({ models, kind, open }) {
+  return (
+    <div className="vbars">
       {FEATURES.map(f => {
-        const n = cellOf(models[0], POOLED, f.id, kind)?.n_humans;
-        return [
-          <div className="fc" key={f.id}>{f.name}<small>대학생 {n ?? 0}명</small></div>,
-          ...models.map(m => {
-            const c = cellOf(m, POOLED, f.id, kind);
-            return (
-              <button key={m.id + f.id} className={`vc v-${verdictKey(c?.verdict)}`} onClick={() => open(f.id, kind, m.id)}
-                      aria-label={`${f.name} ${m.name} ${c?.verdict ?? "결과 없음"} 거름망 보기`}>
-                <span className="vn">{c?.verdict ?? "-"}</span>
-                <span className="vp">{judged(c) ? `맞음 ${pct(c.precision)}% · 찾음 ${pct(c.recall)}%` : whyNot(c, kind)}</span>
-              </button>
-            );
-          }),
-        ];
+        const n = cellOf(models[0], POOLED, f.id, kind)?.n_humans ?? 0;
+        return (
+          <article className="vb-card" key={f.id}>
+            <header><b>{f.name}</b><span>대학생 {n}명</span></header>
+            {models.map(m => {
+              const c = cellOf(m, POOLED, f.id, kind);
+              const vk = verdictKey(c?.verdict);
+              const ok = judged(c);
+              const say = ok ? `맞음 ${pct(c.precision)}% · 찾음 ${pct(c.recall)}%` : whyNot(c, kind);
+              return (
+                <button key={m.id} type="button" className={`vb-row${ok ? "" : " off"}`} onClick={() => open(f.id, kind, m.id)}
+                        title={`${f.name} · ${m.name}: ${c?.verdict ?? "결과 없음"} (${say})`}
+                        aria-label={`${f.name} ${m.name} ${c?.verdict ?? "결과 없음"}, ${say}. 거름망 보기`}>
+                  <span className="vb-name">{m.name}</span>
+                  {ok
+                    ? <span className="vb-pair"><Bar label="맞음" v={c.precision} vk={vk} /><Bar label="찾음" v={c.recall} vk={vk} /></span>
+                    : <span className="vb-why">{say}</span>}
+                  <span className="vb-verd"><i className={`v-${vk}`} />{c?.verdict ?? "-"}</span>
+                </button>
+              );
+            })}
+          </article>
+        );
       })}
+    </div>
+  );
+}
+
+/** 범례: 막대 두 개의 뜻, 기준선, 판정 색 */
+function Legend() {
+  return (
+    <div className="vb-legend">
+      <span><b>맞음</b> AI가 말한 이유 중 대학생도 말한 비율</span>
+      <span><b>찾음</b> 대학생이 말한 이유 중 AI도 말한 비율</span>
+      <span><s />선 50% · 70%</span>
+      {[["trust", "믿고 써도 됨"], ["ref", "참고용"], ["ask", "사람에게 물어볼 것"], ["none", "판정 안 남"]].map(([k, t]) => <span key={k}><i className={`v-${k}`} />{t}</span>)}
     </div>
   );
 }
@@ -76,14 +110,15 @@ export default function TrustMap() {
     <div className="page tmap">
       <PageHead title={title}
                 sub={mainWho.length === 1
-                  ? `${others}는 '안 쓸 것 같다'는 답이 거의 없어서 견줄 수 없었어요. 칸을 누르면 그 칸의 거름망을 봐요.`
-                  : "AI 셋이 거의 모든 기능을 쓰겠다고 해서, 안 쓸 이유는 견줄 AI 답이 거의 없었어요. 칸을 누르면 그 칸의 거름망을 봐요."} />
+                  ? `${others}는 '안 쓸 것 같다'는 답이 거의 없어서 견줄 수 없었어요. 줄을 누르면 그 칸의 거름망을 봐요.`
+                  : "AI 셋이 거의 모든 기능을 쓰겠다고 해서, 안 쓸 이유는 견줄 AI 답이 거의 없었어요. 줄을 누르면 그 칸의 거름망을 봐요."} />
       {err && <p className="err">{err}</p>}
       {models && (
         <>
           <section className="tsec">
             <header><h2>안 쓸 이유</h2><span>본 판정</span></header>
-            <Grid models={models} kind="nouse" open={open} />
+            <Legend />
+            <Bars models={models} kind="nouse" open={open} />
             <p className="mnote">
               ‘안 쓸 것 같다’는 답은 {SCALE.allFeatures}개 중 {byNouse.map(m => `${m.name} ${NOUSE_TOTAL[m.id]}개`).join(", ")}로 {byNouse[0].name}가 가장 많았어요.
               그래도 사람보다는 한참 적어요. ‘최근 6개월 동안 공고 서비스를 써 본 적이 없다’는 대학생은 {USED6M.human.pct}%, 가상 대학생 AI는 {USED6M.c2.pct}%였어요.
@@ -93,7 +128,7 @@ export default function TrustMap() {
 
           <section className="tsec">
             <header><h2>쓸 이유</h2><span>참고</span></header>
-            <Grid models={models} kind="use" open={open} />
+            <Bars models={models} kind="use" open={open} />
             <p className="mnote">
               쓸 이유는 두 사람 판정 일치도(kappa 0.545)가 기준 0.6에 못 미쳐서 참고로만 봐요.
               {betterN === 0 && worseF.length === 1
