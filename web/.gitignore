@@ -24,4 +24,13 @@ dist-ssr
 *.sw?
 
 # 링커리어·캠퍼스픽 실제 캡처는 비공개 (TRD SEC-12). 발표 때 이 폴더에만 넣고 커밋하지 않는다
-public/captures/
+# 12/7 예외: 직접 해 보기 예시 4장(링커리어 웹 F1~F4, 개인 정보 없음 확인)만 배포에 넣는다 (김승하 결정)
+public/captures/*
+!public/captures/linkareer/
+public/captures/linkareer/*
+!public/captures/linkareer/web/
+public/captures/linkareer/web/*
+!public/captures/linkareer/web/F1.png
+!public/captures/linkareer/web/F2.png
+!public/captures/linkareer/web/F3.png
+!public/captures/linkareer/web/F4.png
