@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui.jsx";
-import { GROUPS, GUIDE_URL, REPO, RULES, STEPS, SUBMIT } from "../lib/guide.js";
+import { GROUPS, GUIDE_URL, REPO, STEPS, SUBMIT } from "../lib/guide.js";
 import { SCALE } from "../lib/results.js";
 import ModelBench from "../components/ModelBench.jsx";
 import CellsViewer from "../components/CellsViewer.jsx";
@@ -72,7 +72,7 @@ export default function Build() {
   return (
     <div className="page build ext tmap">
       <PageHead title="내 분야에도 써 볼 수 있어요"
-                sub="사람 답은 분야마다 한 번만 모으면 돼요. AI를 믿어도 된다고 나온 분야는 다음부터 AI로 먼저 점검해요." />
+                sub="사람 답은 분야마다 한 번만 모으면 돼요." />
 
       <ModelBench />
 
@@ -88,10 +88,6 @@ export default function Build() {
           <em>채워 보기 →</em>
         </button>
       </section>
-
-      <ul className="brules">
-        {RULES.map(r => <li key={r.title}><b>{r.title}</b>{r.text}</li>)}
-      </ul>
 
       <section className="bsteps">
         <nav aria-label="단계">

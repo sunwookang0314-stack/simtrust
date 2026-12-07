@@ -255,9 +255,7 @@ export default function CellsViewer() {
               </div>
             )}
 
-            <p className="mnote">
-              칸을 누르면 숫자를 보여 줘요. 맞음·찾음 둘 다 70% 이상이면 믿고 써도 됨, 50% 이상이면 참고용, 사람 5명 미만이면 자료 부족이에요.
-            </p>
+            <p className="mnote">칸을 누르면 숫자를 보여 줘요.</p>
           </div>
         )}
     </div>
