@@ -40,38 +40,47 @@ function useCountUp(target, duration = 650, runKey = 0) {
   return target == null ? null : val;
 }
 
-const VERDICT_COPY = {
-  "믿고 써도 됨": {
-    c: "green",
-    title: "이 AI 답은 믿고 써도 돼요",
-    badge: "믿고 써도 됨",
-    act: "AI가 말한 이유와 실제 대학생 답이 충분히 겹쳐요. 빠른 의사결정에 활용해도 됩니다.",
-  },
-  "참고용": {
-    c: "yellow",
-    title: "초안 참고용, 핵심은 확인 필요",
-    badge: "참고용",
-    act: "절반 넘게 맞지만 놓치거나 지어낸 이유도 있어요. 핵심 결정 전엔 실제 사용자에게 확인하세요.",
-  },
-  "사람에게 물어볼 것": {
-    c: "red",
-    title: "실제 사용자 확인이 필요해요",
-    badge: "사람에게 물어볼 것",
-    act: "AI가 댄 이유와 실제 대학생 응답의 차이가 큽니다. 이 영역은 AI 결과만 쓰기보다 실제 사용자에게 직접 확인하는 편이 안전해요.",
-  },
-  "자료 부족": {
-    c: "off",
-    title: "판정 보류 · 사람 답이 아직 적어요",
-    badge: "자료 부족",
-    act: "정식 판정 기준(대학생 5명 이상)에 못 미쳐 보류했어요. 실제 사용자 답을 더 모아야 합니다.",
-  },
-  "계산 불가": {
-    c: "off",
-    title: "판정 불가 · 사람에게 직접 물으세요",
-    badge: "계산 불가",
-    act: "비교할 근거가 부족해 AI 답의 신뢰도를 보증할 수 없어요.",
-  },
-};
+function verdictCopy(verdict, subjectLabel = "대학생", minHumans = 5) {
+  switch (verdict) {
+    case "믿고 써도 됨":
+      return {
+        c: "green",
+        title: "이 AI 답은 믿고 써도 돼요",
+        badge: "믿고 써도 됨",
+        act: `AI가 말한 이유와 실제 ${subjectLabel} 답이 충분히 겹쳐요. 빠른 의사결정에 활용해도 됩니다.`,
+      };
+    case "참고용":
+      return {
+        c: "yellow",
+        title: "초안 참고용, 핵심은 확인 필요",
+        badge: "참고용",
+        act: "절반 넘게 맞지만 놓치거나 지어낸 이유도 있어요. 핵심 결정 전엔 실제 사용자에게 확인하세요.",
+      };
+    case "사람에게 물어볼 것":
+      return {
+        c: "red",
+        title: "실제 사용자 확인이 필요해요",
+        badge: "사람에게 물어볼 것",
+        act: `AI가 댄 이유와 실제 ${subjectLabel} 응답의 차이가 큽니다. 이 영역은 AI 결과만 쓰기보다 실제 사용자에게 직접 확인하는 편이 안전해요.`,
+      };
+    case "자료 부족":
+      return {
+        c: "off",
+        title: "판정 보류 · 사람 답이 아직 적어요",
+        badge: "자료 부족",
+        act: `정식 판정 기준(${subjectLabel} ${minHumans}명 이상)에 못 미쳐 보류했어요. 실제 사용자 답을 더 모아야 합니다.`,
+      };
+    case "계산 불가":
+      return {
+        c: "off",
+        title: "판정 불가 · 사람에게 직접 물으세요",
+        badge: "계산 불가",
+        act: "비교할 근거가 부족해 AI 답의 신뢰도를 보증할 수 없어요.",
+      };
+    default:
+      return null;
+  }
+}
 
 const STEPS = [
   { id: "scan", no: 1, label: "화면 스캔" },
@@ -81,11 +90,12 @@ const STEPS = [
 const STAGE_ORDER = STEPS.map(s => s.id);
 
 const viewOf = (m, feature, kind) => ({ cell: cellOf(m, POOLED, feature, kind), rows: reasonsOf(m, POOLED, feature, kind) });
-const judged = c => (VERDICT_STYLE[verdictV1(c)]?.rank ?? 9) < 3;
+const verdictOf = c => c?.verdict || verdictV1(c);
+const judged = c => (VERDICT_STYLE[verdictOf(c)]?.rank ?? 9) < 3;
 
 function condWhy(c, kind, scale = SCALE, subjectLabel = "대학생") {
   if (!c) return "결과 없음";
-  const v = verdictV1(c);
+  const v = verdictOf(c);
   if (v === "자료 부족") return `${subjectLabel} ${c.n_humans}명뿐 (최소 ${scale.minHumans}명 미만)`;
   if (v === "계산 불가") {
     if (!c.ai_episodes) return kind === "nouse" ? `AI ‘안 쓴다’ 0/${scale.perFeature}` : `AI 응답 0/${scale.perFeature}`;
@@ -98,16 +108,19 @@ function condInsight(models, feature, kind, fname) {
   if (!models?.length) return "";
   const items = models.map(m => {
     const c = cellOf(m, POOLED, feature, kind);
-    return { m, c, v: verdictV1(c), ok: judged(c) };
+    return { m, c, v: verdictOf(c), ok: judged(c) };
   });
   const okItems = items.filter(x => x.ok);
-  if (okItems.length === 0) return `이 질문에서는 AI 조건 3종 모두 비교 근거가 부족해 정식 판정이 나지 않았어요.`;
+  if (okItems.length === 0) return `이 질문에서는 AI 조건 ${models.length}종 모두 비교 근거가 부족해 정식 판정이 나지 않았어요.`;
   if (okItems.length < items.length) {
-    return `AI 조건 3종 중 ‘${okItems[0].m.name}’만 ‘안 쓸 것 같다’ 반응을 내 판정까지 갔어요.`;
+    const names = okItems.map(x => `‘${x.m.name}’`).join("·");
+    return kind === "nouse" && okItems.length === 1
+      ? `AI 조건 ${models.length}종 중 ${names}만 ‘안 쓸 것 같다’ 반응을 내 판정까지 갔어요.`
+      : `AI 조건 ${models.length}종 중 ${names}만 비교 근거가 남아 정식 판정까지 갔어요.`;
   }
   const uniq = new Set(okItems.map(x => x.v));
   if (uniq.size === 1) {
-    return `페르소나를 주어도 ‘${fname}’ 판정은 AI 3종 모두 ‘${okItems[0].v}’으로 같았어요.`;
+    return `페르소나를 주어도 ‘${fname}’ 판정은 AI ${models.length}종 모두 ‘${okItems[0].v}’으로 같았어요.`;
   }
   return `이 기능에서는 조건에 따라 판정이 갈렸어요. 행을 눌러 다른 AI 결과도 비교해 보세요.`;
 }
@@ -304,7 +317,7 @@ export default function Quick() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const model = models?.find(m => m.id === ai);
+  const model = models?.find(m => m.id === ai) ?? models?.[models.length - 1] ?? null;
   const { cell = null, rows = [] } = model && feature ? viewOf(model, feature, kind) : {};
   const useCell = model && feature ? cellOf(model, POOLED, feature, "use") : null;
   const nouseCell = model && feature ? cellOf(model, POOLED, feature, "nouse") : null;
@@ -315,13 +328,14 @@ export default function Quick() {
   const aiOnly = aiRows.filter(r => r.passed !== "Y").sort(byCount);
   const humanOnly = rows.filter(r => r.type === "missed").sort((a, b) => b.human_count - a.human_count);
   const humanN = both.length + humanOnly.length;
-  const verdict = verdictV1(cell);
+  const verdict = verdictOf(cell);
+  const vCopy = verdictCopy(verdict, subjectLabel, domainScale.minHumans);
 
   const emptyMode = !cell ? null
     : verdict === "계산 불가" ? (aiRows.length === 0 ? "no-ai" : "no-human")
       : verdict === "자료 부족" ? (aiRows.length === 0 ? "low-human-no-ai" : "low-human-preview")
         : null;
-  const hasRealScores = !!cell && !emptyMode && !!VERDICT_COPY[verdict];
+  const hasRealScores = !!cell && !emptyMode && !!vCopy;
   const showScores = hasRealScores || emptyMode === "low-human-preview";
 
   const hero = emptyMode === "no-ai"
@@ -352,7 +366,7 @@ export default function Quick() {
             title: `${subjectLabel} 응답이 적어 판정을 보류해요`,
             act: `정식 판정엔 최소 ${domainScale.minHumans}명의 실제 사용자 답이 필요해요. 아래 비교표는 참고용입니다.`,
           }
-          : (VERDICT_COPY[verdict] ?? VERDICT_COPY["계산 불가"]);
+          : (vCopy ?? verdictCopy("계산 불가", subjectLabel, domainScale.minHumans));
 
   const nSaid = cell?.ai_episodes ?? 0;
   const useSaid = useCell?.ai_episodes ?? 0;
@@ -383,7 +397,12 @@ export default function Quick() {
 
   return (
     <>
-      <Gnb onHome={stage !== "ask" ? reset : undefined} right={<span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>} />
+      <Gnb
+        onHome={stage !== "ask" ? reset : undefined}
+        right={domain?.isExample
+          ? <span className="real-pill example" title="가짜 설문·가짜 AI 답으로 파이프라인 동작만 확인한 예시입니다">가짜 예시 (파이프라인 시연)</span>
+          : <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>}
+      />
       <div className="quick">
         {err && <p className="err">{err}</p>}
 
@@ -444,7 +463,7 @@ export default function Quick() {
               {domainFeatures.map(feat => (
                 <button type="button" key={feat.id} className="q-rcard" onClick={() => openFeature(feat.id)} disabled={!models}>
                   <div className="q-rcard-shot" style={{ viewTransitionName: `shot-${feat.id}` }}>
-                    <Shot service={feat.service} platform={feat.platform ?? "web"} feature={feat.id} image={feat.image} />
+                    <Shot service={feat.service} platform={feat.platform ?? "web"} feature={feat.id} image={feat.image} featureName={feat.name} cues={feat.cues} />
                   </div>
                   <div className="q-rcard-body">
                     <div className="q-rcard-top">
@@ -468,7 +487,7 @@ export default function Quick() {
         {stage === "scan" && feature && (
           <section className="q-scan-stage" key={`scan-${run}-${feature}`}>
             <div className={`q-scan-frame${scanStep >= 2 ? " done" : ""}`} style={{ viewTransitionName: `shot-${feature}` }}>
-              <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} />
+              <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
               {scanStep < 2 && <div className="q-scanline" aria-hidden="true" />}
               <span className={`q-scan-pill${scanStep >= 2 ? " ok" : ""}`}>
                 {scanStep >= 2 ? "✓ 기능 확인 완료" : "화면 스캔 중"}
@@ -476,7 +495,7 @@ export default function Quick() {
             </div>
 
             <div className="q-scan-info">
-              <span className="rv-dstep">본실험 화면 분석 · {curScreenLabel}</span>
+              <span className="rv-dstep">{domain?.isExample ? "가짜 예시 화면 분석" : "본실험 화면 분석"} · {curScreenLabel}</span>
               <h1 style={{ viewTransitionName: "q-title" }}>
                 {scanStep < 2 ? `‘${fname}’ 화면을 읽고 있어요` : `‘${fname}’ 기능 확인 완료`}
               </h1>
@@ -513,7 +532,7 @@ export default function Quick() {
             <div className="rv-top">
               <div className="rv-feat">
                 <div className="rv-mini-shot" style={{ viewTransitionName: `shot-${feature}` }}>
-                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} />
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
                 </div>
                 <b style={{ viewTransitionName: "q-title" }}>{fname}</b>
               </div>
@@ -525,7 +544,7 @@ export default function Quick() {
                 <h3 className="rv-card-h">AI에게 물은 질문</h3>
                 <p className="rv-quote">{`“이 화면의 ‘${fname}’ 기능, 쓸 것 같나요? 안 쓸 것 같나요? 그 이유는요?”`}</p>
                 <div className="rv-ask-shot">
-                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} />
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
                 </div>
                 <small>실제 {subjectLabel} 설문과 같은 질문을 AI {domainScale.personas}명(앱·웹 총 {domainScale.perFeature}번)에게 물었어요</small>
               </div>
@@ -535,7 +554,7 @@ export default function Quick() {
                 <h3 className="rv-card-h ai">
                   <OpenAiIcon size={24} />
                   <span>{model?.name ?? aiLabel}의 실제 답</span>
-                  <small>gpt-5-mini · {domainScale.perFeature}번</small>
+                  <small>{model?.modelLabel || (domain?.isExample ? "가짜 모델" : "gpt-5-mini")} · {domainScale.perFeature}번</small>
                 </h3>
                 <div className="rv-split-list">
                   <div className="rv-split-card use">
@@ -567,7 +586,9 @@ export default function Quick() {
                 <p className="rv-split-hint">
                   {nouseSaid === 0
                     ? `${domainScale.perFeature}번 중 단 한 번도 ‘안 쓸 것 같다’고 답하지 않았어요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`
-                    : `${domainScale.perFeature}번 중 ‘안 쓸 것 같다’는 답은 ${nouseSaid}번뿐이에요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`}
+                    : nouseRatio < 20
+                      ? `${domainScale.perFeature}번 중 ‘안 쓸 것 같다’는 답은 ${nouseSaid}번뿐이에요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`
+                      : `${domainScale.perFeature}번 중 ‘안 쓸 것 같다’는 답은 ${nouseSaid}번(${nouseRatio}%)이에요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`}
                 </p>
               </div>
             </div>
@@ -586,7 +607,7 @@ export default function Quick() {
             <div className="rv-top">
               <div className="rv-feat">
                 <div className="rv-mini-shot" style={{ viewTransitionName: `shot-${feature}` }}>
-                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} />
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
                 </div>
                 <b style={{ viewTransitionName: "q-title" }}>{fname}</b>
               </div>
@@ -667,7 +688,7 @@ export default function Quick() {
                         : `0 / ${humanN}가지 (전부 놓침)`}
                   </em>
                 </div>
-                <p className="rv-rule">동결 기준: 둘 다 70%↑ 믿고 써도 됨 · 50%↑ 참고용 · 그 아래 사람에게 물어볼 것</p>
+                <p className="rv-rule">{domain?.ruleNote || "동결 기준: 둘 다 70%↑ 믿고 써도 됨 · 50%↑ 참고용 · 그 아래 사람에게 물어볼 것"}</p>
               </div>
             </div>
 
@@ -750,10 +771,10 @@ export default function Quick() {
 
             {showCharts && (
               <div className="rv-dash-grid">
-                <section className="rv-dash-card conds" aria-label="이 기능에서 AI 조건 3종 비교">
+                <section className="rv-dash-card conds" aria-label={`이 기능에서 AI 조건 ${models.length}종 비교`}>
                   <header className="rv-dash-head">
                     <div>
-                      <h3>이 기능에서 AI 조건 3종 비교</h3>
+                      <h3>이 기능에서 AI 조건 {models.length}종 비교</h3>
                       <span>누르면 위 판정과 이유 비교표가 해당 조건으로 바뀌어요</span>
                     </div>
                   </header>
@@ -761,7 +782,7 @@ export default function Quick() {
                   <div className="rv-cond-list">
                     {models.map(m => {
                       const c = cellOf(m, POOLED, feature, kind);
-                      const v = verdictV1(c);
+                      const v = verdictOf(c);
                       const vk = verdictKey(v);
                       const ok = judged(c);
                       const isOn = m.id === ai;

@@ -4,11 +4,20 @@ import { useState } from "react";
 import { FEATURES, parseCsv } from "../lib/data.js";
 import { VERDICT_STYLE, pct, verdictKey, verdictV1, verdictWhy } from "../lib/verdict.js";
 
-const FEATURE_NAMES = Object.fromEntries(FEATURES.map(f => [f.id, f.name]));
-const COND_NAMES = {
+const DEFAULT_COND_NAMES = {
   "0": { name: "그냥 AI", sub: "조건 0 · 페르소나 없음" },
   "1": { name: "나이·직업만 준 AI", sub: "조건 1 · 기본 속성" },
+  "2": { name: "페르소나 AI", sub: "조건 2 · 페르소나 적용" },
+};
+const JOB_FEATURE_NAMES = Object.fromEntries(FEATURES.map(f => [f.id, f.name]));
+const JOB_COND_NAMES = {
+  ...DEFAULT_COND_NAMES,
   "2": { name: "가상 대학생 AI", sub: "조건 2 · 페르소나 40명" },
+};
+const DELIVERY_FEATURE_NAMES = { F1: "가게 검색·필터", F2: "리뷰 보기" };
+const DELIVERY_COND_NAMES = {
+  "0": { name: "그냥 AI (가짜)", sub: "가짜 모델, 페르소나 없음" },
+  "2": { name: "가상 배달앱 사용자 AI (가짜)", sub: "가짜 모델 · 페르소나 10명" },
 };
 const KIND_META = {
   nouse: { title: "안 쓸 이유", badge: "본 판정", order: 0 },
@@ -41,7 +50,8 @@ function whyNot(c, kind) {
 }
 
 /** 업로드된 1개 이상의 cells.csv를 신뢰 지도 표시용 구조로 정리한다 */
-function buildDataset(fileEntries) {
+function buildDataset(fileEntries, opts = {}) {
+  const { featureNames = {}, condNames = DEFAULT_COND_NAMES } = opts;
   const allRows = [];
   for (const { name, text } of fileEntries) {
     const raw = parseCsv(text);
@@ -63,7 +73,7 @@ function buildDataset(fileEntries) {
       if (kind === "nouse_quit") continue;
       const condRaw = (r.condition ?? r.model ?? "").trim();
       const condKey = useFilePrefix
-        ? (uniqueCondsInFile.size <= 1 ? baseLabel : `${baseLabel} · ${COND_NAMES[condRaw]?.name ?? condRaw}`)
+        ? (uniqueCondsInFile.size <= 1 ? baseLabel : `${baseLabel} · ${condNames[condRaw]?.name ?? condRaw}`)
         : (condRaw || baseLabel);
       const row = {
         ...r,
@@ -88,14 +98,14 @@ function buildDataset(fileEntries) {
   const condIds = [...new Set(allRows.map(r => r.condition))];
   const models = condIds.map(id => ({
     id,
-    name: COND_NAMES[id]?.name ?? id,
-    sub: COND_NAMES[id]?.sub ?? "업로드한 모델·조건",
+    name: condNames[id]?.name ?? id,
+    sub: condNames[id]?.sub ?? "업로드한 모델·조건",
   }));
 
   const featIds = [...new Set(allRows.map(r => r.feature_id))];
   const features = featIds.map(id => {
     const sample = allRows.find(r => r.feature_id === id && r.feature_name);
-    return { id, name: sample?.feature_name || FEATURE_NAMES[id] || id };
+    return { id, name: sample?.feature_name || featureNames[id] || id };
   });
 
   const kinds = [...new Set(allRows.map(r => r.kind))].sort(
@@ -111,11 +121,15 @@ function buildDataset(fileEntries) {
   };
 }
 
-export default function CellsViewer() {
+export default function CellsViewer({ customFeatures = null }) {
   const [over, setOver] = useState(false);
   const [data, setData] = useState(null);
   const [picked, setPicked] = useState(null);
   const [err, setErr] = useState(null);
+  const customFeatureMap = customFeatures
+    ? Object.fromEntries(customFeatures.map(f => [f.id, f.name]))
+    : {};
+
   const loadFiles = async fileList => {
     const files = [...(fileList || [])].filter(f => f && (/\.csv$/i.test(f.name) || f.type.includes("csv") || f.type.startsWith("text/")));
     if (!files.length) {
@@ -125,19 +139,19 @@ export default function CellsViewer() {
     try {
       setErr(null);
       const entries = await Promise.all(files.map(async f => ({ name: f.name, text: await f.text() })));
-      setData(buildDataset(entries));
+      setData(buildDataset(entries, { featureNames: customFeatureMap }));
       setPicked(null);
     } catch (e) {
       setErr(e.message);
     }
   };
 
-  const loadPreset = async (relPath, label) => {
+  const loadPreset = async (relPath, label, opts) => {
     try {
       setErr(null);
       const res = await fetch(`${import.meta.env.BASE_URL}${relPath}`);
       if (!res.ok) throw new Error(`${label}을 불러오지 못했어요 (${res.status})`);
-      setData(buildDataset([{ name: label, text: await res.text() }]));
+      setData(buildDataset([{ name: label, text: await res.text() }], opts));
       setPicked(null);
     } catch (e) {
       setErr(e.message);
@@ -182,8 +196,9 @@ export default function CellsViewer() {
             </label>
             <div className="ext-presets">
               <span>바로 해 보기</span>
-              <button type="button" className="btn" onClick={() => loadPreset("data/main/cells.csv", "공고 서비스 (우리 결과)")}>우리 결과</button>
-              <button type="button" className="btn" onClick={() => { setErr(null); setData(buildDataset([{ name: "예시 (가짜 숫자).csv", text: TEMPLATE_CSV }])); setPicked(null); }}>예시 파일</button>
+              <button type="button" className="btn" onClick={() => loadPreset("data/main/cells.csv", "공고 서비스 (우리 결과)", { featureNames: JOB_FEATURE_NAMES, condNames: JOB_COND_NAMES })}>우리 결과</button>
+              <button type="button" className="btn" onClick={() => loadPreset("data/domains/example_delivery/cells.csv", "배달앱 (가짜 예시)", { featureNames: DELIVERY_FEATURE_NAMES, condNames: DELIVERY_COND_NAMES })}>배달앱 예시</button>
+              <button type="button" className="btn" onClick={() => { setErr(null); setData(buildDataset([{ name: "예시 (가짜 숫자).csv", text: TEMPLATE_CSV }], { featureNames: customFeatureMap })); setPicked(null); }}>예시 파일</button>
               <button type="button" className="btn" onClick={downloadTemplate}>빈 양식 받기 ↓</button>
             </div>
           </div>

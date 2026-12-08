@@ -11,7 +11,6 @@ import io
 import json
 import math
 import random
-import shutil
 import sys
 import tempfile
 import unittest

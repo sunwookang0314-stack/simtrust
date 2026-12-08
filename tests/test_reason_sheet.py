@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO / "tests"))
 import extract_reasons as er  # noqa: E402
 import reason_sheet as rsh  # noqa: E402
 import score_reasons as sr  # noqa: E402
-from test_extract_reasons import FEATURES, answer, episode  # noqa: E402
+from test_extract_reasons import answer, episode  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="simtrust_sheet_test_"))
 shutil.copytree(REPO / "docs/ai-protocol", TMP / "protocol")

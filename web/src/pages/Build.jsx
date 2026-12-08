@@ -66,6 +66,7 @@ export default function Build() {
   const go = n => setParams({ step: String(n) }, { replace: true });
   const [service, setService] = useState("");
   const [text, setText] = useState(DEFAULT_FEATURES);
+  const [editedFeatures, setEditedFeatures] = useState(false);
 
   return (
     <div className="page build ext tmap">
@@ -98,10 +99,17 @@ export default function Build() {
 
           {step.ours && <p className="bours">우리는 <b>{step.ours}</b></p>}
 
-          {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
+          {step.tool === "features" && (
+            <FeatureTool
+              service={service}
+              setService={setService}
+              text={text}
+              setText={next => { setText(next); setEditedFeatures(true); }}
+            />
+          )}
           {step.tool === "results" && (
             <>
-              <CellsViewer />
+              <CellsViewer customFeatures={editedFeatures ? toFeatures(text) : null} />
               <div className="bsubmit">
                 <p><b>PR로 낼 것</b>{SUBMIT.yes.join(" · ")}</p>
                 <p className="no"><b>내면 안 되는 것</b>{SUBMIT.no.join(" · ")}</p>
