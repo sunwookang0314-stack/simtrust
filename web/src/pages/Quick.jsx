@@ -478,7 +478,7 @@ export default function Quick() {
             </div>
 
             <p className="q-honest-foot">
-              새 분야 데이터를 PR로 보태면 위 분야 목록에 자동으로 추가돼요.{" "}
+              새 분야 데이터를 PR로 보내 domains.json에 등록하면 위 분야 목록에 바로 추가돼요.{" "}
               <Link to="/extend">오픈소스 파이프라인으로 적용하기 →</Link>
             </p>
           </section>

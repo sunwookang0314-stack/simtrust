@@ -4,7 +4,7 @@ export const VERDICT_STYLE = {
   "믿고 써도 됨": { key: "trust", rank: 0, say: "사람 답과 충분히 겹쳐요" },
   "참고용": { key: "ref", rank: 1, say: "절반 넘게 겹치지만 확신하긴 일러요" },
   "사람에게 물어볼 것": { key: "ask", rank: 2, say: "아직 사람 답을 대신하기 어려워요" },
-  "자료 부족": { key: "none", rank: 3, say: "비교할 대학생 답이 너무 적어요" },
+  "자료 부족": { key: "none", rank: 3, say: "비교할 사람 답이 너무 적어요" },
   "계산 불가": { key: "none", rank: 4, say: "비교할 AI 이유가 없어요" },
 };
 
