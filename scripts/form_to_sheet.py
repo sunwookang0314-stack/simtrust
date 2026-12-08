@@ -46,6 +46,7 @@ EXIT_OK, EXIT_USAGE, EXIT_INPUT = 0, 1, 4
 
 # 생성 스크립트(docs/form-b/SimTrust-폼B-v2-생성.gs)의 문항 제목. 테스트가 생성 스크립트와 글자를 대조한다
 Q_CONSENT = "설문 참여에 동의하시나요?"
+# 써본 적을 묻는 문항만 분야 이름이 들어간다. 다른 분야 폼이면 --q-used로 그 폼의 문항 제목을 넣는다
 Q_USED = "최근 6개월 안에 공모전·대회·인턴·취업 공고 서비스를 써보신 적이 있나요?"
 Q_SERVICE = "이 중 가장 자주 쓰시는 서비스 한 곳을 골라주세요."
 Q_PLATFORM = "주로 어디서 쓰시나요?"
@@ -107,8 +108,8 @@ def grid_col(title: str, row: str) -> str:
     return f"{title} [{row}]"
 
 
-def check_columns(fields: list, features: list) -> None:
-    need = [Q_CONSENT, Q_USED, Q_SERVICE, Q_PLATFORM, Q_WHY_USE, Q_WHY_NOT]
+def check_columns(fields: list, features: list, q_used: str = Q_USED) -> None:
+    need = [Q_CONSENT, q_used, Q_SERVICE, Q_PLATFORM, Q_WHY_USE, Q_WHY_NOT]
     for _, name in features:
         need += [grid_col(Q_STATE, name), grid_col(Q_QUIT, name), grid_col(Q_NEVER, name)]
     missing = [c for c in need if c not in fields]
@@ -127,10 +128,11 @@ def split_checks(cell: str, options: list, where: str) -> list:
     return picked
 
 
-def read_responses(path: Path, features: list, options_46: list, service_map: dict = None) -> dict:
+def read_responses(path: Path, features: list, options_46: list, service_map: dict = None,
+                   q_used: str = Q_USED) -> dict:
     """응답을 읽어 규칙을 적용한다. 반환: 응답자 목록과 센 숫자."""
     fields, rows = read_csv(path)
-    check_columns(fields, features)
+    check_columns(fields, features, q_used)
     counts = Counter()
     unknown_feature = Counter()
     people = []
@@ -139,7 +141,7 @@ def read_responses(path: Path, features: list, options_46: list, service_map: di
             counts["동의 안 함"] += 1
             continue
         shown = r[Q_SERVICE]
-        if r[Q_USED] == USED_NO:
+        if r[q_used] == USED_NO:
             counts["앞뒤 안 맞음 (써본 적 없다면서 서비스를 고름)" if shown else "써본 적 없음"] += 1
             continue
         if not shown:
@@ -296,7 +298,7 @@ def common_inputs(args, root: Path) -> tuple:
 def cmd_count(args, root: Path) -> int:
     paths, features, options = common_inputs(args, root)
     service_map = parse_service_map(args.service_map) if args.service_map else None
-    data = read_responses(paths["responses"], features, options, service_map)
+    data = read_responses(paths["responses"], features, options, service_map, args.q_used)
     print_counts(data)
     if args.detail:
         print("  --detail은 파일럿 사본 폼 응답에만 쓴다. 본 응답에는 쓰지 않는다 (사전등록 v1 0·3장)")
@@ -335,7 +337,7 @@ def cmd_params(args, root: Path) -> int:
         if not (root / getattr(args, name)).is_file():
             raise FileNotFoundError(f"--{name}")
     service_map = parse_service_map(args.service_map) if args.service_map else None
-    data = read_responses(paths["responses"], features, options, service_map)
+    data = read_responses(paths["responses"], features, options, service_map, args.q_used)
     d = detail_counts(data["people"], features, options)
     codebook = sr.load_codebook(root / args.codebook)
     human = sr.load_human(root / args.human)
@@ -359,7 +361,7 @@ def cmd_make(args, root: Path) -> int:
     service_map = parse_service_map(args.service_map)
     if not service_map:
         raise InputError("make에는 --service-map이 필요하다 (계산기는 스냅샷 service 값으로 칸을 맞춘다)")
-    data = read_responses(paths["responses"], features, options, service_map)
+    data = read_responses(paths["responses"], features, options, service_map, args.q_used)
     if not data["people"]:
         raise InputError("시트에 넣을 응답자가 없음")
     rows = build_sheet(data["people"])
@@ -402,7 +404,8 @@ def cmd_import(args, root: Path) -> int:
         comma = sum("," in unicodedata.normalize("NFKC", r[col]) for r in sheet)
         if comma:
             problems.append(f"{col}에 쉼표 {comma}개 (코드가 여럿이면 ;로 나눈다)")
-    problems += rsh.check_extras(sheet, lambda r: r["feature_id"])
+    if not args.free_extras:
+        problems += rsh.check_extras(sheet, lambda r: r["feature_id"])
     if codebook is not None:
         unknown = {c for r in sheet for c in rsh.norm_codes(r["code_final"]) if c != "-" and c not in codebook}
         if unknown:
@@ -452,6 +455,7 @@ def main(argv=None, root: Path = ROOT) -> int:
         p.add_argument("--features", default="docs/ai-protocol/features.txt")
         p.add_argument("--options", default="docs/ai-protocol/options_4-6.txt", help="4-6 보기 파일")
         p.add_argument("--out", default="private/coding")
+        p.add_argument("--q-used", default=Q_USED, help="써본 적을 묻는 문항 제목. 다른 분야 폼이면 그 제목을 그대로 넣는다")
         if name == "count":
             p.add_argument("--detail", action="store_true",
                            help="파일럿 사본 폼에만: 4-3 답 개수, 안 써본 비율, 4-5·4-6 보기 개수, 서술 쓴 비율")
@@ -462,10 +466,13 @@ def main(argv=None, root: Path = ROOT) -> int:
     p.add_argument("--service-map", help="폼 보기=스냅샷 service. 안 주면 모든 서비스를 센다")
     p.add_argument("--features", default="docs/ai-protocol/features.txt")
     p.add_argument("--options", default="docs/ai-protocol/options_4-6.txt", help="4-6 보기 파일")
+    p.add_argument("--q-used", default=Q_USED, help="써본 적을 묻는 문항 제목. 다른 분야 폼이면 그 제목을 그대로 넣는다")
     p = sub.add_parser("import")
     p.add_argument("--sheet", required=True)
     p.add_argument("--codebook", help="코드북 CSV (code, scope). 주면 코드북에 없는 코드에서 멈춘다")
     p.add_argument("--accept-low-kappa", metavar="사유")
+    p.add_argument("--free-extras", action="store_true",
+                   help="alt_means·subtype 값 검사를 건너뛴다 (값 목록이 공고 서비스용이라 다른 분야에서 자기 값을 쓸 때)")
     p.add_argument("--out", default="private/coding")
     try:
         args = ap.parse_args(argv)

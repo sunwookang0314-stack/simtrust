@@ -4,7 +4,7 @@ export const VERDICT_STYLE = {
   "믿고 써도 됨": { key: "trust", rank: 0, say: "사람 답과 충분히 겹쳐요" },
   "참고용": { key: "ref", rank: 1, say: "절반 넘게 겹치지만 확신하긴 일러요" },
   "사람에게 물어볼 것": { key: "ask", rank: 2, say: "아직 사람 답을 대신하기 어려워요" },
-  "자료 부족": { key: "none", rank: 3, say: "비교할 대학생 답이 너무 적어요" },
+  "자료 부족": { key: "none", rank: 3, say: "비교할 사람 답이 너무 적어요" },
   "계산 불가": { key: "none", rank: 4, say: "비교할 AI 이유가 없어요" },
 };
 
@@ -34,8 +34,7 @@ export function verdictWhy(cell) {
 /**
  * 동결 규칙(configs/rules.v1.json, 11/24)으로 낸 판정. method fixed: 응답자 min_humans(5)명 미만 = 자료 부족,
  * 통과율·재현율 둘 다 70% 이상 = 믿고 써도 됨, 둘 다 50% 이상 = 참고용, 아니면 사람에게 물어볼 것.
- * 지금 견본(public/data/sample/)은 초안 규칙(rules.draft.json)으로 계산돼 verdict 칸이 다르다. 실제 결과가 v1 규칙으로
- * 나오면 verdict 칸과 이 값이 같아야 한다. 발표용 화면(Quick)이 이것을 쓴다
+ * 실제 결과(public/data/main/)의 verdict 칸과 이 값이 같아야 한다. 발표용 화면(Quick)이 이것을 쓴다
  */
 export function verdictV1(cell) {
   if (!cell) return null;

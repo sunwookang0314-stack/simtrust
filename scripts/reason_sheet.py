@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXIT_OK, EXIT_USAGE, EXIT_INPUT = 0, 1, 4
 
 # 코딩 규칙 v0.1 4장. 코드 하나에 뜻 하나를 지키려고 같은 이유 안의 세부 정보는 코드가 아니라 칸으로 적는다 (R6)
+# 아래 두 값 목록과 "subtype은 F4만" 검사는 공고 서비스용이다. 다른 분야는 두 칸을 비우거나 import --free-extras로 검사를 끈다
 ALT_MEANS = ("같은 서비스 다른 기능", "다른 공고 서비스", "범용 앱", "사람·학교")
 SUBTYPES = ("맞춤", "인기", "광고", "구분 불가")
 EXTRA_COLS = ("alt_means", "subtype")  # 없는 옛 시트도 받는다
@@ -277,7 +278,8 @@ def cmd_import(args, root: Path) -> int:
         comma = sum("," in unicodedata.normalize("NFKC", r[col]) for r in sheet)
         if comma:
             problems.append(f"{col}에 쉼표 {comma}개 (코드가 여럿이면 ;로 나눈다)")
-    problems += check_extras(sheet, lambda r: key.get(r["item_id"], {}).get("feature_id"))
+    if not args.free_extras:
+        problems += check_extras(sheet, lambda r: key.get(r["item_id"], {}).get("feature_id"))
     if args.codebook:
         try:
             allowed = {c for r in read_csv(root / args.codebook, ["code"]) for c in norm_codes(r["code"])} | {"-"}
@@ -344,6 +346,8 @@ def main(argv=None, root: Path = ROOT) -> int:
     im.add_argument("--key", required=True)
     im.add_argument("--out", default="runs/dev/coded")
     im.add_argument("--codebook", help="코드북 CSV. 주면 코드북에 없는 코드(오타 포함)가 있을 때 멈춘다")
+    im.add_argument("--free-extras", action="store_true",
+                    help="alt_means·subtype 값 검사를 건너뛴다 (값 목록이 공고 서비스용이라 다른 분야에서 자기 값을 쓸 때)")
     im.add_argument("--accept-low-kappa", metavar="사유", default="",
                     help="kappa가 0.6에 못 미쳐도 가져온다. 사유를 agreement JSON에 남긴다")
     try:

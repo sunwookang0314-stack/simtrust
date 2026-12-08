@@ -1,5 +1,5 @@
 """results/*.json 을 읽어서 results/report.html 을 만든다. 차트를 파일 안에 넣어서 이 파일 하나만 있으면 된다."""
-import json, glob, base64, io, html, re, statistics, itertools, sys, os
+import json, glob, base64, io, html, statistics, itertools, sys, os
 from pathlib import Path
 from collections import Counter
 HERE = Path(__file__).parent.resolve(); os.chdir(HERE)

@@ -1,0 +1,247 @@
+{
+ "seed": "delivery-example-20261208",
+ "fake": true,
+ "domain": "example_delivery",
+ "features": [
+  {
+   "id": "F1",
+   "name": "가게 검색·필터"
+  },
+  {
+   "id": "F2",
+   "name": "리뷰 보기"
+  }
+ ],
+ "services": {
+  "배달앱A": "deliverya",
+  "배달앱B": "deliveryb"
+ },
+ "q_used": "최근 6개월 안에 배달앱을 써보신 적이 있나요?",
+ "cell_keys": [
+  "feature_id",
+  "kind"
+ ],
+ "rules": "configs/rules.draft.json (cell_keys만 바꿈, 동결 전)",
+ "steps": {
+  "form_to_sheet count": 0,
+  "form_to_sheet make": 0,
+  "form_to_sheet import --free-extras": 0,
+  "form_to_sheet params": 0,
+  "extract_reasons": 0,
+  "reason_sheet make": 0,
+  "reason_sheet import --free-extras": 0,
+  "score_reasons": 0
+ },
+ "human": {
+  "form_rows": 40,
+  "surveyed": 38,
+  "excluded": {
+   "동의 안 함": 2,
+   "써본 적 없음": 4
+  },
+  "respondents": 34,
+  "sheet_rows": 62,
+  "rows_by_kind": {
+   "nouse_quit": 14,
+   "nouse": 22,
+   "use": 26
+  },
+  "code_rows": 86,
+  "kappa": 0.9833,
+  "params_pilot": "p_nouse=0.324,common=0.594,p_two=0.455"
+ },
+ "ai": {
+  "episodes": 240,
+  "episodes_per_condition": 120,
+  "personas": 10,
+  "repeats": 3,
+  "use_choice": {
+   "use": 253,
+   "nouse": 227
+  },
+  "needs_review": 0,
+  "sheet_items": 797,
+  "code_rows": 806,
+  "kappa": 1.0
+ },
+ "verdicts": {
+  "0": {
+   "nouse": {
+    "사람에게 물어볼 것": 2
+   },
+   "nouse_quit": {
+    "사람에게 물어볼 것": 2
+   },
+   "use": {
+    "사람에게 물어볼 것": 1,
+    "참고용": 1
+   }
+  },
+  "2": {
+   "nouse": {
+    "믿고 써도 됨": 1,
+    "사람에게 물어볼 것": 1
+   },
+   "nouse_quit": {
+    "믿고 써도 됨": 1,
+    "사람에게 물어볼 것": 1
+   },
+   "use": {
+    "믿고 써도 됨": 1,
+    "사람에게 물어볼 것": 1
+   }
+  }
+ },
+ "main_cells": [
+  {
+   "condition": "0",
+   "feature_id": "F1",
+   "kind": "nouse",
+   "n_humans": "9",
+   "ai_episodes": "55",
+   "precision": "0.6",
+   "recall": "1.0",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "0",
+   "feature_id": "F1",
+   "kind": "nouse_quit",
+   "n_humans": "9",
+   "ai_episodes": "55",
+   "precision": "0.4",
+   "recall": "1.0",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "0",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": "14",
+   "ai_episodes": "65",
+   "precision": "0.7143",
+   "recall": "1.0",
+   "verdict": "참고용"
+  },
+  {
+   "condition": "0",
+   "feature_id": "F2",
+   "kind": "nouse",
+   "n_humans": "13",
+   "ai_episodes": "57",
+   "precision": "0.6667",
+   "recall": "1.0",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "0",
+   "feature_id": "F2",
+   "kind": "nouse_quit",
+   "n_humans": "5",
+   "ai_episodes": "57",
+   "precision": "0.3333",
+   "recall": "0.6",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "0",
+   "feature_id": "F2",
+   "kind": "use",
+   "n_humans": "12",
+   "ai_episodes": "63",
+   "precision": "0.625",
+   "recall": "0.8333",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F1",
+   "kind": "nouse",
+   "n_humans": "9",
+   "ai_episodes": "62",
+   "precision": "0.75",
+   "recall": "1.0",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F1",
+   "kind": "nouse_quit",
+   "n_humans": "9",
+   "ai_episodes": "62",
+   "precision": "0.5",
+   "recall": "1.0",
+   "verdict": "믿고 써도 됨"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F1",
+   "kind": "use",
+   "n_humans": "14",
+   "ai_episodes": "58",
+   "precision": "0.8333",
+   "recall": "1.0",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F2",
+   "kind": "nouse",
+   "n_humans": "13",
+   "ai_episodes": "53",
+   "precision": "0.75",
+   "recall": "1.0",
+   "verdict": "믿고 써도 됨"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F2",
+   "kind": "nouse_quit",
+   "n_humans": "5",
+   "ai_episodes": "53",
+   "precision": "0.5",
+   "recall": "0.8",
+   "verdict": "사람에게 물어볼 것"
+  },
+  {
+   "condition": "2",
+   "feature_id": "F2",
+   "kind": "use",
+   "n_humans": "12",
+   "ai_episodes": "67",
+   "precision": "0.8333",
+   "recall": "0.8333",
+   "verdict": "믿고 써도 됨"
+  }
+ ],
+ "checks": {
+  "form_to_sheet make 기본 --q-used(공고 문구)": {
+   "exit": 4,
+   "message": "[입력 오류] 응답 CSV에 폼 B v2 문항 칸이 1개 없음 (첫 번째: 최근 6개월 안에 공모전·대회·인턴·취업 공고 서비스를 써보신 적이 있나요?). 구글폼 응답 시트를 CSV로 내려받은 파일인지, 폼이 바뀌지 않았는지 확인한다"
+  },
+  "form_to_sheet import --free-extras 없이": {
+   "exit": 4,
+   "message": "[입력 오류] 정리 시트를 다 채우지 않았음: alt_means에 정해진 값이 아닌 칸 6개 (같은 서비스 다른 기능 / 다른 공고 서비스 / 범용 앱 / 사람·학교)"
+  },
+  "reason_sheet import --free-extras 없이": {
+   "exit": 4,
+   "message": "[입력 오류] 시트를 다 채우지 않았음: alt_means에 정해진 값이 아닌 칸 21개 (같은 서비스 다른 기능 / 다른 공고 서비스 / 범용 앱 / 사람·학교)"
+  },
+  "run_simulation 입력 검사 (F1, F2)": {
+   "load_protocol": [],
+   "load_nouse46_question": [
+    "features.txt 기능 번호가 F1~F4가 아니다: ['F1', 'F2']"
+   ]
+  },
+  "run_simulation 입력 검사 (D1, D2)": {
+   "load_protocol": [
+    "features.txt 1행이 'F숫자|기능 이름' 형식이 아니다: 'D1|가게 검색·필터'",
+    "features.txt 2행이 'F숫자|기능 이름' 형식이 아니다: 'D2|리뷰 보기'"
+   ],
+   "load_nouse46_question": [
+    "features.txt 1행이 'F숫자|기능 이름' 형식이 아니다: 'D1|가게 검색·필터'",
+    "features.txt 2행이 'F숫자|기능 이름' 형식이 아니다: 'D2|리뷰 보기'"
+   ]
+  }
+ }
+}

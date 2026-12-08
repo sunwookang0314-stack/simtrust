@@ -35,7 +35,8 @@ function Cmd({ lines }) {
 function FeatureTool({ service, setService, text, setText }) {
   const feats = toFeatures(text);
   const file = feats.map(f => `${f.id}|${f.name}`).join("\n");
-  const question = `아래 기능 각각에 대해 "쓸 것 같다" 또는 "안 쓸 것 같다" 중 하나로 답해주세요.\n${feats.map(f => f.name).join("\n")}`;
+  const svc = service.trim();
+  const question = `${svc ? `${svc}의 ` : ""}아래 기능 각각에 대해 "쓸 것 같다" 또는 "안 쓸 것 같다" 중 하나로 답해주세요.\n${feats.map(f => f.name).join("\n")}`;
   return (
     <div className="btool">
       <h3>기능 적어 보기</h3>
@@ -54,7 +55,7 @@ function FeatureTool({ service, setService, text, setText }) {
           <pre>{question}</pre>
         </div>
       </div>
-      <p className="bnote">판정 칸 {feats.length * 2}개 · 칸마다 사람 {SCALE.minHumans}명 이상 필요</p>
+      <p className="bnote">조건 1개 기준 판정 칸 {feats.length * 2}개 (기능당 쓸·안 쓸 2칸) · 칸마다 사람 {SCALE.minHumans}명 이상 필요</p>
     </div>
   );
 }
@@ -66,6 +67,7 @@ export default function Build() {
   const go = n => setParams({ step: String(n) }, { replace: true });
   const [service, setService] = useState("");
   const [text, setText] = useState(DEFAULT_FEATURES);
+  const [editedFeatures, setEditedFeatures] = useState(false);
 
   return (
     <div className="page build ext tmap">
@@ -98,10 +100,17 @@ export default function Build() {
 
           {step.ours && <p className="bours">우리는 <b>{step.ours}</b></p>}
 
-          {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
+          {step.tool === "features" && (
+            <FeatureTool
+              service={service}
+              setService={setService}
+              text={text}
+              setText={next => { setText(next); setEditedFeatures(true); }}
+            />
+          )}
           {step.tool === "results" && (
             <>
-              <CellsViewer />
+              <CellsViewer customFeatures={editedFeatures ? toFeatures(text) : null} />
               <div className="bsubmit">
                 <p><b>PR로 낼 것</b>{SUBMIT.yes.join(" · ")}</p>
                 <p className="no"><b>내면 안 되는 것</b>{SUBMIT.no.join(" · ")}</p>

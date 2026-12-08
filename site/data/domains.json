@@ -53,6 +53,46 @@
           "cues": ["인기 TOP 추천 공고", "넘겨 보는 추천 카드"]
         }
       ]
+    },
+    {
+      "id": "example_delivery",
+      "name": "배달앱 (가짜 예시)",
+      "servicesLabel": "배달앱A·배달앱B",
+      "screenLabel": "배달앱A 앱",
+      "subjectLabel": "배달앱 사용자",
+      "aiLabel": "가상 배달앱 사용자 AI",
+      "dataDir": "data/domains/example_delivery/",
+      "isExample": true,
+      "ruleNote": "가짜 예시 규칙(rules.draft.json, 앵커 비교)으로 계산기 동작을 확인한 샘플이에요",
+      "scale": {
+        "surveyed": 38,
+        "humans": 34,
+        "personas": 10,
+        "episodes": 240,
+        "perFeature": 120,
+        "allFeatures": 240,
+        "minHumans": 5
+      },
+      "conditions": [
+        { "id": "c0", "condition": "0", "name": "그냥 AI (가짜)", "sub": "가짜 모델, 페르소나 없음" },
+        { "id": "c2", "condition": "2", "name": "가상 배달앱 사용자 AI (가짜)", "sub": "가짜 모델이 배달앱 사용자 10명을 연기", "persona": true }
+      ],
+      "features": [
+        {
+          "id": "F1",
+          "name": "가게 검색·필터",
+          "service": "deliverya",
+          "platform": "app",
+          "cues": ["검색창", "최소주문금액·배달팁 필터"]
+        },
+        {
+          "id": "F2",
+          "name": "리뷰 보기",
+          "service": "deliverya",
+          "platform": "app",
+          "cues": ["별점과 후기 목록", "사진 후기 모아 보기"]
+        }
+      ]
     }
   ]
 }
