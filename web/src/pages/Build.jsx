@@ -3,11 +3,10 @@
 // 김민우 방법 A(설문 없이 새 모델 검증)는 뺐다: 사람 코드·캡처를 레포에 안 넣어서 남이 따라 할 수 없다. 3사 비교 설명 한 줄로 대신한다
 // 단계 내용은 lib/guide.js (= docs/새분야_적용가이드.md). 도구는 브라우저 안에서만 돈다(서버·업로드 없음)
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui.jsx";
 import { GROUPS, GUIDE_URL, REPO, STEPS, SUBMIT } from "../lib/guide.js";
 import { SCALE } from "../lib/results.js";
-import ModelBench from "../components/ModelBench.jsx";
 import CellsViewer from "../components/CellsViewer.jsx";
 
 const DEFAULT_FEATURES = "메뉴 검색\n찜한 가게\n";
@@ -65,7 +64,6 @@ export default function Build() {
   const no = Math.min(Math.max(Number(params.get("step") ?? 1) || 0, 0), STEPS.length - 1);
   const step = STEPS[no];
   const go = n => setParams({ step: String(n) }, { replace: true });
-  // 1단계에서 적은 서비스 이름을 위 '내 분야' 카드에 쓴다
   const [service, setService] = useState("");
   const [text, setText] = useState(DEFAULT_FEATURES);
 
@@ -73,21 +71,6 @@ export default function Build() {
     <div className="page build ext tmap">
       <PageHead title="내 분야에도 써 볼 수 있어요"
                 sub="사람 답은 분야마다 한 번만 모으면 돼요." />
-
-      <ModelBench />
-
-      <section className="bfields" aria-label="채워진 분야">
-        <Link className="bfield" to="/demo">
-          <b>공고 서비스</b>
-          <span>기능 4개 · 대학생 {SCALE.humans}명</span>
-          <em>판정 과정 →</em>
-        </Link>
-        <button type="button" className="bfield empty" onClick={() => go(1)}>
-          <b>{service || "내 분야"}</b>
-          <span>비어 있어요</span>
-          <em>채워 보기 →</em>
-        </button>
-      </section>
 
       <section className="bsteps">
         <nav aria-label="단계">

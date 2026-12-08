@@ -1,0 +1,58 @@
+{
+  "defaultDomain": "job_posting",
+  "domains": [
+    {
+      "id": "job_posting",
+      "name": "공고 서비스",
+      "servicesLabel": "링커리어·캠퍼스픽",
+      "screenLabel": "링커리어 웹",
+      "subjectLabel": "대학생",
+      "aiLabel": "가상 대학생 AI",
+      "dataDir": "data/main/",
+      "scale": {
+        "surveyed": 57,
+        "humans": 31,
+        "personas": 40,
+        "episodes": 480,
+        "perFeature": 160,
+        "allFeatures": 640,
+        "minHumans": 5
+      },
+      "conditions": [
+        { "id": "c0", "condition": "0", "name": "그냥 AI", "sub": "gpt-5-mini, 페르소나 없음" },
+        { "id": "c1", "condition": "1", "name": "나이·직업만 준 AI", "sub": "gpt-5-mini에 나이·직업만 알려 줌" },
+        { "id": "c2", "condition": "2", "name": "가상 대학생 AI", "sub": "gpt-5-mini가 대학생 40명을 연기", "persona": true }
+      ],
+      "features": [
+        {
+          "id": "F1",
+          "name": "공고 검색·필터",
+          "service": "linkareer",
+          "platform": "web",
+          "cues": ["검색창", "채용형태·직무·지역 필터"]
+        },
+        {
+          "id": "F2",
+          "name": "공고 저장",
+          "service": "linkareer",
+          "platform": "web",
+          "cues": ["스크랩한 공고 목록", "스크랩 달력으로 보기"]
+        },
+        {
+          "id": "F3",
+          "name": "마감 알림",
+          "service": "linkareer",
+          "platform": "web",
+          "cues": ["알림함", "스크랩한 공고 마감 D-3 알림"]
+        },
+        {
+          "id": "F4",
+          "name": "추천 공고 목록",
+          "service": "linkareer",
+          "platform": "web",
+          "cues": ["인기 TOP 추천 공고", "넘겨 보는 추천 카드"]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 // 실제 실행기는 질문 세 개(Q-AI-USE → Q-AI-WHY-USE → Q-AI-NOUSE)를 차례로 보낸다. 여기서는 쓸 이유 질문만 줄여 보여 주고,
 // 질문 원문은 "질문과 AI 셋 답 보기"(AllAnswers)에 둔다
 import { useEffect, useState } from "react";
+import { OpenAiIcon } from "./BrandIcons.jsx";
 import Shot from "./Shot.jsx";
 import { answerText } from "../lib/story.js";
 import { reduceMotion, useSub } from "../lib/motion.js";
@@ -37,7 +38,7 @@ export default function AskScene({ step, story, service, platform, model }) {
       </div>
 
       <div className={`gpt${thinking ? " think" : ""}`}>
-        <header><b>{model?.name}</b>{thinking ? <em>읽는 중…</em> : <small>{model?.sub}</small>}</header>
+        <header><OpenAiIcon size={20} /><b>{model?.name}</b>{thinking ? <em>읽는 중…</em> : <small>{model?.sub}</small>}</header>
         {step <= 0 && <p className="wait">질문을 기다리는 중</p>}
         {step >= 1 && !thinking && (
           <p className="abub big"><Typer text={answerText(story.answers[0])} run={answering} /></p>
