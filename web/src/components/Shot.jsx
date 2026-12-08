@@ -6,6 +6,7 @@ const CAPTURE_DIR = `${import.meta.env.BASE_URL}captures/`;
 
 function Wire({ service, platform, feature }) {
   const s = SCREENS[service];
+  if (!s) return <div className="wire"><b>{feature}</b></div>;
   const line = w => <div className="wl" style={{ width: `${w}%` }} />;
   if (feature === "F1") return (
     <div className="wire">
@@ -40,14 +41,16 @@ function Wire({ service, platform, feature }) {
   );
 }
 
-export default function Shot({ service, platform, feature, small = false }) {
+export default function Shot({ service, platform, feature, small = false, image }) {
   const [real, setReal] = useState(true);
-  const src = `${CAPTURE_DIR}${service}/${platform}/${feature}.png`;
+  const src = image
+    ? `${import.meta.env.BASE_URL}${image.replace(/^\/+/, "")}`
+    : `${CAPTURE_DIR}${service}/${platform}/${feature}.png`;
   return (
-    <div className={`shotbox${small ? " small" : ""}`} style={{ "--svc": SCREENS[service].color }}>
+    <div className={`shotbox${small ? " small" : ""}`} style={{ "--svc": SCREENS[service]?.color ?? "#3182F6" }}>
       <div className="sbar"><i /><i /><i /><span>{platform === "app" ? "앱" : "웹"} 캡처</span></div>
       {real
-        ? <img src={src} alt={`${service} ${feature} 캡처`} onError={() => setReal(false)} />
+        ? <img src={src} alt={`${service || feature} ${feature} 캡처`} onError={() => setReal(false)} />
         : <Wire service={service} platform={platform} feature={feature} />}
     </div>
   );

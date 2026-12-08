@@ -43,31 +43,63 @@ export const GROUPS = [
 
 const num = v => (v === "" || v == null ? null : Number(v));
 
-async function fetchCsv(name) {
-  const res = await fetch(DIR + name);
+async function fetchCsvAt(dir, name) {
+  const base = dir.startsWith("./") || dir.startsWith("http")
+    ? dir
+    : `${import.meta.env.BASE_URL}${dir.replace(/^\/+/, "")}`;
+  const res = await fetch(`${base.replace(/\/?$/, "/")}${name}`);
   if (!res.ok) throw new Error(`${name}을 못 읽었어요 (${res.status})`);
   return parseCsv(await res.text());
 }
 
+const fetchCsv = name => fetchCsvAt(DIR, name);
+
 let cache = null;
+let domainsCache = null;
+const domainCache = new Map();
 
 // 화면에 보이는 이름만 바꾼다 (코드·숫자·판정은 그대로). 12/6 '기타'(코드북 어느 이유에도 안 맞는 답, U98·C98)가 시연에서 어색해서
 const SHOW_NAME = { 기타: "그 밖의 이유" };
 
+function buildConditionModels(conditions, cells, reasons) {
+  return conditions.map(c => ({
+    ...c,
+    cells: cells.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
+      ...x, n_humans: num(x.n_humans), ai_episodes: num(x.ai_episodes),
+      precision: num(x.precision), recall: num(x.recall),
+    })),
+    reasons: reasons.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
+      ...x, name: SHOW_NAME[x.name] ?? x.name, human_count: num(x.human_count), n_humans: num(x.n_humans),
+      ai_episodes_with_code: num(x.ai_episodes_with_code), ai_episodes: num(x.ai_episodes),
+      personas: personaCounts(x.ai_persona_ids),   // 시연 거름망: 이 이유를 말한 동그라미(페르소나)와 횟수
+    })),
+  }));
+}
+
+export function loadDomains() {
+  domainsCache ??= fetch(`${import.meta.env.BASE_URL}data/domains.json`).then(res => {
+    if (!res.ok) throw new Error(`domains.json을 못 읽었어요 (${res.status})`);
+    return res.json();
+  });
+  return domainsCache;
+}
+
+export function loadDomainData(domain) {
+  const key = `${domain.id}|${domain.dataDir}`;
+  if (!domainCache.has(key)) {
+    const conds = domain.conditions ?? CONDITIONS;
+    const p = Promise.all([
+      fetchCsvAt(domain.dataDir, "cells.csv"),
+      fetchCsvAt(domain.dataDir, "reasons.csv"),
+    ]).then(([cells, reasons]) => buildConditionModels(conds, cells, reasons));
+    domainCache.set(key, p);
+  }
+  return domainCache.get(key);
+}
+
 /** 조건마다 { id, name, cells, reasons }. 판정 칸(scope=main)만 남긴다 */
 export function loadMain() {
   cache ??= Promise.all([fetchCsv("cells.csv"), fetchCsv("reasons.csv")]).then(([cells, reasons]) =>
-    CONDITIONS.map(c => ({
-      ...c,
-      cells: cells.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
-        ...x, n_humans: num(x.n_humans), ai_episodes: num(x.ai_episodes),
-        precision: num(x.precision), recall: num(x.recall),
-      })),
-      reasons: reasons.filter(x => x.scope === "main" && x.condition === c.condition).map(x => ({
-        ...x, name: SHOW_NAME[x.name] ?? x.name, human_count: num(x.human_count), n_humans: num(x.n_humans),
-        ai_episodes_with_code: num(x.ai_episodes_with_code), ai_episodes: num(x.ai_episodes),
-        personas: personaCounts(x.ai_persona_ids),   // 시연 거름망: 이 이유를 말한 동그라미(페르소나)와 횟수
-      })),
-    })));
+    buildConditionModels(CONDITIONS, cells, reasons));
   return cache;
 }
