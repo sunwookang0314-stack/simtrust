@@ -1,0 +1,23 @@
+{
+  "_설명": "링커리어 웹 화면 1세트 Gemini 조건 2 탐색 비교 설정. 본실행과 폴더 완전 분리. 로컬 전용",
+  "snapshot_root": "private/main/snapshots",
+  "personas_dir": "experiments/personas_nemotron_korea/personas_v2/panel",
+  "images_root": "private/main/images",
+  "input_mode": "image",
+  "token_cap": 6000000,
+  "empty_retries": 2,
+  "max_actions_before_done": 15,
+  "neutral_agent_name": "참여자",
+  "cache": true,
+  "raw_responses_path": "runs/gemini_linkareer_web/raw_responses.jsonl",
+  "meta_dir": "runs/gemini_linkareer_web/meta",
+  "cache_dir": "runs/gemini_linkareer_web/cache",
+  "protocol_version": "v0.2",
+  "protocol_dir": "docs/ai-protocol",
+  "question_order": "b",
+  "max_image_stimuli_to_recall": 1,
+  "auto_image_description": false,
+  "require_random_capture_names": true,
+  "tinytroupe_log_dir": "runs/gemini_linkareer_web/logs",
+  "output_token_weight": 5
+}
