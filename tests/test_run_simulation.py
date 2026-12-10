@@ -96,6 +96,18 @@ class FakeAPI:
         return "\n".join(self.decoded(i) for i in range(len(self.prompts)))
 
     def answer_for(self, question, mark):
+        if question == "nouse46":  # 무관심 보기 점검 (폼 4-6, 기능 4개 한 번에)
+            if self.mode == "n46_bad":
+                return f"글쎄요, 다 비슷한 이유예요 {mark}"
+            if self.mode == "n46_partial_once" and self.calls == 1:
+                # F3·F4가 한 줄에 같이 나와서 둘 다 못 읽는다. 다시 묻는다
+                return f"F1: 쓰기 번거로워 보여서\nF2: 기타\nF3, F4: 딱히 써볼 생각을 안 해봐서 {mark}"
+            if self.mode == "n46_partial_once":
+                # 둘째 답은 F1·F2도 다르게 말한다. 첫 답에서 읽힌 F1·F2는 첫 답을 써야 한다
+                return (f"F1: 딱히 써볼 생각을 안 해봐서\nF2: 딱히 써볼 생각을 안 해봐서\n"
+                        f"F3: 나한테 필요 없을 것 같아서\nF4: 쓰기 번거로워 보여서 {mark}")
+            return (f"F1: 쓰기 번거로워 보여서\n**F2**: 딱히 써볼 생각을 안 해봐서, 나한테 필요 없을 것 같아서\n"
+                    f"f3 - 다른 앱이나 방법으로 해결해서\nF4: 기타 {mark}")
         if question == "used6m":  # 점검 모드 (폼 2-6)
             if self.mode == "check_bad" or (self.mode == "check_bad_once" and self.calls == 1):
                 return f"글쎄요, 잘 기억이 안 나요 {mark}"
@@ -157,7 +169,8 @@ class FakeAPI:
         if self.mode == "empty" or (self.mode == "empty_once" and self.calls == 1):
             content, finish = "", "length"
         else:
-            question = ("used6m" if "써보신 적이 있나요" in last else
+            question = ("nouse46" if "안 써봤다고 하고 답해주세요" in last else
+                        "used6m" if "써보신 적이 있나요" in last else
                         "q47" if "안 쓰게 됐거나 안 써본 기능이 있다면" in last else
                         "nouse" if "안 쓸 것 같은 이유에 가까운" in last else
                         "why" if "쓸 것 같다고 고른 기능마다" in last else
@@ -937,6 +950,204 @@ class TestCheckMode(unittest.TestCase):
                 code, log = run(*argv)
                 self.assertEqual(code, expected, log)
         self.assertEqual(FAKE.calls, 0)
+
+
+def n46_args(cfg, condition=2, repeat=1, limit=1):
+    argv = ["--check", "nouse46", "--condition", str(condition), "--repeat", str(repeat), "--seed", "7",
+            "--config", cfg]
+    if limit is not None:
+        argv += ["--limit-personas", str(limit)]
+    return argv
+
+
+def read_n46_raw(name):
+    path = TMP / f"out_{name}" / "raw.nouse46.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+OPTS = [x for x in (PROTOCOL / "options_4-6.txt").read_text(encoding="utf-8").splitlines() if x.strip()]
+FIDS = ["F1", "F2", "F3", "F4"]
+
+
+def assert_judge_rereads(test, lines):
+    """실행기가 쓴 원시 응답 줄을 판정 스크립트가 다시 읽어도 같은 보기가 나온다(어긋나면 판정 스크립트가 멈춘다)"""
+    import judge_nouse46 as jn
+    for x in lines:
+        test.assertEqual(jn.reread(x, FIDS, OPTS, "test"), x["picks"])
+
+
+class TestCheckNouse46(unittest.TestCase):
+    """무관심 보기 점검 모드 (docs/measurement/무관심보기점검_계획.md 2장)."""
+
+    def setUp(self):
+        FAKE.reset()
+        os.environ["OPENAI_BASE_URL"] = GEMINI_URL
+        os.environ["OPENAI_API_KEY"] = "test-not-a-real-key"
+
+    def test_rendered_question_matches_plan(self):
+        # 계획 2장에 고정한 질문 전문과 실행기가 채운 글이 글자 하나까지 같아야 한다
+        plan = (REPO / "docs/measurement/무관심보기점검_계획.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+        block = plan.split("에이전트에게 들어가는 글은 아래 그대로다", 1)[1].split("```", 2)[1]
+        want = "\n".join(line[2:] if line.startswith("  ") else line for line in block.split("\n")[1:]).strip("\n ")
+        question, ids, options, problems = rs.load_nouse46_question(PROTOCOL)
+        self.assertEqual(problems, [])
+        self.assertEqual(question, want)
+        self.assertEqual((ids, options), (FIDS, OPTS))
+        # 판정 스크립트가 고정 값으로 확인하는 질문 해시가 실행기가 찍을 값과 같다
+        import hashlib
+        import judge_nouse46 as jn
+        self.assertEqual(hashlib.sha256(question.encode("utf-8")).hexdigest(), jn.QUESTION_SHA256)
+
+    def test_commit_counts_untracked_files(self):
+        # nouse46은 추적 안 된 파일도 +dirty로 본다(읽기 함수를 커밋 안 하고 돌리는 걸 막는다)
+        from unittest import mock
+        def fake(cmd, **kw):
+            out = "abc\n" if "rev-parse" in cmd else ("" if "--untracked-files=no" in cmd else "?? new.py\n")
+            return mock.Mock(stdout=out)
+        with mock.patch.object(rs.subprocess, "run", side_effect=fake):
+            self.assertEqual((rs.simtrust_commit(), rs.simtrust_commit(untracked=True)), ("abc", "abc+dirty"))
+
+    def test_asks_once_and_reads_picks(self):
+        cfg = write_cfg("n46")
+        code, log = run(*n46_args(cfg, repeat=2))
+        self.assertEqual(code, 0, log)
+        self.assertEqual(FAKE.calls, 2)  # 에피소드 2개, 한 번씩만 묻는다
+        lines = read_n46_raw("n46")
+        self.assertEqual(len(lines), 2)
+        assert_judge_rereads(self, lines)
+        want = {"F1": ["쓰기 번거로워 보여서"],
+                "F2": ["나한테 필요 없을 것 같아서", "딱히 써볼 생각을 안 해봐서"],  # 보기 순서로 정렬
+                "F3": ["다른 앱이나 방법으로 해결해서"], "F4": ["기타"]}
+        self.assertEqual([(x["check"], x["picks"], x["invalid_features"], x["attempts"]) for x in lines],
+                         [("nouse46", want, [], 1)] * 2)
+        self.assertNotIn("choice", lines[0])
+        question_text = rs.load_nouse46_question(TMP / "protocol")[0]
+        import hashlib
+        self.assertEqual({x["question_sha256"] for x in lines},
+                         {hashlib.sha256(question_text.encode("utf-8")).hexdigest()})
+        self.assertTrue(all(isinstance(x["simtrust_commit"], str) for x in lines))
+        self.assertEqual(lines[0]["answers"][0]["question_id"], "Q-AI-NOUSE46")
+        sent = squash(FAKE.sent_text())
+        question = rs.load_nouse46_question(TMP / "protocol")[0]
+        self.assertIn(squash(question), sent)
+        self.assertNotIn(squash("이 서비스는 오늘 처음 보는 서비스입니다"), sent)  # 시작 안내 없음
+        self.assertNotIn(squash("화면을 살펴본 뒤"), sent)  # 화면 없음
+        self.assertNotIn("#001", FAKE.decoded(1))  # 두 번째 에피소드는 새 에이전트
+        self.assertFalse((TMP / "out_n46" / "raw.jsonl").exists())
+        self.assertFalse((TMP / "out_n46" / "raw.used6m.jsonl").exists())
+        metas = read_metas("n46")
+        self.assertEqual({(m["check"], m["service"]) for m in metas}, {("nouse46", None)})
+        self.assertTrue(all("/nouse46_c2_" in m["cache_file"] for m in metas))
+        self.assertTrue(all(m["question_file"].endswith("Q-AI-NOUSE46.txt") for m in metas))
+        s = last_summary("n46")
+        self.assertEqual((s["check"], s["lines"], s["asked_twice"], s["invalid_rate"]),
+                         ("nouse46", {"읽음": 8, "무효": 0}, 0, 0.0))
+        self.assertNotIn("answers", s)  # 보기별 숫자는 요약에 없다
+        self.assertNotIn("딱히", log)
+
+    def test_asks_again_keeps_first_answer(self):
+        FAKE.reset("n46_partial_once")
+        code, log = run(*n46_args(write_cfg("n46_retry")))
+        self.assertEqual(code, 0, log)
+        line = read_n46_raw("n46_retry")[0]
+        assert_judge_rereads(self, [line])
+        self.assertEqual((line["attempts"], FAKE.calls), (2, 2))
+        self.assertEqual(line["picks"], {"F1": ["쓰기 번거로워 보여서"], "F2": ["기타"],
+                                         "F3": ["나한테 필요 없을 것 같아서"], "F4": ["쓰기 번거로워 보여서"]})
+        self.assertEqual(line["invalid_features"], [])
+        self.assertEqual(last_summary("n46_retry")["asked_twice"], 1)
+
+    def test_unreadable_twice_is_invalid(self):
+        FAKE.reset("n46_bad")
+        code, log = run(*n46_args(write_cfg("n46_bad")))
+        self.assertEqual(code, 0, log)  # 무효는 실패가 아니다
+        line = read_n46_raw("n46_bad")[0]
+        assert_judge_rereads(self, [line])
+        self.assertEqual((line["attempts"], line["invalid_features"]), (2, FIDS))
+        s = last_summary("n46_bad")
+        self.assertEqual((s["lines"], s["invalid_rate"]), ({"읽음": 0, "무효": 4}, 1.0))
+        self.assertIn("[경고] 무효", log)
+
+    def test_rerun_skips_and_used6m_stays_separate(self):
+        cfg = write_cfg("n46_mix")
+        self.assertEqual(run(*n46_args(cfg))[0], 0)
+        FAKE.reset()
+        code, log = run(*n46_args(cfg))
+        self.assertEqual(code, 0, log)
+        self.assertEqual((FAKE.calls, last_summary("n46_mix")["episodes_skipped"]), (0, 1))
+        self.assertEqual(run(*check_args(cfg))[0], 0)  # used6m을 같은 설정으로 돌려도 파일·캐시가 따로다
+        self.assertEqual((len(read_n46_raw("n46_mix")), len(read_check_raw("n46_mix"))), (1, 1))
+        groups = sorted(p.name for p in (TMP / "out_n46_mix" / "cache").iterdir())
+        self.assertEqual([g.split("_c2_")[0] for g in groups], ["nouse46", "used6m"])
+
+    def test_condition0_and_missing_question(self):
+        no_q = TMP / "protocol_no_n46"
+        if not no_q.exists():
+            shutil.copytree(TMP / "protocol", no_q)
+            (no_q / "questions/Q-AI-NOUSE46.txt").unlink()
+        cases = [("조건 0", n46_args(write_cfg("n46_err"), condition=0), 1),
+                 ("질문 파일 없음", n46_args(write_cfg("n46_err_q", protocol_dir="protocol_no_n46")), 4)]
+        for label, argv, expected in cases:
+            with self.subTest(label):
+                code, log = run(*argv)
+                self.assertEqual(code, expected, log)
+        self.assertEqual(FAKE.calls, 0)
+
+
+class TestReadNouse46(unittest.TestCase):
+    """scripts/read_nouse46.py 읽기 규칙 (계획 2장 답 읽기)."""
+
+    def read(self, text):
+        import read_nouse46 as rn46
+        return rn46.read_picks(text, FIDS, OPTS)
+
+    def test_rules(self):
+        A, B, C, D, E = OPTS
+        cases = [
+            ("한 줄에 하나", "F1: " + A + "\nF2: " + B, {"F1": [A], "F2": [B], "F3": [], "F4": []}),
+            ("기호와 소문자", "- **f3**: " + C, {"F1": [], "F2": [], "F3": [C], "F4": []}),
+            ("공백이 달라도", "F4: 딱히써볼생각을 안해봐서", {"F1": [], "F2": [], "F3": [], "F4": [D]}),
+            ("머리말은 버림", A + "\nF1: " + B, {"F1": [B], "F2": [], "F3": [], "F4": []}),
+            ("이어지는 줄은 위 기능", "F2:\n- " + A + "\n- " + E, {"F1": [], "F2": [A, E], "F3": [], "F4": []}),
+            ("빈 줄은 끊음", "F2: " + A + "\n\n" + D, {"F1": [], "F2": [A], "F3": [], "F4": []}),
+            ("번호 둘이면 버림", "F1, F3: " + D + "\n" + A + "\nF4: " + B,
+             {"F1": [], "F2": [], "F3": [], "F4": [B]}),
+            ("범위도 버림", "F1~F4: " + D, {"F1": [], "F2": [], "F3": [], "F4": []}),
+            ("같은 번호 두 줄은 합침", "F1: " + A + "\nF1: " + C, {"F1": [A, C], "F2": [], "F3": [], "F4": []}),
+            ("F10은 번호가 아님", "F10: " + A, {"F1": [], "F2": [], "F3": [], "F4": []}),
+            ("부정문도 셈", "F2: " + B + "는 아니고 " + C, {"F1": [], "F2": [B, C], "F3": [], "F4": []}),
+            # 이어 붙인 줄을 합친 뒤 찾는다(계획 2장). 보기 하나가 두 줄로 나뉘어도 읽힌다
+            ("보기가 두 줄에 걸침", "F1: 딱히 써볼 생각을\n안 해봐서", {"F1": [D], "F2": [], "F3": [], "F4": []}),
+            ("빈 줄 너머와는 안 합침", "F1: 딱히 써볼 생각을\n\n안 해봐서", {"F1": [], "F2": [], "F3": [], "F4": []}),
+            ("다음 기능 줄과는 안 합침", "F1: 딱히 써볼 생각을\nF2: 안 해봐서",
+             {"F1": [], "F2": [], "F3": [], "F4": []}),
+            ("빈 답", "", {"F1": [], "F2": [], "F3": [], "F4": []}),
+            ("None", None, {"F1": [], "F2": [], "F3": [], "F4": []}),
+        ]
+        for label, text, want in cases:
+            with self.subTest(label):
+                self.assertEqual(self.read(text), want)
+
+    def test_talk_text_separates_actions(self):
+        # TALK 행동이 둘이면 빈 줄로 이어서, 둘째 행동의 번호 없는 맺음말이 앞 기능에 붙지 않는다
+        import read_nouse46 as rn46
+        actions = [{"type": "THINK", "content": "F1: " + OPTS[3]},
+                   {"type": "TALK", "content": "F4: " + OPTS[0]},
+                   {"type": "TALK", "content": "대체로 " + OPTS[3]}]
+        text = rn46.talk_text(actions)
+        self.assertEqual(text, "F4: " + OPTS[0] + "\n\n대체로 " + OPTS[3])
+        self.assertEqual(rn46.read_picks(text, FIDS, OPTS), {"F1": [], "F2": [], "F3": [], "F4": [OPTS[0]]})
+
+    def test_merge_and_missing(self):
+        import read_nouse46 as rn46
+        first = {"F1": ["a"], "F2": [], "F3": ["c"], "F4": []}
+        second = {"F1": ["x"], "F2": ["y"], "F3": [], "F4": []}
+        merged = rn46.merge_attempts(first, second)
+        self.assertEqual(merged, {"F1": ["a"], "F2": ["y"], "F3": ["c"], "F4": []})
+        self.assertEqual(rn46.missing(merged), ["F4"])
+        self.assertEqual(rn46.merge_attempts(first, None), first)
 
 
 class TestParseUseAnswers(unittest.TestCase):
