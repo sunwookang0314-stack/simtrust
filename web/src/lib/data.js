@@ -1,6 +1,8 @@
 // 판정 계산기(scripts/score_reasons.py) 결과 파일을 읽는다.
 // 지금은 public/data/sample/의 가짜 견본이고, 실제 결과가 나오면 DATA_DIR의 파일만 바꾼다.
 
+import { judgeFixed } from "./verdict.js";
+
 const DATA_DIR = `${import.meta.env.BASE_URL}data/sample/`;
 
 // 검증받는 AI 4개 (11/11 구조 확정)
@@ -80,16 +82,18 @@ function personaCounts(ids) {
 
 let cache = null;
 
-/** 모델마다 칸(cells)과 이유(reasons). 판정 칸(scope=main)만 남긴다. */
+/** 모델마다 칸(cells)과 이유(reasons). 판정 칸(scope=main)만 남긴다.
+ *  판정(verdict)은 동결 규칙 v1(11/24)로 여기서 다시 계산해 서비스·발표 시연·결과 지도가 같은 결론을 내게 한다(11/25).
+ *  견본 파일의 verdict 칸은 초안 규칙(main)이라 verdict_draft로 남긴다. 동결 규칙으로 견본이 다시 나오면 둘이 같아진다 */
 export function loadAll() {
   cache ??= Promise.all(MODELS.map(async m => {
     const [cells, reasons] = await Promise.all([fetchCsv(`cells_${m.id}.csv`), fetchCsv(`reasons_${m.id}.csv`)]);
     return {
       ...m,
-      cells: cells.filter(c => c.scope === "main").map(c => ({
-        ...c, n_humans: num(c.n_humans), ai_episodes: num(c.ai_episodes),
-        precision: num(c.precision), recall: num(c.recall),
-      })),
+      cells: cells.filter(c => c.scope === "main").map(c => {
+        const x = { ...c, n_humans: num(c.n_humans), ai_episodes: num(c.ai_episodes), precision: num(c.precision), recall: num(c.recall) };
+        return { ...x, verdict_draft: c.verdict, verdict: judgeFixed(x) };
+      }),
       reasons: reasons.filter(r => r.scope === "main").map(r => ({
         ...r, human_count: num(r.human_count), n_humans: num(r.n_humans),
         ai_episodes_with_code: num(r.ai_episodes_with_code), ai_episodes: num(r.ai_episodes),

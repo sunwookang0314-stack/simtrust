@@ -42,7 +42,7 @@ function chapterText(ch, k, x) {
       { title: "대학생은 말했는데 AI가 놓친 이유도 있어요", sub: "" },
       { title: `그래서, ${x.model} 말을 믿어도 될까요?`, sub: "위 버튼으로 Claude·Gemini·페르소나 AI도 걸러 볼 수 있어요." },
     ],
-    result: [{ title: x.headline, sub: "두 비율이 모두 70%를 넘어야 믿고 써도 돼요. 카드를 누르면 그 AI의 거름망을 다시 봐요." }],
+    result: [{ title: x.headline, sub: "두 비율이 모두 70% 이상이어야 믿고 써도 돼요. 카드를 누르면 그 AI의 거름망을 다시 봐요." }],
   };
   return T[ch]?.[Math.max(k, 0)];
 }
@@ -188,7 +188,7 @@ export default function Demo() {
             <p>두 비율이 <b>모두 70% 이상이면 믿고 써도 됨</b>, 모두 50% 이상이면 참고용, 아니면 사람에게 물어볼 것이에요. 막대의 눈금 두 개가 50%와 70%예요.</p>
             <p>비교 대상은 같은 질문에 답한 대학생 {HUMAN_POOL.respondents}명({HUMAN_POOL.services}개 공고 서비스 합침)이에요.
               대학생은 안 말했지만 AI 답의 1/3 이상에서 나온 이유는 버리지 않고 <b>사람에게 확인할 후보</b>로 남겨요 (판정 점수에는 안 넣어요).</p>
-            <p className="basis">판정 규칙 fixed_70 (11/22 동결) · 지금 견본은 규칙 초안(main)으로 낸 판정이라 막대와 판정이 안 맞는 칸이 있어요</p>
+            <p className="basis">판정 규칙 fixed_70 (11/24 동결, configs/rules.v1.json) · 견본 파일의 판정 칸은 초안 규칙(main)이라 화면에서 동결 규칙으로 다시 계산해요</p>
           </More>
           <Link className="btn pri lg" to={`/map?kind=${params.kind}`}>기능 전체 결과 보기 →</Link>
         </div>
