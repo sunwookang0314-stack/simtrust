@@ -1,0 +1,325 @@
+{
+ "channel": "ax",
+ "topic": "SimTrust 시연영상 60초",
+ "target_sec": 60,
+ "hook_formulas": [],
+ "chapters": [
+  {
+   "id": "c0",
+   "title": "시연"
+  }
+ ],
+ "segments": [
+  {
+   "id": "e01",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "내가 만든 서비스, AI로 검증은 받아 보고 싶은데…",
+   "tts_text": "내가 만든 서비스, 에이아이로 검증은 받아 보고 싶은데…",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": "창업자",
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "e01-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "e02",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "그게 진짜 믿어도 될지… 모르겠어…",
+   "tts_text": "[sighs] 그게 진짜 믿어도 될지… 모르겠어…",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": "창업자",
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "e02-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g01",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "그 답을 믿어도 되는지, 재는 도구를 만들었습니다. SimTrust!",
+   "tts_text": "그 답을 믿어도 되는지, 재는 도구를 만들었습니다. 심트러스트!",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g01-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g02",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "가상 대학생 AI 40명과 실제 대학생에게 똑같은 질문을 던집니다.",
+   "tts_text": "가상 대학생 에이아이 마흔 명과 실제 대학생에게 똑같은 질문을 던집니다.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g02-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g03",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "AI가 말한 이유를 사람 답으로 걸러서, 믿고 써도 됨, 참고용, 사람에게 물어볼 것. 셋 중 하나로 판정하죠.",
+   "tts_text": "에이아이가 말한 이유를 사람 답으로 걸러서, 믿고 써도 됨, 참고용, 사람에게 물어볼 것. 셋 중 하나로 판정하죠.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g03-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g04",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "실제로 재 보니, 최근 6개월 안 써 봤다는 답이 대학생은 43.9%, AI는 5.1%. AI는 쓰겠다는 쪽으로 쏠렸습니다.",
+   "tts_text": "실제로 재 보니, 최근 육 개월 안 써 봤다는 답이 대학생은 사십삼 점 구 퍼센트, 에이아이는 오 점 일 퍼센트. 에이아이는 쓰겠다는 쪽으로 쏠렸습니다.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g04-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g05",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "판정 규칙은 결과를 보기 전에 고정했고, 같은 40명으로 ChatGPT, Gemini, Claude까지 비교했습니다.",
+   "tts_text": "판정 규칙은 결과를 보기 전에 고정했고, 같은 마흔 명으로 챗지피티, 제미나이, 클로드까지 비교했습니다.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g05-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g06",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "오픈소스라, 내 분야 데이터를 넣으면 같은 방식으로 판정할 수 있습니다.",
+   "tts_text": "오픈소스라, 내 분야 데이터를 넣으면 같은 방식으로 판정할 수 있습니다.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g06-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "e03",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "와, AI 답을 어디까지 믿을지 이제 알겠네!",
+   "tts_text": "와, 에이아이 답을 어디까지 믿을지 이제 알겠네!",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": "창업자",
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "e03-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  },
+  {
+   "id": "g07",
+   "chapter": "c0",
+   "section": "hook",
+   "beat": null,
+   "by_operator": false,
+   "narration": "AI 가상 사용자, 믿기 전에 먼저 재 보세요. SimTrust.",
+   "tts_text": "에이아이 가상 사용자, 믿기 전에 먼저 재 보세요. 심트러스트.",
+   "emphasis": [],
+   "prosody": [],
+   "claim_type": "fact",
+   "sources": [],
+   "about_person": null,
+   "negative": false,
+   "speaker": null,
+   "corrected_by": null,
+   "cuts": [
+    {
+     "id": "g07-1",
+     "at_word": 0,
+     "transition": "hardcut",
+     "visual": {
+      "type": "coin",
+      "data": {
+       "pose": "smile"
+      }
+     },
+     "sfx_cues": []
+    }
+   ]
+  }
+ ],
+ "boards": {}
+}
