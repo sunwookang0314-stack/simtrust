@@ -1,5 +1,5 @@
-// 벤치마크 서비스의 기능별 화면. 실제 캡처는 비공개(TRD SEC-12)라 레포에는 그린 화면(와이어프레임)만 둔다.
-// 발표 때 public/captures/{service}/{platform}/{F1~F4}.png 를 넣으면 그 캡처를 띄운다 (.gitignore)
+// 벤치마크 서비스의 기능별 화면. 실제 캡처는 비공개(TRD SEC-12)라 레포에는 그린 화면(와이어프레임)을 둔다.
+// public/captures/{service}/{platform}/{F1~F4}.png 를 넣으면 그 캡처를 띄운다. 12/7부터 링커리어 웹 4장만 레포·배포에 있다
 // 문구 근거: docs/form-b/SimTrust-폼B-v2-초안.md 217행 (11/1·11/2 두 서비스 앱·웹 확인 기록)
 
 export const PLATFORMS = [

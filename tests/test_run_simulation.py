@@ -18,6 +18,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# TinyTroupe가 없는 환경(제출본 실행_3_테스트.bat 등)에서는 이 파일만 건너뛴다. 설치 절차는 README
+import importlib.util
+if importlib.util.find_spec("tinytroupe") is None:
+    raise unittest.SkipTest("tinytroupe가 설치돼 있지 않음")
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 

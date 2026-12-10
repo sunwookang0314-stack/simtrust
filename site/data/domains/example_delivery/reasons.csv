@@ -1,0 +1,201 @@
+﻿scope,condition,service,platform,feature_id,kind,type,code,name,common,ai_episodes_with_code,ai_episodes,human_count,n_humans,passed,basis,ai_personas,ai_persona_ids
+main,0,*,*,F1,nouse,ai_reason,C01,필요 없음,Y,9,55,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,9,app:C0-01;app:C0-07;web:C0-01;web:C0-03;web:C0-04;web:C0-05;web:C0-05;web:C0-06;web:C0-08
+main,0,*,*,F1,nouse,ai_reason,C02,다른 방법으로 해결,Y,3,55,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,3,app:C0-10;web:C0-04;web:C0-05
+main,0,*,*,F1,nouse,ai_reason,C03,번거롭거나 어려움,Y,3,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,3,app:C0-04;app:C0-08;web:C0-07
+main,0,*,*,F1,nouse,ai_reason,C04,써볼 계기가 없었음,Y,4,55,1,9,Y,응답자 9명 중 1명이 같은 이유를 말함,4,app:C0-06;app:C0-10;web:C0-01;web:C0-10
+main,0,*,*,F1,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,4,55,4,9,Y,응답자 9명 중 4명이 같은 이유를 말함,3,app:C0-01;app:C0-04;app:C0-06
+main,0,*,*,F1,nouse,ai_reason,C06,가입·로그인 부담,Y,16,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,12,app:C0-01;app:C0-01;app:C0-02;app:C0-02;app:C0-05;app:C0-06;app:C0-08;app:C0-09;web:C0-03;web:C0-04;web:C0-05;web:C0-07
+main,0,*,*,F1,nouse,ai_reason,C98,기타,N,13,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,13,app:C0-01;app:C0-04;app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-09;app:C0-10;app:C0-10;web:C0-03;web:C0-03;web:C0-04;web:C0-08
+main,0,*,*,F1,nouse,ai_reason,F1-01,원하는 조건 항목이 없음,N,5,55,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,5,app:C0-03;app:C0-03;app:C0-04;web:C0-02;web:C0-08
+main,0,*,*,F1,nouse,ai_reason,F1-02,검색 결과가 안 맞음,N,4,55,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,3,app:C0-03;app:C0-08;web:C0-08
+main,0,*,*,F1,nouse,ai_reason,F1-03,가까운 가게만 뜸,N,17,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,16,app:C0-01;app:C0-03;app:C0-04;app:C0-04;app:C0-05;app:C0-06;app:C0-10;web:C0-01;web:C0-02;web:C0-03;web:C0-05;web:C0-07;web:C0-07;web:C0-08;web:C0-09;web:C0-10
+main,0,*,*,F1,nouse_quit,ai_reason,C01,필요 없음,Y,9,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,9,app:C0-01;app:C0-07;web:C0-01;web:C0-03;web:C0-04;web:C0-05;web:C0-05;web:C0-06;web:C0-08
+main,0,*,*,F1,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,3,55,1,9,Y,응답자 9명 중 1명이 같은 이유를 말함,3,app:C0-10;web:C0-04;web:C0-05
+main,0,*,*,F1,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,3,55,4,9,Y,응답자 9명 중 4명이 같은 이유를 말함,3,app:C0-04;app:C0-08;web:C0-07
+main,0,*,*,F1,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,4,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,4,app:C0-06;app:C0-10;web:C0-01;web:C0-10
+main,0,*,*,F1,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,4,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,3,app:C0-01;app:C0-04;app:C0-06
+main,0,*,*,F1,nouse_quit,ai_reason,C06,가입·로그인 부담,Y,16,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,12,app:C0-01;app:C0-01;app:C0-02;app:C0-02;app:C0-05;app:C0-06;app:C0-08;app:C0-09;web:C0-03;web:C0-04;web:C0-05;web:C0-07
+main,0,*,*,F1,nouse_quit,ai_reason,C98,기타,N,13,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,13,app:C0-01;app:C0-04;app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-09;app:C0-10;app:C0-10;web:C0-03;web:C0-03;web:C0-04;web:C0-08
+main,0,*,*,F1,nouse_quit,ai_reason,F1-01,원하는 조건 항목이 없음,N,5,55,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,5,app:C0-03;app:C0-03;app:C0-04;web:C0-02;web:C0-08
+main,0,*,*,F1,nouse_quit,ai_reason,F1-02,검색 결과가 안 맞음,N,4,55,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,3,app:C0-03;app:C0-08;web:C0-08
+main,0,*,*,F1,nouse_quit,ai_reason,F1-03,가까운 가게만 뜸,N,17,55,0,9,N,응답자 중 이 이유를 말한 사람 없음,16,app:C0-01;app:C0-03;app:C0-04;app:C0-04;app:C0-05;app:C0-06;app:C0-10;web:C0-01;web:C0-02;web:C0-03;web:C0-05;web:C0-07;web:C0-07;web:C0-08;web:C0-09;web:C0-10
+main,0,*,*,F1,use,ai_reason,F1-U01,원하는 조건만 골라 봄,N,19,65,6,14,Y,응답자 14명 중 6명이 같은 이유를 말함,17,app:C0-01;app:C0-02;app:C0-03;app:C0-03;app:C0-04;app:C0-06;app:C0-07;app:C0-07;app:C0-08;app:C0-10;web:C0-03;web:C0-04;web:C0-04;web:C0-06;web:C0-06;web:C0-07;web:C0-10
+main,0,*,*,F1,use,ai_reason,F1-U02,정렬로 고르기 쉬움,N,8,65,5,14,Y,응답자 14명 중 5명이 같은 이유를 말함,8,app:C0-03;app:C0-07;app:C0-10;web:C0-01;web:C0-02;web:C0-02;web:C0-04;web:C0-08
+main,0,*,*,F1,use,ai_reason,U01,시간과 수고가 줄어듦,Y,11,65,4,14,Y,응답자 14명 중 4명이 같은 이유를 말함,10,app:C0-02;app:C0-07;app:C0-09;web:C0-01;web:C0-02;web:C0-05;web:C0-06;web:C0-09;web:C0-09;web:C0-10
+main,0,*,*,F1,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,4,65,3,14,Y,응답자 14명 중 3명이 같은 이유를 말함,4,app:C0-09;web:C0-06;web:C0-06;web:C0-10
+main,0,*,*,F1,use,ai_reason,U03,한곳에서 비교해 봄,Y,6,65,2,14,Y,응답자 14명 중 2명이 같은 이유를 말함,6,app:C0-02;app:C0-03;app:C0-05;app:C0-05;app:C0-06;web:C0-01
+main,0,*,*,F1,use,ai_reason,U04,습관처럼 씀,Y,27,65,0,14,N,응답자 중 이 이유를 말한 사람 없음,22,app:C0-01;app:C0-01;app:C0-03;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-08;app:C0-08;app:C0-09;app:C0-10;web:C0-01;web:C0-02;web:C0-02;web:C0-03;web:C0-03;web:C0-05;web:C0-08;web:C0-08;web:C0-09;web:C0-09;web:C0-10
+main,0,*,*,F1,use,ai_reason,U98,기타,N,19,65,0,14,N,응답자 중 이 이유를 말한 사람 없음,16,app:C0-01;app:C0-02;app:C0-04;app:C0-04;app:C0-07;app:C0-07;app:C0-08;app:C0-08;app:C0-10;web:C0-02;web:C0-04;web:C0-06;web:C0-06;web:C0-07;web:C0-08;web:C0-09
+main,0,*,*,F2,nouse,ai_reason,C01,필요 없음,Y,3,57,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,3,app:C0-07;web:C0-04;web:C0-09
+main,0,*,*,F2,nouse,ai_reason,C02,다른 방법으로 해결,Y,6,57,3,13,Y,응답자 13명 중 3명이 같은 이유를 말함,6,app:C0-01;app:C0-05;app:C0-06;app:C0-09;app:C0-09;app:C0-10
+main,0,*,*,F2,nouse,ai_reason,C04,써볼 계기가 없었음,Y,1,57,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,1,app:C0-09
+main,0,*,*,F2,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,8,57,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,8,app:C0-06;app:C0-08;app:C0-09;app:C0-10;app:C0-10;web:C0-03;web:C0-07;web:C0-08
+main,0,*,*,F2,nouse,ai_reason,C06,가입·로그인 부담,Y,16,57,0,13,N,응답자 중 이 이유를 말한 사람 없음,14,app:C0-01;app:C0-02;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-07;app:C0-08;web:C0-01;web:C0-01;web:C0-05;web:C0-05;web:C0-08;web:C0-10
+main,0,*,*,F2,nouse,ai_reason,C98,기타,N,19,57,0,13,N,응답자 중 이 이유를 말한 사람 없음,16,app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-10;web:C0-01;web:C0-02;web:C0-03;web:C0-05;web:C0-06;web:C0-06;web:C0-08;web:C0-08;web:C0-09;web:C0-10;web:C0-10
+main,0,*,*,F2,nouse,ai_reason,F2-01,후기를 못 믿음,N,12,57,7,13,Y,응답자 13명 중 7명이 같은 이유를 말함,10,app:C0-05;app:C0-07;app:C0-08;app:C0-09;web:C0-02;web:C0-05;web:C0-05;web:C0-06;web:C0-07;web:C0-08
+main,0,*,*,F2,nouse,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,3,57,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,3,app:C0-02;app:C0-08;app:C0-09
+main,0,*,*,F2,nouse,ai_reason,F2-03,사진 후기가 적음,N,12,57,0,13,N,응답자 중 이 이유를 말한 사람 없음,11,app:C0-01;app:C0-05;app:C0-07;app:C0-08;web:C0-02;web:C0-04;web:C0-05;web:C0-06;web:C0-07;web:C0-08;web:C0-09
+main,0,*,*,F2,nouse_quit,ai_reason,C01,필요 없음,Y,3,57,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,3,app:C0-07;web:C0-04;web:C0-09
+main,0,*,*,F2,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,6,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,6,app:C0-01;app:C0-05;app:C0-06;app:C0-09;app:C0-09;app:C0-10
+main,0,*,*,F2,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,1,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,1,app:C0-09
+main,0,*,*,F2,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,8,57,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,8,app:C0-06;app:C0-08;app:C0-09;app:C0-10;app:C0-10;web:C0-03;web:C0-07;web:C0-08
+main,0,*,*,F2,nouse_quit,ai_reason,C06,가입·로그인 부담,Y,16,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,14,app:C0-01;app:C0-02;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-07;app:C0-08;web:C0-01;web:C0-01;web:C0-05;web:C0-05;web:C0-08;web:C0-10
+main,0,*,*,F2,nouse_quit,ai_reason,C98,기타,N,19,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,16,app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-10;web:C0-01;web:C0-02;web:C0-03;web:C0-05;web:C0-06;web:C0-06;web:C0-08;web:C0-08;web:C0-09;web:C0-10;web:C0-10
+main,0,*,*,F2,nouse_quit,ai_reason,F2-01,후기를 못 믿음,N,12,57,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,10,app:C0-05;app:C0-07;app:C0-08;app:C0-09;web:C0-02;web:C0-05;web:C0-05;web:C0-06;web:C0-07;web:C0-08
+main,0,*,*,F2,nouse_quit,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,3,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,3,app:C0-02;app:C0-08;app:C0-09
+main,0,*,*,F2,nouse_quit,ai_reason,F2-03,사진 후기가 적음,N,12,57,0,5,N,응답자 중 이 이유를 말한 사람 없음,11,app:C0-01;app:C0-05;app:C0-07;app:C0-08;web:C0-02;web:C0-04;web:C0-05;web:C0-06;web:C0-07;web:C0-08;web:C0-09
+main,0,*,*,F2,nouse_quit,missed,C03,번거롭거나 어려움,Y,0,57,2,5,,응답자 5명 중 2명이 말했는데 AI는 안 말함,0,
+main,0,*,*,F2,nouse_quit,missed,C98@사람,기타,N,0,57,1,5,,응답자 5명 중 1명이 말했는데 AI는 안 말함,0,
+main,0,*,*,F2,use,ai_reason,F2-U01,맛과 양을 미리 확인,N,12,63,4,12,Y,응답자 12명 중 4명이 같은 이유를 말함,12,app:C0-01;app:C0-03;app:C0-03;app:C0-04;app:C0-04;app:C0-07;app:C0-09;web:C0-01;web:C0-02;web:C0-04;web:C0-06;web:C0-10
+main,0,*,*,F2,use,ai_reason,F2-U02,사장님 답글로 가게를 판단,N,12,63,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,10,app:C0-04;app:C0-06;app:C0-08;web:C0-03;web:C0-04;web:C0-04;web:C0-05;web:C0-07;web:C0-07;web:C0-10
+main,0,*,*,F2,use,ai_reason,F2-U03,메뉴 고르는 데 참고,N,13,63,0,12,N,응답자 중 이 이유를 말한 사람 없음,12,app:C0-01;app:C0-02;app:C0-07;app:C0-10;web:C0-01;web:C0-02;web:C0-03;web:C0-03;web:C0-04;web:C0-05;web:C0-09;web:C0-10
+main,0,*,*,F2,use,ai_reason,U01,시간과 수고가 줄어듦,Y,14,63,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,12,app:C0-02;app:C0-04;app:C0-04;app:C0-09;app:C0-10;web:C0-01;web:C0-02;web:C0-05;web:C0-05;web:C0-07;web:C0-09;web:C0-10
+main,0,*,*,F2,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,3,63,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,3,web:C0-04;web:C0-04;web:C0-07
+main,0,*,*,F2,use,ai_reason,U03,한곳에서 비교해 봄,Y,6,63,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,6,app:C0-02;app:C0-03;app:C0-06;app:C0-10;web:C0-03;web:C0-09
+main,0,*,*,F2,use,ai_reason,U04,습관처럼 씀,Y,17,63,0,12,N,응답자 중 이 이유를 말한 사람 없음,13,app:C0-01;app:C0-02;app:C0-02;app:C0-03;app:C0-03;app:C0-04;app:C0-05;app:C0-06;web:C0-02;web:C0-03;web:C0-03;web:C0-06;web:C0-10
+main,0,*,*,F2,use,ai_reason,U98,기타,N,10,63,0,12,N,응답자 중 이 이유를 말한 사람 없음,10,app:C0-03;app:C0-03;app:C0-05;app:C0-07;app:C0-07;app:C0-10;web:C0-03;web:C0-07;web:C0-08;web:C0-09
+main,0,*,*,F2,use,missed,U98@사람,기타,N,0,63,1,12,,응답자 12명 중 1명이 말했는데 AI는 안 말함,0,
+main,2,*,*,F1,nouse,ai_reason,C01,필요 없음,Y,17,62,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,13,app:P01;app:P01;app:P03;app:P03;app:P06;app:P08;web:P01;web:P04;web:P06;web:P07;web:P08;web:P09;web:P10
+main,2,*,*,F1,nouse,ai_reason,C02,다른 방법으로 해결,Y,8,62,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,6,app:P01;app:P03;app:P07;app:P09;web:P02;web:P07
+main,2,*,*,F1,nouse,ai_reason,C03,번거롭거나 어려움,Y,9,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,8,app:P01;app:P02;app:P03;app:P05;app:P09;app:P10;web:P02;web:P04
+main,2,*,*,F1,nouse,ai_reason,C04,써볼 계기가 없었음,Y,9,62,1,9,Y,응답자 9명 중 1명이 같은 이유를 말함,7,app:P01;app:P01;app:P09;web:P01;web:P01;web:P07;web:P10
+main,2,*,*,F1,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,1,62,4,9,Y,응답자 9명 중 4명이 같은 이유를 말함,1,web:P02
+main,2,*,*,F1,nouse,ai_reason,C98,기타,N,3,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,3,web:P04;web:P05;web:P08
+main,2,*,*,F1,nouse,ai_reason,F1-01,원하는 조건 항목이 없음,N,19,62,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,15,app:P02;app:P02;app:P04;app:P06;app:P07;app:P07;app:P08;app:P08;web:P01;web:P02;web:P03;web:P04;web:P08;web:P09;web:P10
+main,2,*,*,F1,nouse,ai_reason,F1-02,검색 결과가 안 맞음,N,14,62,2,9,Y,응답자 9명 중 2명이 같은 이유를 말함,11,app:P01;app:P02;app:P04;app:P07;app:P10;web:P04;web:P06;web:P08;web:P09;web:P09;web:P10
+main,2,*,*,F1,nouse_quit,ai_reason,C01,필요 없음,Y,17,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,13,app:P01;app:P01;app:P03;app:P03;app:P06;app:P08;web:P01;web:P04;web:P06;web:P07;web:P08;web:P09;web:P10
+main,2,*,*,F1,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,8,62,1,9,Y,응답자 9명 중 1명이 같은 이유를 말함,6,app:P01;app:P03;app:P07;app:P09;web:P02;web:P07
+main,2,*,*,F1,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,9,62,4,9,Y,응답자 9명 중 4명이 같은 이유를 말함,8,app:P01;app:P02;app:P03;app:P05;app:P09;app:P10;web:P02;web:P04
+main,2,*,*,F1,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,9,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,7,app:P01;app:P01;app:P09;web:P01;web:P01;web:P07;web:P10
+main,2,*,*,F1,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,1,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,1,web:P02
+main,2,*,*,F1,nouse_quit,ai_reason,C98,기타,N,3,62,0,9,N,응답자 중 이 이유를 말한 사람 없음,3,web:P04;web:P05;web:P08
+main,2,*,*,F1,nouse_quit,ai_reason,F1-01,원하는 조건 항목이 없음,N,19,62,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,15,app:P02;app:P02;app:P04;app:P06;app:P07;app:P07;app:P08;app:P08;web:P01;web:P02;web:P03;web:P04;web:P08;web:P09;web:P10
+main,2,*,*,F1,nouse_quit,ai_reason,F1-02,검색 결과가 안 맞음,N,14,62,3,9,Y,응답자 9명 중 3명이 같은 이유를 말함,11,app:P01;app:P02;app:P04;app:P07;app:P10;web:P04;web:P06;web:P08;web:P09;web:P09;web:P10
+main,2,*,*,F1,use,ai_reason,F1-U01,원하는 조건만 골라 봄,N,28,58,6,14,Y,응답자 14명 중 6명이 같은 이유를 말함,20,app:P02;app:P03;app:P03;app:P04;app:P04;app:P05;app:P06;app:P07;app:P10;web:P01;web:P03;web:P05;web:P05;web:P06;web:P06;web:P07;web:P08;web:P09;web:P10;web:P10
+main,2,*,*,F1,use,ai_reason,F1-U02,정렬로 고르기 쉬움,N,10,58,5,14,Y,응답자 14명 중 5명이 같은 이유를 말함,9,app:P02;app:P05;app:P06;app:P06;app:P09;app:P10;web:P05;web:P06;web:P07
+main,2,*,*,F1,use,ai_reason,U01,시간과 수고가 줄어듦,Y,17,58,4,14,Y,응답자 14명 중 4명이 같은 이유를 말함,14,app:P03;app:P05;app:P08;app:P08;app:P09;app:P10;web:P03;web:P05;web:P05;web:P07;web:P07;web:P08;web:P09;web:P10
+main,2,*,*,F1,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,14,58,3,14,Y,응답자 14명 중 3명이 같은 이유를 말함,13,app:P02;app:P03;app:P07;app:P08;app:P09;app:P10;web:P04;web:P05;web:P05;web:P06;web:P09;web:P09;web:P10
+main,2,*,*,F1,use,ai_reason,U03,한곳에서 비교해 봄,Y,12,58,2,14,Y,응답자 14명 중 2명이 같은 이유를 말함,10,app:P04;app:P05;app:P05;app:P06;app:P07;app:P07;app:P10;web:P03;web:P04;web:P10
+main,2,*,*,F1,use,ai_reason,U98,기타,N,2,58,0,14,N,응답자 중 이 이유를 말한 사람 없음,2,web:P03;web:P05
+main,2,*,*,F2,nouse,ai_reason,C01,필요 없음,Y,11,53,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,11,app:P01;app:P02;app:P04;app:P07;app:P07;app:P10;web:P02;web:P04;web:P04;web:P07;web:P10
+main,2,*,*,F2,nouse,ai_reason,C02,다른 방법으로 해결,Y,4,53,3,13,Y,응답자 13명 중 3명이 같은 이유를 말함,3,app:P02;app:P04;web:P07
+main,2,*,*,F2,nouse,ai_reason,C03,번거롭거나 어려움,Y,6,53,0,13,N,응답자 중 이 이유를 말한 사람 없음,5,app:P07;app:P09;app:P09;web:P06;web:P10
+main,2,*,*,F2,nouse,ai_reason,C04,써볼 계기가 없었음,Y,9,53,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,8,app:P05;app:P05;app:P10;web:P04;web:P05;web:P07;web:P09;web:P10
+main,2,*,*,F2,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,12,53,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,11,app:P02;app:P06;app:P07;app:P08;app:P09;app:P10;web:P01;web:P01;web:P02;web:P05;web:P10
+main,2,*,*,F2,nouse,ai_reason,C98,기타,N,2,53,0,13,N,응답자 중 이 이유를 말한 사람 없음,2,app:P06;app:P10
+main,2,*,*,F2,nouse,ai_reason,F2-01,후기를 못 믿음,N,15,53,7,13,Y,응답자 13명 중 7명이 같은 이유를 말함,14,app:P01;app:P02;app:P03;app:P05;app:P06;app:P08;app:P09;app:P10;web:P01;web:P02;web:P04;web:P06;web:P06;web:P07
+main,2,*,*,F2,nouse,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,10,53,2,13,Y,응답자 13명 중 2명이 같은 이유를 말함,7,app:P05;app:P08;app:P10;web:P01;web:P02;web:P10;web:P10
+main,2,*,*,F2,nouse_quit,ai_reason,C01,필요 없음,Y,11,53,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,11,app:P01;app:P02;app:P04;app:P07;app:P07;app:P10;web:P02;web:P04;web:P04;web:P07;web:P10
+main,2,*,*,F2,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,4,53,0,5,N,응답자 중 이 이유를 말한 사람 없음,3,app:P02;app:P04;web:P07
+main,2,*,*,F2,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,6,53,2,5,Y,응답자 5명 중 2명이 같은 이유를 말함,5,app:P07;app:P09;app:P09;web:P06;web:P10
+main,2,*,*,F2,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,9,53,0,5,N,응답자 중 이 이유를 말한 사람 없음,8,app:P05;app:P05;app:P10;web:P04;web:P05;web:P07;web:P09;web:P10
+main,2,*,*,F2,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,12,53,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,11,app:P02;app:P06;app:P07;app:P08;app:P09;app:P10;web:P01;web:P01;web:P02;web:P05;web:P10
+main,2,*,*,F2,nouse_quit,ai_reason,C98,기타,N,2,53,0,5,N,응답자 중 이 이유를 말한 사람 없음,2,app:P06;app:P10
+main,2,*,*,F2,nouse_quit,ai_reason,F2-01,후기를 못 믿음,N,15,53,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,14,app:P01;app:P02;app:P03;app:P05;app:P06;app:P08;app:P09;app:P10;web:P01;web:P02;web:P04;web:P06;web:P06;web:P07
+main,2,*,*,F2,nouse_quit,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,10,53,0,5,N,응답자 중 이 이유를 말한 사람 없음,7,app:P05;app:P08;app:P10;web:P01;web:P02;web:P10;web:P10
+main,2,*,*,F2,nouse_quit,missed,C98@사람,기타,N,0,53,1,5,,응답자 5명 중 1명이 말했는데 AI는 안 말함,0,
+main,2,*,*,F2,use,ai_reason,F2-U01,맛과 양을 미리 확인,N,24,67,4,12,Y,응답자 12명 중 4명이 같은 이유를 말함,17,app:P02;app:P03;app:P07;app:P08;app:P09;web:P01;web:P01;web:P03;web:P03;web:P04;web:P04;web:P05;web:P06;web:P07;web:P08;web:P08;web:P10
+main,2,*,*,F2,use,ai_reason,F2-U02,사장님 답글로 가게를 판단,N,15,67,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,15,app:P01;app:P03;app:P08;app:P09;web:P01;web:P03;web:P04;web:P05;web:P06;web:P06;web:P07;web:P08;web:P09;web:P10;web:P10
+main,2,*,*,F2,use,ai_reason,U01,시간과 수고가 줄어듦,Y,15,67,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,13,app:P01;app:P02;app:P02;app:P06;app:P07;app:P08;app:P08;app:P10;web:P01;web:P05;web:P06;web:P08;web:P09
+main,2,*,*,F2,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,14,67,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,11,app:P01;app:P03;app:P04;app:P06;app:P07;app:P08;web:P02;web:P04;web:P06;web:P09;web:P09
+main,2,*,*,F2,use,ai_reason,U03,한곳에서 비교해 봄,Y,18,67,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,14,app:P01;app:P03;app:P04;app:P05;app:P05;app:P07;app:P10;web:P03;web:P05;web:P06;web:P06;web:P07;web:P07;web:P08
+main,2,*,*,F2,use,ai_reason,U98,기타,N,1,67,0,12,N,응답자 중 이 이유를 말한 사람 없음,1,app:P06
+main,2,*,*,F2,use,missed,U98@사람,기타,N,0,67,1,12,,응답자 12명 중 1명이 말했는데 AI는 안 말함,0,
+platform_ref,0,*,app,F1,nouse,ai_reason,C01,필요 없음,Y,2,28,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,2,app:C0-01;app:C0-07
+platform_ref,0,*,app,F1,nouse,ai_reason,C02,다른 방법으로 해결,Y,1,28,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,1,app:C0-10
+platform_ref,0,*,app,F1,nouse,ai_reason,C03,번거롭거나 어려움,Y,2,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,2,app:C0-04;app:C0-08
+platform_ref,0,*,app,F1,nouse,ai_reason,C04,써볼 계기가 없었음,Y,2,28,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,2,app:C0-06;app:C0-10
+platform_ref,0,*,app,F1,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,4,28,4,8,Y,응답자 8명 중 4명이 같은 이유를 말함,3,app:C0-01;app:C0-04;app:C0-06
+platform_ref,0,*,app,F1,nouse,ai_reason,C06,가입·로그인 부담,Y,10,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,8,app:C0-01;app:C0-01;app:C0-02;app:C0-02;app:C0-05;app:C0-06;app:C0-08;app:C0-09
+platform_ref,0,*,app,F1,nouse,ai_reason,C98,기타,N,9,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,9,app:C0-01;app:C0-04;app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-09;app:C0-10;app:C0-10
+platform_ref,0,*,app,F1,nouse,ai_reason,F1-01,원하는 조건 항목이 없음,N,3,28,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,3,app:C0-03;app:C0-03;app:C0-04
+platform_ref,0,*,app,F1,nouse,ai_reason,F1-02,검색 결과가 안 맞음,N,3,28,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,2,app:C0-03;app:C0-08
+platform_ref,0,*,app,F1,nouse,ai_reason,F1-03,가까운 가게만 뜸,N,7,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,7,app:C0-01;app:C0-03;app:C0-04;app:C0-04;app:C0-05;app:C0-06;app:C0-10
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C01,필요 없음,Y,2,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,2,app:C0-01;app:C0-07
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,1,28,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,1,app:C0-10
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,2,28,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,2,app:C0-04;app:C0-08
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,2,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,2,app:C0-06;app:C0-10
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,4,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,3,app:C0-01;app:C0-04;app:C0-06
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C06,가입·로그인 부담,Y,10,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,8,app:C0-01;app:C0-01;app:C0-02;app:C0-02;app:C0-05;app:C0-06;app:C0-08;app:C0-09
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,C98,기타,N,9,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,9,app:C0-01;app:C0-04;app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-09;app:C0-10;app:C0-10
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,F1-01,원하는 조건 항목이 없음,N,3,28,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,3,app:C0-03;app:C0-03;app:C0-04
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,F1-02,검색 결과가 안 맞음,N,3,28,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,2,app:C0-03;app:C0-08
+platform_ref,0,*,app,F1,nouse_quit,ai_reason,F1-03,가까운 가게만 뜸,N,7,28,0,8,N,응답자 중 이 이유를 말한 사람 없음,7,app:C0-01;app:C0-03;app:C0-04;app:C0-04;app:C0-05;app:C0-06;app:C0-10
+platform_ref,0,*,app,F1,use,ai_reason,F1-U01,원하는 조건만 골라 봄,N,12,32,4,12,Y,응답자 12명 중 4명이 같은 이유를 말함,10,app:C0-01;app:C0-02;app:C0-03;app:C0-03;app:C0-04;app:C0-06;app:C0-07;app:C0-07;app:C0-08;app:C0-10
+platform_ref,0,*,app,F1,use,ai_reason,F1-U02,정렬로 고르기 쉬움,N,3,32,5,12,Y,응답자 12명 중 5명이 같은 이유를 말함,3,app:C0-03;app:C0-07;app:C0-10
+platform_ref,0,*,app,F1,use,ai_reason,U01,시간과 수고가 줄어듦,Y,3,32,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,3,app:C0-02;app:C0-07;app:C0-09
+platform_ref,0,*,app,F1,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,1,32,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,1,app:C0-09
+platform_ref,0,*,app,F1,use,ai_reason,U03,한곳에서 비교해 봄,Y,5,32,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,5,app:C0-02;app:C0-03;app:C0-05;app:C0-05;app:C0-06
+platform_ref,0,*,app,F1,use,ai_reason,U04,습관처럼 씀,Y,12,32,0,12,N,응답자 중 이 이유를 말한 사람 없음,11,app:C0-01;app:C0-01;app:C0-03;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-08;app:C0-08;app:C0-09;app:C0-10
+platform_ref,0,*,app,F1,use,ai_reason,U98,기타,N,11,32,0,12,N,응답자 중 이 이유를 말한 사람 없음,9,app:C0-01;app:C0-02;app:C0-04;app:C0-04;app:C0-07;app:C0-07;app:C0-08;app:C0-08;app:C0-10
+platform_ref,0,*,app,F2,nouse,ai_reason,C01,필요 없음,Y,1,28,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,1,app:C0-07
+platform_ref,0,*,app,F2,nouse,ai_reason,C02,다른 방법으로 해결,Y,6,28,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,6,app:C0-01;app:C0-05;app:C0-06;app:C0-09;app:C0-09;app:C0-10
+platform_ref,0,*,app,F2,nouse,ai_reason,C04,써볼 계기가 없었음,Y,1,28,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,1,app:C0-09
+platform_ref,0,*,app,F2,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,5,28,1,12,Y,응답자 12명 중 1명이 같은 이유를 말함,5,app:C0-06;app:C0-08;app:C0-09;app:C0-10;app:C0-10
+platform_ref,0,*,app,F2,nouse,ai_reason,C06,가입·로그인 부담,Y,10,28,0,12,N,응답자 중 이 이유를 말한 사람 없음,8,app:C0-01;app:C0-02;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-07;app:C0-08
+platform_ref,0,*,app,F2,nouse,ai_reason,C98,기타,N,8,28,0,12,N,응답자 중 이 이유를 말한 사람 없음,5,app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-10
+platform_ref,0,*,app,F2,nouse,ai_reason,F2-01,후기를 못 믿음,N,4,28,7,12,Y,응답자 12명 중 7명이 같은 이유를 말함,4,app:C0-05;app:C0-07;app:C0-08;app:C0-09
+platform_ref,0,*,app,F2,nouse,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,3,28,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,3,app:C0-02;app:C0-08;app:C0-09
+platform_ref,0,*,app,F2,nouse,ai_reason,F2-03,사진 후기가 적음,N,4,28,0,12,N,응답자 중 이 이유를 말한 사람 없음,4,app:C0-01;app:C0-05;app:C0-07;app:C0-08
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C01,필요 없음,Y,1,28,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,1,app:C0-07
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,6,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,6,app:C0-01;app:C0-05;app:C0-06;app:C0-09;app:C0-09;app:C0-10
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,1,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,1,app:C0-09
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,5,28,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,5,app:C0-06;app:C0-08;app:C0-09;app:C0-10;app:C0-10
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C06,가입·로그인 부담,Y,10,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,8,app:C0-01;app:C0-02;app:C0-05;app:C0-05;app:C0-06;app:C0-07;app:C0-07;app:C0-08
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,C98,기타,N,8,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,5,app:C0-05;app:C0-06;app:C0-08;app:C0-09;app:C0-10
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,F2-01,후기를 못 믿음,N,4,28,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,4,app:C0-05;app:C0-07;app:C0-08;app:C0-09
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,3,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,3,app:C0-02;app:C0-08;app:C0-09
+platform_ref,0,*,app,F2,nouse_quit,ai_reason,F2-03,사진 후기가 적음,N,4,28,0,5,N,응답자 중 이 이유를 말한 사람 없음,4,app:C0-01;app:C0-05;app:C0-07;app:C0-08
+platform_ref,0,*,app,F2,nouse_quit,missed,C03,번거롭거나 어려움,Y,0,28,2,5,,응답자 5명 중 2명이 말했는데 AI는 안 말함,0,
+platform_ref,0,*,app,F2,nouse_quit,missed,C98@사람,기타,N,0,28,1,5,,응답자 5명 중 1명이 말했는데 AI는 안 말함,0,
+platform_ref,0,*,app,F2,use,ai_reason,F2-U01,맛과 양을 미리 확인,N,7,32,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,7,app:C0-01;app:C0-03;app:C0-03;app:C0-04;app:C0-04;app:C0-07;app:C0-09
+platform_ref,0,*,app,F2,use,ai_reason,F2-U02,사장님 답글로 가게를 판단,N,3,32,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,3,app:C0-04;app:C0-06;app:C0-08
+platform_ref,0,*,app,F2,use,ai_reason,F2-U03,메뉴 고르는 데 참고,N,4,32,0,8,N,응답자 중 이 이유를 말한 사람 없음,4,app:C0-01;app:C0-02;app:C0-07;app:C0-10
+platform_ref,0,*,app,F2,use,ai_reason,U01,시간과 수고가 줄어듦,Y,7,32,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,5,app:C0-02;app:C0-04;app:C0-04;app:C0-09;app:C0-10
+platform_ref,0,*,app,F2,use,ai_reason,U03,한곳에서 비교해 봄,Y,4,32,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,4,app:C0-02;app:C0-03;app:C0-06;app:C0-10
+platform_ref,0,*,app,F2,use,ai_reason,U04,습관처럼 씀,Y,10,32,0,8,N,응답자 중 이 이유를 말한 사람 없음,8,app:C0-01;app:C0-02;app:C0-02;app:C0-03;app:C0-03;app:C0-04;app:C0-05;app:C0-06
+platform_ref,0,*,app,F2,use,ai_reason,U98,기타,N,6,32,0,8,N,응답자 중 이 이유를 말한 사람 없음,6,app:C0-03;app:C0-03;app:C0-05;app:C0-07;app:C0-07;app:C0-10
+platform_ref,0,*,app,F2,use,missed,U02,실패할 걱정이 줄어듦,Y,0,32,1,8,,응답자 8명 중 1명이 말했는데 AI는 안 말함,0,
+platform_ref,0,*,app,F2,use,missed,U98@사람,기타,N,0,32,1,8,,응답자 8명 중 1명이 말했는데 AI는 안 말함,0,
+platform_ref,2,*,app,F1,nouse,ai_reason,C01,필요 없음,Y,8,30,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,6,app:P01;app:P01;app:P03;app:P03;app:P06;app:P08
+platform_ref,2,*,app,F1,nouse,ai_reason,C02,다른 방법으로 해결,Y,6,30,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,4,app:P01;app:P03;app:P07;app:P09
+platform_ref,2,*,app,F1,nouse,ai_reason,C03,번거롭거나 어려움,Y,6,30,0,8,N,응답자 중 이 이유를 말한 사람 없음,6,app:P01;app:P02;app:P03;app:P05;app:P09;app:P10
+platform_ref,2,*,app,F1,nouse,ai_reason,C04,써볼 계기가 없었음,Y,4,30,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,3,app:P01;app:P01;app:P09
+platform_ref,2,*,app,F1,nouse,ai_reason,F1-01,원하는 조건 항목이 없음,N,10,30,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,8,app:P02;app:P02;app:P04;app:P06;app:P07;app:P07;app:P08;app:P08
+platform_ref,2,*,app,F1,nouse,ai_reason,F1-02,검색 결과가 안 맞음,N,7,30,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,5,app:P01;app:P02;app:P04;app:P07;app:P10
+platform_ref,2,*,app,F1,nouse,missed,C05,있는 줄 몰랐거나 못 찾음,Y,0,30,4,8,,응답자 8명 중 4명이 말했는데 AI는 안 말함,0,
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,C01,필요 없음,Y,8,30,0,8,N,응답자 중 이 이유를 말한 사람 없음,6,app:P01;app:P01;app:P03;app:P03;app:P06;app:P08
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,6,30,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,4,app:P01;app:P03;app:P07;app:P09
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,6,30,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,6,app:P01;app:P02;app:P03;app:P05;app:P09;app:P10
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,4,30,0,8,N,응답자 중 이 이유를 말한 사람 없음,3,app:P01;app:P01;app:P09
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,F1-01,원하는 조건 항목이 없음,N,10,30,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,8,app:P02;app:P02;app:P04;app:P06;app:P07;app:P07;app:P08;app:P08
+platform_ref,2,*,app,F1,nouse_quit,ai_reason,F1-02,검색 결과가 안 맞음,N,7,30,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,5,app:P01;app:P02;app:P04;app:P07;app:P10
+platform_ref,2,*,app,F1,use,ai_reason,F1-U01,원하는 조건만 골라 봄,N,11,30,4,12,Y,응답자 12명 중 4명이 같은 이유를 말함,9,app:P02;app:P03;app:P03;app:P04;app:P04;app:P05;app:P06;app:P07;app:P10
+platform_ref,2,*,app,F1,use,ai_reason,F1-U02,정렬로 고르기 쉬움,N,7,30,5,12,Y,응답자 12명 중 5명이 같은 이유를 말함,6,app:P02;app:P05;app:P06;app:P06;app:P09;app:P10
+platform_ref,2,*,app,F1,use,ai_reason,U01,시간과 수고가 줄어듦,Y,6,30,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,6,app:P03;app:P05;app:P08;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F1,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,7,30,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,6,app:P02;app:P03;app:P07;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F1,use,ai_reason,U03,한곳에서 비교해 봄,Y,9,30,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,7,app:P04;app:P05;app:P05;app:P06;app:P07;app:P07;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,C01,필요 없음,Y,6,30,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,6,app:P01;app:P02;app:P04;app:P07;app:P07;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,C02,다른 방법으로 해결,Y,3,30,3,12,Y,응답자 12명 중 3명이 같은 이유를 말함,2,app:P02;app:P04
+platform_ref,2,*,app,F2,nouse,ai_reason,C03,번거롭거나 어려움,Y,4,30,0,12,N,응답자 중 이 이유를 말한 사람 없음,3,app:P07;app:P09;app:P09
+platform_ref,2,*,app,F2,nouse,ai_reason,C04,써볼 계기가 없었음,Y,3,30,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,3,app:P05;app:P05;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,6,30,1,12,Y,응답자 12명 중 1명이 같은 이유를 말함,6,app:P02;app:P06;app:P07;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,C98,기타,N,2,30,0,12,N,응답자 중 이 이유를 말한 사람 없음,2,app:P06;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,F2-01,후기를 못 믿음,N,9,30,7,12,Y,응답자 12명 중 7명이 같은 이유를 말함,8,app:P01;app:P02;app:P03;app:P05;app:P06;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F2,nouse,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,4,30,2,12,Y,응답자 12명 중 2명이 같은 이유를 말함,3,app:P05;app:P08;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C01,필요 없음,Y,6,30,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,6,app:P01;app:P02;app:P04;app:P07;app:P07;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C02,다른 방법으로 해결,Y,3,30,0,5,N,응답자 중 이 이유를 말한 사람 없음,2,app:P02;app:P04
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C03,번거롭거나 어려움,Y,4,30,2,5,Y,응답자 5명 중 2명이 같은 이유를 말함,3,app:P07;app:P09;app:P09
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C04,써볼 계기가 없었음,Y,3,30,0,5,N,응답자 중 이 이유를 말한 사람 없음,3,app:P05;app:P05;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C05,있는 줄 몰랐거나 못 찾음,Y,6,30,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,6,app:P02;app:P06;app:P07;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,C98,기타,N,2,30,0,5,N,응답자 중 이 이유를 말한 사람 없음,2,app:P06;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,F2-01,후기를 못 믿음,N,9,30,1,5,Y,응답자 5명 중 1명이 같은 이유를 말함,8,app:P01;app:P02;app:P03;app:P05;app:P06;app:P08;app:P09;app:P10
+platform_ref,2,*,app,F2,nouse_quit,ai_reason,F2-02,후기가 너무 많아 읽기 힘듦,N,4,30,0,5,N,응답자 중 이 이유를 말한 사람 없음,3,app:P05;app:P08;app:P10
+platform_ref,2,*,app,F2,nouse_quit,missed,C98@사람,기타,N,0,30,1,5,,응답자 5명 중 1명이 말했는데 AI는 안 말함,0,
+platform_ref,2,*,app,F2,use,ai_reason,F2-U01,맛과 양을 미리 확인,N,6,30,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,5,app:P02;app:P03;app:P07;app:P08;app:P09
+platform_ref,2,*,app,F2,use,ai_reason,F2-U02,사장님 답글로 가게를 판단,N,4,30,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,4,app:P01;app:P03;app:P08;app:P09
+platform_ref,2,*,app,F2,use,ai_reason,U01,시간과 수고가 줄어듦,Y,9,30,2,8,Y,응답자 8명 중 2명이 같은 이유를 말함,8,app:P01;app:P02;app:P02;app:P06;app:P07;app:P08;app:P08;app:P10
+platform_ref,2,*,app,F2,use,ai_reason,U02,실패할 걱정이 줄어듦,Y,7,30,1,8,Y,응답자 8명 중 1명이 같은 이유를 말함,6,app:P01;app:P03;app:P04;app:P06;app:P07;app:P08
+platform_ref,2,*,app,F2,use,ai_reason,U03,한곳에서 비교해 봄,Y,10,30,3,8,Y,응답자 8명 중 3명이 같은 이유를 말함,7,app:P01;app:P03;app:P04;app:P05;app:P05;app:P07;app:P10
+platform_ref,2,*,app,F2,use,ai_reason,U98,기타,N,1,30,0,8,N,응답자 중 이 이유를 말한 사람 없음,1,app:P06
+platform_ref,2,*,app,F2,use,missed,U98@사람,기타,N,0,30,1,8,,응답자 8명 중 1명이 말했는데 AI는 안 말함,0,

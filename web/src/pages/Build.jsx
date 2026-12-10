@@ -3,11 +3,10 @@
 // 김민우 방법 A(설문 없이 새 모델 검증)는 뺐다: 사람 코드·캡처를 레포에 안 넣어서 남이 따라 할 수 없다. 3사 비교 설명 한 줄로 대신한다
 // 단계 내용은 lib/guide.js (= docs/새분야_적용가이드.md). 도구는 브라우저 안에서만 돈다(서버·업로드 없음)
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui.jsx";
 import { GROUPS, GUIDE_URL, REPO, STEPS, SUBMIT } from "../lib/guide.js";
 import { SCALE } from "../lib/results.js";
-import ModelBench from "../components/ModelBench.jsx";
 import CellsViewer from "../components/CellsViewer.jsx";
 
 const DEFAULT_FEATURES = "메뉴 검색\n찜한 가게\n";
@@ -36,7 +35,8 @@ function Cmd({ lines }) {
 function FeatureTool({ service, setService, text, setText }) {
   const feats = toFeatures(text);
   const file = feats.map(f => `${f.id}|${f.name}`).join("\n");
-  const question = `아래 기능 각각에 대해 "쓸 것 같다" 또는 "안 쓸 것 같다" 중 하나로 답해주세요.\n${feats.map(f => f.name).join("\n")}`;
+  const svc = service.trim();
+  const question = `${svc ? `${svc}의 ` : ""}아래 기능 각각에 대해 "쓸 것 같다" 또는 "안 쓸 것 같다" 중 하나로 답해주세요.\n${feats.map(f => f.name).join("\n")}`;
   return (
     <div className="btool">
       <h3>기능 적어 보기</h3>
@@ -55,7 +55,7 @@ function FeatureTool({ service, setService, text, setText }) {
           <pre>{question}</pre>
         </div>
       </div>
-      <p className="bnote">판정 칸 {feats.length * 2}개 · 칸마다 사람 {SCALE.minHumans}명 이상 필요</p>
+      <p className="bnote">조건 1개 기준 판정 칸 {feats.length * 2}개 (기능당 쓸·안 쓸 2칸) · 칸마다 사람 {SCALE.minHumans}명 이상 필요</p>
     </div>
   );
 }
@@ -65,29 +65,14 @@ export default function Build() {
   const no = Math.min(Math.max(Number(params.get("step") ?? 1) || 0, 0), STEPS.length - 1);
   const step = STEPS[no];
   const go = n => setParams({ step: String(n) }, { replace: true });
-  // 1단계에서 적은 서비스 이름을 위 '내 분야' 카드에 쓴다
   const [service, setService] = useState("");
   const [text, setText] = useState(DEFAULT_FEATURES);
+  const [editedFeatures, setEditedFeatures] = useState(false);
 
   return (
     <div className="page build ext tmap">
       <PageHead title="내 분야에도 써 볼 수 있어요"
                 sub="사람 답은 분야마다 한 번만 모으면 돼요." />
-
-      <ModelBench />
-
-      <section className="bfields" aria-label="채워진 분야">
-        <Link className="bfield" to="/demo">
-          <b>공고 서비스</b>
-          <span>기능 4개 · 대학생 {SCALE.humans}명</span>
-          <em>판정 과정 →</em>
-        </Link>
-        <button type="button" className="bfield empty" onClick={() => go(1)}>
-          <b>{service || "내 분야"}</b>
-          <span>비어 있어요</span>
-          <em>채워 보기 →</em>
-        </button>
-      </section>
 
       <section className="bsteps">
         <nav aria-label="단계">
@@ -115,10 +100,17 @@ export default function Build() {
 
           {step.ours && <p className="bours">우리는 <b>{step.ours}</b></p>}
 
-          {step.tool === "features" && <FeatureTool service={service} setService={setService} text={text} setText={setText} />}
+          {step.tool === "features" && (
+            <FeatureTool
+              service={service}
+              setService={setService}
+              text={text}
+              setText={next => { setText(next); setEditedFeatures(true); }}
+            />
+          )}
           {step.tool === "results" && (
             <>
-              <CellsViewer />
+              <CellsViewer customFeatures={editedFeatures ? toFeatures(text) : null} />
               <div className="bsubmit">
                 <p><b>PR로 낼 것</b>{SUBMIT.yes.join(" · ")}</p>
                 <p className="no"><b>내면 안 되는 것</b>{SUBMIT.no.join(" · ")}</p>

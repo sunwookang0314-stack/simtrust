@@ -1,6 +1,6 @@
 {
  "seed": "demo-20261120",
- "codebook": "docs/codebook/코드북_초안.csv (v0.1)",
+ "codebook": "docs/codebook/코드북.csv",
  "pooled": true,
  "cell_keys": [
   "feature_id",

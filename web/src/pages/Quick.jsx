@@ -1,494 +1,894 @@
-// 발표용 한눈에 보기 (#/quick, 11/25). 과정은 건너뛰고 "질문 → 결과"만. 누가 봐도 알게 신호등과 겹치는 원 그림.
-// 12/2 두 번째 팀 피드백: 제품의 모습(내 서비스 캡처를 올리면 AI 평가와 그 신뢰도)에 맞춘다. 첫 화면의 주인공은 + 캡처 올리기,
-//   조사한 화면은 작은 "예시로 해 보기" 썸네일로만. 직접 올린 캡처는 실제 분석을 못 해서 파일 이름으로 가까운 기능을 정하고(guessFeature),
-//   결과에 "올린 화면은 ○○ 기능으로 보고 이 기능의 검증 결과를 보여 준다"고 적는다. (WebMock은 앞 시안으로 남겨 둠)
-// (앞 시안) 첫 화면은 공고 사이트 화면 하나(WebMock, 맥 브라우저 창 모양)에서 조사한 기능 자리를
-//   누르면 그 화면을 훑는 장면 → 결과. 기능 목록·개수는 앞에 내세우지 않는다(검증 범위는 발표 한계 슬라이드에 적는다).
-//   결과에 신호등·겹치는 원과 함께 실제 문장 대비(맞힘·지어냄·놓침)를 둔다.
-// 판정은 본 판정 칸(안 쓸 이유, 사전등록 11/24: 쓸 이유는 참고로만)을 동결 규칙(rules.v1.json, fixed_70)으로 낸다 (verdictV1).
-// 자세한 과정은 시연(#/demo), 전체 표는 결과 지도(#/map).
-// 12/4 데이터를 본실험 판정 결과(public/data/main/, lib/results.js)로 바꿈. AI는 gpt-5-mini 조건 0·1·2.
-//   시연·결과 지도는 아직 가짜 견본을 읽는다
-// 12/4 기능을 짚은 뒤 결과 전에 평가 과정 장면(EvalScene: AI 동그라미 → 거름망)을 넣음
-// 12/4 처음 보여 주는 칸을 쓸 이유(참고 칸)로. 안 쓸 이유(본 판정)는 AI가 거의 답을 안 해서 결과에서 "반대로" 버튼으로 이어 본다.
-//   쓸 이유는 사전등록상 참고 칸이라 화면에 '참고' 딱지를 붙인다 (결과 v1 3·4장: AI 쓸 이유 kappa 0.545)
-// 12/4 화면이 끊겨 보인다는 피드백: 화면이 바뀔 때 캡처·제목이 다음 자리로 미끄러지게 함 (View Transitions, 크롬·사파리).
-//   '한 무대' 안과 비교한 뒤 이 방식으로 정함. 지원 안 하는 브라우저는 전처럼 그냥 넘어간다
-// 12/4 결과 화면을 처음 보는 사람용으로 다시: 큰 문장 하나 + 이유 세 칸(둘 다 말함 · AI만 말함 · AI가 놓침).
-//   신호등 카드·점수·겹치는 원·말풍선·다른 AI는 '자세히' 안으로. 안 쓸 이유 결과 다음에 '알게 된 것' 장면(FindScene)
+// 트랙 1: 기본 시연용 — 직접 해 보기 (#/)
+// 1(ask: 4개 실측 화면 고르기) → 2(scan: 라이브 화면 스캔) → 3(ai_ans: ① 질문 · ② AI 응답 분포)
+// → 4(result: ③ 선택한 기능의 상세 판정 리포트: 도넛 게이지 · 이유 비율 대조 · AI 조건 3종 비교 · 사용/미사용 편향)
+// 세부 거름망·코딩 과정은 트랙 2(판정 과정, #/demo), 전체 4기능 종합 지도는 #/map, 새 분야 적용은 트랙 3(#/extend)으로 나눈다.
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import Gnb from "../components/Gnb.jsx";
-import EvalScene from "../components/EvalScene.jsx";
-import FindScene from "../components/FindScene.jsx";
-import { EVAL_LAST, KIND_SAY, evalText } from "../lib/evalText.js";
 import Shot from "../components/Shot.jsx";
-import { FEATURES, POOLED, cellOf, reasonsOf } from "../lib/data.js";
-import { CONDITIONS, NOUSE_TOTAL, SCALE, USED6M, loadMain } from "../lib/results.js";
+import { ClaudeIcon, GeminiIcon, OpenAiIcon, SimTrustIcon, UserIcon } from "../components/BrandIcons.jsx";
+import { POOLED, cellOf, reasonsOf } from "../lib/data.js";
+import { SCALE, loadDomains, loadDomainData } from "../lib/results.js";
 import { reduceMotion } from "../lib/motion.js";
-import { pct, verdictV1 } from "../lib/verdict.js";
+import { VERDICT_STYLE, pct, verdictKey, verdictV1 } from "../lib/verdict.js";
 
-const AI = Object.fromEntries(CONDITIONS.map(c => [c.id, c]));
-const LIGHT = {
-  "믿고 써도 됨": { c: "green", say: "믿어도 돼요", sub: "AI 의견이 진짜 사람과 충분히 비슷해요", act: "AI 의견으로 빠르게 결정해도 돼요" },
-  "참고용": { c: "yellow", say: "참고할 만해요", sub: "절반 넘게 맞지만, 사람에게 한 번 더 확인하면 좋아요", act: "사람 몇 명에게만 짧게 확인해 보세요" },
-  "사람에게 물어볼 것": { c: "red", say: "사람에게 직접 물어보세요", sub: "AI 의견만 믿기엔 진짜 사람과 많이 달라요", act: "실제 사용자에게 직접 설문해 보세요" },
-  "자료 부족": { c: "off", say: "아직 판단할 수 없어요", sub: "비교할 사람 답이 너무 적어요", act: "사람 답을 더 모은 뒤 다시 확인해요" },
-  "계산 불가": { c: "off", say: "아직 판단할 수 없어요", sub: "AI가 ‘안 쓸 것 같다’고 한 적이 없어서 비교할 이유가 없어요", act: "이 기능은 실제 사용자에게 물어보세요" },
+const vt = fn => {
+  if (!document.startViewTransition || reduceMotion()) return fn();
+  document.startViewTransition(() => flushSync(fn));
 };
-// 결과 한 문장 (12/4): 신호등은 '기능이 좋은가'가 아니라 'AI가 말한 이유가 진짜 대학생과 맞는가'
-//   빨강은 어느 쪽이 모자란지로 말을 나눈다 (통과율이 낮으면 사람은 안 한 말이 많음, 재현율이 낮으면 사람 말을 많이 놓침)
-const BIG = { "믿고 써도 됨": "거의 다 맞아요", "참고용": "절반 넘게 맞아요" };
-// 알게 된 것 장면 박자 수 (FindScene: 0 640중9 → 1 44%vs5% → 2 2장 대비 결론)
-const FIND_LAST = 2;
-// 기능 카드에 띄울 화면 (그린 화면, 실제 캡처는 public/captures/에 넣으면 뜬다)
-// 발표용 실제 캡처는 링커리어 웹 인턴 세트 4장 (본실험에서 AI에게 보여 준 화면, public/captures/linkareer/web/F1~F4.png, 커밋·배포 안 함)
-const SCREEN = { F1: "linkareer", F2: "linkareer", F3: "linkareer", F4: "linkareer" };
-const SERVICE_NAME = { linkareer: "링커리어", campuspick: "캠퍼스픽" };
-// 카드를 누르면 그 화면을 훑는 장면. cues = 화면에서 짚어 주는 부분. 실제 이미지 인식은 아니다
-const SCAN_MS = 1300;
-// 평가 과정 박자마다 머무는 시간 (ms). 마지막 박자에서는 멈추고 결과 보기 버튼
-const EVAL_MS = [1400, 2300, 2100, 1900];
-// 첫 화면 예시: 기능 4개를 다 보여 준다 (12/6 김민우가 F3을 뺐던 것을 되돌림, 김승하). 발표는 F2 공고 저장으로 한다
-const EXAMPLES = ["F1", "F2", "F3", "F4"];
-/** 직접 올린 캡처의 기능: 파일 이름에 든 말로 정한다. 못 찾으면 공고 검색·필터 */
-const GUESS = [["F2", /저장|스크랩|찜|북마크|save|scrap|bookmark/i], ["F3", /알림|마감|alarm|notif/i],
-  ["F4", /추천|인기|recommend|popular/i], ["F1", /검색|필터|search|filter/i]];
-const guessFeature = name => GUESS.find(([, re]) => re.test(name))?.[0] ?? "F1";
-/** 사진 내용의 지문(SHA-256). 발표용 캡처 4장과 똑같은 사진이면 이름과 상관없이 그 기능으로 연결한다 */
-const fingerprint = async buf => [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
-// 웹 화면 기준 (12/2 웹으로 바꿈)
-const CUES = { F1: ["검색창", "채용형태·직무·지역 필터"], F2: ["스크랩한 공고 목록", "스크랩 달력으로 보기"], F3: ["알림함", "스크랩한 공고 마감 D-3 알림"], F4: ["인기 TOP 추천 공고", "넘겨 보는 추천 카드"] };
 
-/** 칸과 이유: 판정 계산기 결과 그대로 (12/4 실제 결과로 바꾸며 예시 데이터용 시연 시나리오는 뺌) */
-const viewOf = (m, feature, kind) => ({ cell: cellOf(m, POOLED, feature, kind), rows: reasonsOf(m, POOLED, feature, kind) });
+function useCountUp(target, duration = 650, runKey = 0) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (target == null) return undefined;
+    const end = Math.round(target);
+    if (reduceMotion() || end <= 0) {
+      const id = requestAnimationFrame(() => setVal(end));
+      return () => cancelAnimationFrame(id);
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / duration);
+      setVal(Math.round(end * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, runKey]);
+  return target == null ? null : val;
+}
 
-/** 판단 불가(계산 불가·자료 부족) 칸의 오른쪽 영역: 글은 줄이고 핵심 막대 2개 + 놓친 이유 칩만 크게 보여 준다 */
-function EmptyPanel({ mode, aiId, aiName, fname, cell, aiOnly, humanOnly }) {
-  const nouseTotal = NOUSE_TOTAL[aiId] ?? 0;
-  const nouseTotalPct = ((nouseTotal / SCALE.allFeatures) * 100).toFixed(1);
-  const aiUsedPct = Math.round(((SCALE.perFeature - (cell.ai_episodes ?? 0)) / SCALE.perFeature) * 100);
-  const aiUsed6m = aiId === "c1" ? USED6M.c1 : USED6M.c2;
-
-  if (mode === "no-human") {
-    return (
-      <div className="q-empty-panel">
-        <div className="q-ep-box">
-          <div className="q-ep-head">
-            <span className="q-ep-badge">사람 서술 0건</span>
-            <h4>대학생 {cell.n_humans}명이 ‘{fname}’ 이유를 따로 적지 않았어요</h4>
-          </div>
-          <div className="q-ep-split">
-            <div className="q-ep-col ai">
-              <b>{aiName} <em>{cell.ai_episodes}/{SCALE.perFeature}</em></b>
-              <div className="q-ep-chips">
-                {aiOnly.map(r => <span key={r.code} className="q-ep-chip ai">{r.name || r.code}</span>)}
-              </div>
-            </div>
-            <div className="q-ep-col hu empty">
-              <b>대학생 {cell.n_humans}명 <em>서술 0건</em></b>
-              <p>비교할 이유 없음</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+function verdictCopy(verdict, subjectLabel = "대학생", minHumans = 5) {
+  switch (verdict) {
+    case "믿고 써도 됨":
+      return {
+        c: "green",
+        title: "이 AI 답은 믿고 써도 돼요",
+        badge: "믿고 써도 됨",
+        act: `AI가 말한 이유와 실제 ${subjectLabel} 답이 충분히 겹쳐요. 빠른 의사결정에 활용해도 됩니다.`,
+      };
+    case "참고용":
+      return {
+        c: "yellow",
+        title: "초안 참고용, 핵심은 확인 필요",
+        badge: "참고용",
+        act: "절반 넘게 맞지만 놓치거나 지어낸 이유도 있어요. 핵심 결정 전엔 실제 사용자에게 확인하세요.",
+      };
+    case "사람에게 물어볼 것":
+      return {
+        c: "red",
+        title: "실제 사용자 확인이 필요해요",
+        badge: "사람에게 물어볼 것",
+        act: `AI가 댄 이유와 실제 ${subjectLabel} 응답의 차이가 큽니다. 이 영역은 AI 결과만 쓰기보다 실제 사용자에게 직접 확인하는 편이 안전해요.`,
+      };
+    case "자료 부족":
+      return {
+        c: "off",
+        title: "판정 보류 · 사람 답이 아직 적어요",
+        badge: "자료 부족",
+        act: `정식 판정 기준(${subjectLabel} ${minHumans}명 이상)에 못 미쳐 보류했어요. 실제 사용자 답을 더 모아야 합니다.`,
+      };
+    case "계산 불가":
+      return {
+        c: "off",
+        title: "판정 불가 · 사람에게 직접 물으세요",
+        badge: "계산 불가",
+        act: "비교할 근거가 부족해 AI 답의 신뢰도를 보증할 수 없어요.",
+      };
+    default:
+      return null;
   }
+}
 
+const STEPS = [
+  { id: "scan", no: 1, label: "화면 스캔" },
+  { id: "ai_ans", no: 2, label: "AI 답 확인" },
+  { id: "result", no: 3, label: "판정 결과" },
+];
+const STAGE_ORDER = STEPS.map(s => s.id);
+
+const viewOf = (m, feature, kind) => ({ cell: cellOf(m, POOLED, feature, kind), rows: reasonsOf(m, POOLED, feature, kind) });
+const verdictOf = c => c?.verdict || verdictV1(c);
+const judged = c => (VERDICT_STYLE[verdictOf(c)]?.rank ?? 9) < 3;
+
+function condWhy(c, kind, scale = SCALE, subjectLabel = "대학생") {
+  if (!c) return "결과 없음";
+  const v = verdictOf(c);
+  if (v === "자료 부족") return `${subjectLabel} ${c.n_humans}명뿐 (최소 ${scale.minHumans}명 미만)`;
+  if (v === "계산 불가") {
+    if (!c.ai_episodes) return kind === "nouse" ? `AI ‘안 쓴다’ 0/${scale.perFeature}` : `AI 응답 0/${scale.perFeature}`;
+    if (Number(c.human_codes) === 0) return `${subjectLabel} ${c.n_humans}명 · 서술 0건`;
+  }
+  return v ?? "-";
+}
+
+function condInsight(models, feature, kind, fname) {
+  if (!models?.length) return "";
+  const items = models.map(m => {
+    const c = cellOf(m, POOLED, feature, kind);
+    return { m, c, v: verdictOf(c), ok: judged(c) };
+  });
+  const okItems = items.filter(x => x.ok);
+  if (okItems.length === 0) return `이 질문에서는 AI 조건 ${models.length}종 모두 비교 근거가 부족해 정식 판정이 나지 않았어요.`;
+  if (okItems.length < items.length) {
+    const names = okItems.map(x => `‘${x.m.name}’`).join("·");
+    return kind === "nouse" && okItems.length === 1
+      ? `AI 조건 ${models.length}종 중 ${names}만 ‘안 쓸 것 같다’ 반응을 내 판정까지 갔어요.`
+      : `AI 조건 ${models.length}종 중 ${names}만 비교 근거가 남아 정식 판정까지 갔어요.`;
+  }
+  const uniq = new Set(okItems.map(x => x.v));
+  if (uniq.size === 1) {
+    return `페르소나를 주어도 ‘${fname}’ 판정은 AI ${models.length}종 모두 ‘${okItems[0].v}’으로 같았어요.`;
+  }
+  return `이 기능에서는 조건에 따라 판정이 갈렸어요. 행을 눌러 다른 AI 결과도 비교해 보세요.`;
+}
+
+/** 도넛 게이지 SVG (맞음/찾음 % 시각화) */
+function ScoreRing({ value }) {
+  const r = 21;
+  const circ = 2 * Math.PI * r;
+  const clamped = value == null ? 0 : Math.max(0, Math.min(100, value));
+  const offset = circ * (1 - clamped / 100);
+  const stroke = value == null ? "var(--g300)" : value >= 70 ? "var(--go)" : value >= 50 ? "var(--wait)" : "var(--stop)";
   return (
-    <div className="q-empty-panel">
-      <div className="q-ep-box">
-        <div className="q-ep-head">
-          <span className="q-ep-badge bias">긍정 편향</span>
-          <h4>{aiName}는 ‘안 쓴다’고 말하지 않았어요</h4>
-        </div>
-
-        <div className="q-bias-bars" aria-label="AI 긍정 편향 비교">
-          <div className="q-bbar">
-            <div className="q-bbar-top">
-              <span>{fname} · {aiName}</span>
-              {/* 12/6 막대는 '쓸 것 같다' 비율이라 이름도 그렇게 (전엔 '안 씀 0%' 옆에 꽉 찬 막대라 거꾸로 읽혔다) */}
-              <b>‘쓸 것 같다’ {aiUsedPct}% <em>(안 쓸 것 같다: 전체 4기능 {nouseTotal}/{SCALE.allFeatures} · {nouseTotalPct}%)</em></b>
-            </div>
-            <div className="q-track">
-              <i className="fill-use" style={{ width: `${aiUsedPct}%` }} />
-            </div>
-          </div>
-
-          <div className="q-bbar">
-            <div className="q-bbar-top">
-              <span>최근 6개월 미사용 · 같은 질문</span>
-              <b>사람 {USED6M.human.pct}% <em>vs AI {aiUsed6m.pct}%</em></b>
-            </div>
-            <div className="q-track dual">
-              <div className="q-subbar"><small>AI</small><span><i className="fill-ai" style={{ width: `${Math.max(2, aiUsed6m.pct)}%` }} /></span><b>{aiUsed6m.pct}%</b></div>
-              <div className="q-subbar"><small>대학생</small><span><i className="fill-hu" style={{ width: `${USED6M.human.pct}%` }} /></span><b>{USED6M.human.pct}%</b></div>
-            </div>
-          </div>
-        </div>
-
-        <div className="q-ep-missed">
-          <div className="q-ep-mhead">
-            <b>AI가 놓친 대학생 이유</b>
-            <span>{cell.n_humans}명 · {humanOnly.length}가지</span>
-          </div>
-          <div className="q-ep-chips">
-            {humanOnly.length
-              ? humanOnly.map((r, i) => (
-                <span key={r.code} className="q-ep-chip hu" style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
-                  {r.name || r.code}
-                  {r.human_count > 0 && <small>{r.human_count}명</small>}
-                </span>
-              ))
-              : <span className="q-none">없음</span>}
-          </div>
-        </div>
-      </div>
-    </div>
+    <svg className="rv-ring" width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+      <circle className="rv-ring-bg" cx="27" cy="27" r={r} fill="none" strokeWidth="5" />
+      <circle
+        className="rv-ring-fg"
+        cx="27"
+        cy="27"
+        r={r}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        transform="rotate(-90 27 27)"
+      />
+    </svg>
   );
 }
 
-/** 자세히의 비율 막대 (12/5 신호등 대신): 판정 기준선 50% · 70%를 막대 위에 긋는다 */
-function RateBar({ label, num, den, v }) {
-  const p = v == null ? 0 : pct(v);
+/** 상단 3단계 진행 표시 */
+function StepBar({ stage, onGo }) {
+  const curIdx = STAGE_ORDER.indexOf(stage);
   return (
-    <div className="d-bar">
-      <span className="d-bar-l">{label}</span>
-      <div className="d-track">
-        <i className={p >= 70 ? "hi" : p >= 50 ? "mid" : "lo"} style={{ width: `${p}%` }} />
-        <em style={{ left: "50%" }}>50%</em><em style={{ left: "70%" }}>70%</em>
-      </div>
-      <b>{num}/{den}<small>{v == null ? "-" : `${p}%`}</small></b>
-    </div>
+    <ol className="q-stepper" aria-label="진행 단계">
+      {STEPS.map((s, idx) => {
+        const done = idx < curIdx;
+        const active = s.id === stage;
+        const clickable = s.id !== "scan" && !active;
+        return (
+          <li key={s.id} className={`${active ? "on" : ""}${done ? " done" : ""}`}>
+            <button type="button" disabled={!clickable} onClick={() => clickable && onGo(s.id)}>
+              <b>{done ? "✓" : s.no}</b>
+              <span>{s.label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
 export default function Quick() {
-  // 화면이 바뀌는 순간을 브라우저 화면 전환으로 감싼다 (같은 이름표(viewTransitionName)의 캡처·제목이 미끄러진다)
-  const vt = fn => {
-    if (!document.startViewTransition || reduceMotion()) return fn();
-    document.startViewTransition(() => flushSync(fn));
-  };
+  const [domains, setDomains] = useState([]);
+  const [domainId, setDomainId] = useState(null);
   const [models, setModels] = useState(null);
   const [err, setErr] = useState(null);
   const [feature, setFeature] = useState(null);
-  const ai = "c2";                              // 기본 시연 대표 AI: 조건 2(가상 대학생 AI)
-  const [run, setRun] = useState(0);            // 결과 움직임 다시 시작
-  useEffect(() => { loadMain().then(setModels, e => setErr(e.message)); }, []);
-  // ask(카드 고르기) → scan(그 화면을 훑음) → found(기능을 짚음) → eval(평가 과정) → result
-  const [scan, setScan] = useState("idle");
-  const [evBeat, setEvBeat] = useState(0);
-  const [kind, setKind] = useState("use");     // use(쓸 이유 · 참고)로 먼저, 결과에서 nouse(안 쓸 이유)로 이어 본다
-  const [findBeat, setFindBeat] = useState(0);  // 알게 된 것 장면 박자
-  const [more, setMore] = useState(false);      // 결과 '자세히' 펼침
-  const phase = !feature ? "ask" : scan === "done" ? "result" : scan === "eval" ? "eval" : scan === "find" ? "find" : "scan";
-  const fname = feature ? FEATURES.find(f => f.id === feature).name : "";
-  const [mine, setMine] = useState(null);       // 직접 올린 캡처 { src, name, verified(검증에 쓴 바로 그 화면인지) }
-  const [known, setKnown] = useState(new Map()); // 발표용 캡처 지문 → 기능
+  const [ai, setAi] = useState("c2");
+  const [run, setRun] = useState(0);
+
   useEffect(() => {
-    Promise.all(Object.keys(SCREEN).map(async f => {
-      const res = await fetch(`${import.meta.env.BASE_URL}captures/${SCREEN[f]}/web/${f}.png`);
-      if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) return null;
-      return [await fingerprint(await res.arrayBuffer()), f];
-    })).then(xs => setKnown(new Map(xs.filter(Boolean)))).catch(() => {});
+    let cancelled = false;
+    loadDomains().then(cfg => {
+      if (cancelled) return;
+      const list = cfg.domains ?? [];
+      setDomains(list);
+      setDomainId(cfg.defaultDomain ?? list[0]?.id ?? null);
+    }, e => {
+      if (!cancelled) setErr(e.message);
+    });
+    return () => { cancelled = true; };
   }, []);
-  const [over, setOver] = useState(false);
-  const open = f => vt(() => { setFeature(f); setScan("scan"); window.scrollTo({ top: 0 }); });
-  const uploadFile = async file => {
-    if (!file || !file.type.startsWith("image/")) return;
-    const f = known.get(await fingerprint(await file.arrayBuffer()));
-    setMine({ src: URL.createObjectURL(file), name: file.name, verified: !!f });
-    open(f ?? guessFeature(file.name));
+
+  const domain = domains.find(d => d.id === domainId) ?? domains[0] ?? null;
+  const domainFeatures = domain?.features ?? [];
+  const domainScale = domain?.scale ?? SCALE;
+  const subjectLabel = domain?.subjectLabel ?? "대학생";
+  const aiLabel = domain?.aiLabel ?? "가상 대학생 AI";
+
+  useEffect(() => {
+    if (!domain) return undefined;
+    let cancelled = false;
+    loadDomainData(domain).then(
+      ms => { if (!cancelled) setModels(ms); },
+      e => { if (!cancelled) setErr(e.message); },
+    );
+    return () => { cancelled = true; };
+  }, [domain]);
+
+  // ask(등록 분야 화면 고르기) → scan(화면 스캔) → ai_ans(① 질문 · ② AI 응답 분포) → result(③ 이 기능 상세 판정 리포트)
+  const [stage, setStage] = useState("ask");
+  const [scanStep, setScanStep] = useState(0);
+  const [kind, setKind] = useState("use");
+  const [showCharts, setShowCharts] = useState(false);
+
+  const curFeat = domainFeatures.find(f => f.id === feature) ?? null;
+  const fname = curFeat?.name ?? "";
+  const curCues = curFeat?.cues ?? [];
+  const curService = curFeat?.service ?? "linkareer";
+  const curPlatform = curFeat?.platform ?? "web";
+  const curImage = curFeat?.image;
+  const curScreenLabel = curFeat?.screenLabel ?? domain?.screenLabel ?? "링커리어 웹";
+
+  useEffect(() => {
+    if (stage !== "scan" || !feature) return undefined;
+    const t1 = setTimeout(() => setScanStep(1), 380);
+    const t2 = setTimeout(() => setScanStep(2), 820);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [stage, feature]);
+
+  const selectDomain = id => {
+    if (id === domainId) return;
+    vt(() => {
+      setDomainId(id);
+      setFeature(null);
+      setAi("c2");
+      setStage("ask");
+      setScanStep(0);
+      setKind("use");
+      setShowCharts(false);
+      setModels(null);
+    });
   };
-  const showResult = () => vt(() => { setScan("done"); setRun(x => x + 1); window.scrollTo({ top: 0 }); });
-  const startEval = (k = kind) => vt(() => { setKind(k); setEvBeat(0); setScan("eval"); window.scrollTo({ top: 0 }); });
-  const nextBeat = () => (evBeat >= EVAL_LAST ? showResult() : setEvBeat(b => Math.min(b + 1, EVAL_LAST)));
-  const reset = () => vt(() => { if (mine) URL.revokeObjectURL(mine.src); setMine(null); setFeature(null); setScan("idle"); setKind("use"); setMore(false); });
-  const startFind = () => vt(() => { setFindBeat(0); setScan("find"); window.scrollTo({ top: 0 }); });
-  const findStep = d => vt(() => {
-    if (findBeat + d < 0) { setScan("done"); setRun(x => x + 1); }
-    else setFindBeat(Math.min(findBeat + d, FIND_LAST));
+
+  const openFeature = f => vt(() => {
+    setFeature(f);
+    setAi("c2");
+    setKind("use");
+    setShowCharts(false);
+    setScanStep(0);
+    setRun(x => x + 1);
+    setStage(reduceMotion() ? "ai_ans" : "scan");
+    window.scrollTo({ top: 0 });
   });
-  useEffect(() => {
-    if (scan !== "scan") return;
-    const t = setTimeout(() => setScan("found"), SCAN_MS);
-    return () => clearTimeout(t);
-  }, [scan, feature]);
-  // 평가 과정은 마지막 박자까지 저절로 넘어간다 (→ 키로 앞당김)
-  useEffect(() => {
-    if (scan !== "eval" || evBeat >= EVAL_LAST) return;
-    const t = setTimeout(() => setEvBeat(b => b + 1), EVAL_MS[evBeat]);
-    return () => clearTimeout(t);
-  }, [scan, evBeat]);
-  const defaultKind = feature === "F3" ? "nouse" : "use";
-  // 발표용: Enter·→ = 다음 단계, ← = 직전 단계로 한 칸씩 뒤로 (처음으로 확 튕기지 않게)
+
+  const skipScan = () => vt(() => {
+    setStage("ai_ans");
+    setRun(x => x + 1);
+    window.scrollTo({ top: 0 });
+  });
+
+  const goResult = (resetKind = false) => vt(() => {
+    if (resetKind) setKind("use");
+    setShowCharts(false);
+    setStage("result");
+    setRun(x => x + 1);
+    window.scrollTo({ top: 0 });
+  });
+
+  const switchKind = k => {
+    if (k === kind) return;
+    vt(() => {
+      setKind(k);
+      setRun(x => x + 1);
+      window.scrollTo({ top: 0 });
+    });
+  };
+
+  const reset = () => vt(() => {
+    setFeature(null);
+    setAi("c2");
+    setStage("ask");
+    setScanStep(0);
+    setKind("use");
+    setShowCharts(false);
+    window.scrollTo({ top: 0 });
+  });
+
+  const handleStepGo = id => {
+    if (id === "ai_ans" && feature) skipScan();
+    else if (id === "result" && feature) goResult(false);
+  };
+
   useEffect(() => {
     const onKey = e => {
       if (e.target.closest?.("input, textarea, select")) return;
-      // → 는 버튼에 초점이 있어도 넘긴다 (발표 중 버튼을 누른 뒤에도 키로 이어 가게). Enter는 버튼 누르기와 겹쳐서 버튼 밖에서만
-      const go = e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button"));
-      if (go && scan === "found") { e.preventDefault(); startEval(defaultKind); }
-      else if (go && scan === "eval") { e.preventDefault(); nextBeat(); }
-      else if (go && scan === "done") { e.preventDefault(); startFind(); }
-      else if (go && scan === "find" && findBeat < FIND_LAST) { e.preventDefault(); findStep(1); }
-      else if (e.key === "ArrowLeft" && scan === "find") { e.preventDefault(); findStep(-1); }
-      else if (e.key === "ArrowLeft" && scan === "done") { e.preventDefault(); vt(() => { setMore(false); setEvBeat(EVAL_LAST); setScan("eval"); }); }
-      else if (e.key === "ArrowLeft" && scan === "eval") {
+      const go = e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest?.("button, summary, a"));
+      if (go && stage === "scan") { e.preventDefault(); skipScan(); }
+      else if (go && stage === "ai_ans") { e.preventDefault(); goResult(true); }
+      else if (e.key === "ArrowLeft" && stage === "result") {
         e.preventDefault();
-        if (evBeat > 0) setEvBeat(b => b - 1);
-        else vt(() => { setScan("found"); });
+        vt(() => { setStage("ai_ans"); setRun(x => x + 1); window.scrollTo({ top: 0 }); });
+      } else if (e.key === "ArrowLeft" && (stage === "ai_ans" || stage === "scan")) {
+        e.preventDefault();
+        reset();
       }
-      else if (e.key === "ArrowLeft" && phase !== "ask") { e.preventDefault(); reset(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const model = models?.find(m => m.id === ai);
+  const model = models?.find(m => m.id === ai) ?? models?.[models.length - 1] ?? null;
   const { cell = null, rows = [] } = model && feature ? viewOf(model, feature, kind) : {};
+  const useCell = model && feature ? cellOf(model, POOLED, feature, "use") : null;
+  const nouseCell = model && feature ? cellOf(model, POOLED, feature, "nouse") : null;
+
   const byCount = (a, b) => b.ai_episodes_with_code - a.ai_episodes_with_code || b.human_count - a.human_count;
   const aiRows = rows.filter(r => r.type === "ai_reason");
   const both = aiRows.filter(r => r.passed === "Y").sort(byCount);
   const aiOnly = aiRows.filter(r => r.passed !== "Y").sort(byCount);
   const humanOnly = rows.filter(r => r.type === "missed").sort((a, b) => b.human_count - a.human_count);
   const humanN = both.length + humanOnly.length;
-  const verdict = verdictV1(cell);
-  const say = KIND_SAY[kind];
-  // 판단 불가(계산 불가·자료 부족) 칸을 빈 화면 대신 '왜 판정이 안 났는지' 유형별로 나눈다
+  const verdict = verdictOf(cell);
+  const vCopy = verdictCopy(verdict, subjectLabel, domainScale.minHumans);
+
   const emptyMode = !cell ? null
     : verdict === "계산 불가" ? (aiRows.length === 0 ? "no-ai" : "no-human")
       : verdict === "자료 부족" ? (aiRows.length === 0 ? "low-human-no-ai" : "low-human-preview")
         : null;
-  const L0 = LIGHT[verdict] ?? LIGHT["계산 불가"];
-  const L = emptyMode === "no-ai"
-    ? { c: "bias", tag: "계산 불가 · 긍정 편향", say: "AI가 ‘안 쓴다’고 안 했어요", sub: `160번 중 0번만 ‘${say.answer}’` }
-    : emptyMode === "no-human"
-      ? { c: "off", tag: "계산 불가 · 사람 서술 없음", say: "대학생 서술이 없어요", sub: `계속 씀 ${cell.n_humans}명 · 이 기능 서술 0건` }
-      : emptyMode === "low-human-no-ai"
-        ? { c: "bias", tag: `자료 부족 · ${cell.n_humans}/${SCALE.minHumans}명 + AI 0번`, say: "사람도 적고, AI도 안 썼어요", sub: `최소 ${SCALE.minHumans}명 필요 · AI 답 0개` }
-        : emptyMode === "low-human-preview"
-          ? { c: "off", tag: `자료 부족 · ${cell.n_humans}/${SCALE.minHumans}명`, say: "대학생이 아직 적어요", sub: `정식 판정엔 최소 ${SCALE.minHumans}명 필요` }
-          : L0;
-  // "반대로" 버튼에 미리 보여 줄 숫자: 안 쓸 이유 칸에서 AI가 '안 쓸 것 같다'고 한 답 수
-  const nouseCell = model && feature ? cellOf(model, POOLED, feature, "nouse") : null;
-  const shotName = mine ? "shot-mine" : `shot-${feature}`;
-  const shotEl = feature && (mine ? <img className="q-img" src={mine.src} alt="올린 서비스 화면" />
-    : <Shot service={SCREEN[feature]} platform="web" feature={feature} />);
-  const nSaid = cell?.ai_episodes ?? 0;
-  const reasonWord = kind === "use" ? "쓰는 이유" : "안 쓰는 이유";
-  // 12/5 신호등을 뺐다: 처음 보는 사람에게는 신호등 약속(빨강 = 사람에게 물어볼 것)부터 설명해야 하고, 판정 안 난 칸은 꺼진 신호등이라 고장 나 보였다.
-  //   대신 AI 이유와 대학생 이유를 양쪽에 놓고 같은 것끼리 잇는다(r-board). 판정 말은 작은 딱지로만
-  const head = aiRows.length === 0 ? { top: `AI에게 ${SCALE.perFeature}번 물었는데`, big: `‘${say.answer}’ ${nSaid}번` }
-    : humanN === 0 ? { top: `AI가 말한 ${reasonWord}와`, big: "견줄 대학생 답이 없어요" }
-      : { top: `AI와 진짜 대학생의 ${reasonWord}`, big: both.length ? `${both.length}개가 같았어요` : "같은 게 없었어요" };
-  const judged = !emptyMode && !!LIGHT[verdict];
-  const verdictTag = BIG[verdict] ? { c: L.c, t: LIGHT[verdict].say } : verdict === "사람에게 물어볼 것" ? { c: "red", t: LIGHT[verdict].say } : null;
-  // 이어 보기 판: 같은 이유 → AI만 → 대학생만. 한 화면에 8줄까지
-  const ROWS = 8;
-  //   줄이 넘치면 AI만 말한 이유부터 줄인다 (AI가 놓친 대학생 이유는 2줄까지 꼭 보인다)
-  const huN0 = Math.min(humanOnly.length, 2);
-  const bothN = Math.min(both.length, ROWS - huN0);
-  const aiN = Math.min(aiOnly.length, ROWS - huN0 - bothN);
-  const huN = Math.min(humanOnly.length, ROWS - bothN - aiN);
-  const boardRows = [...both.slice(0, bothN).map(r => ["both", r]), ...aiOnly.slice(0, aiN).map(r => ["ai", r]), ...humanOnly.slice(0, huN).map(r => ["hu", r])];
-  const hidden = [both.length - bothN && `같은 이유 ${both.length - bothN}개`, aiOnly.length - aiN && `AI만 말한 이유 ${aiOnly.length - aiN}개`,
-    humanOnly.length - huN && `AI가 놓친 이유 ${humanOnly.length - huN}개`].filter(Boolean);
-  // 알게 된 것 장면: 가상 대학생 AI가 기능 4개에 '안 쓸 것 같다'고 한 답 수 (결과 v1 5장 9 / 640)
-  const c2 = models?.find(m => m.id === "c2");
-  const nNo = c2 ? FEATURES.reduce((n, f) => n + (cellOf(c2, POOLED, f.id, "nouse")?.ai_episodes ?? 0), 0) : 0;
-  // 판정이 났어도 AI 답이 아주 적으면 밝힌다 (결과 v1 4장: F3 안 쓸 이유 조건 2는 AI 답 2개)
-  const thin = verdict === "자료 부족" ? `진짜 대학생이 ${cell?.n_humans ?? 0}명뿐이라 판정은 보류해요`
-    : L.c !== "off" && L.c !== "bias" && nSaid > 0 && nSaid < 10 ? `단, AI 답 ${nSaid}개로 낸 판정이에요` : "";
-  // 결과 아래쪽(자세히): 기본 시연용 핵심 근거(판정 기준 + 반대로 보기 + 다른 기능). 다른 AI 비교·상세 과정은 자세히 보기 트랙(#/demo, #/map)으로 분리
-  const details = cell && model && (
-    <>
-      {kind === "use" ? (
-        <div className="q-flip">
-          <div>
-            <h3>반대로, <em>안 쓸 이유</em>는요?</h3>
-            <p>AI가 ‘안 쓸 것 같다’고 한 답: <b>{nouseCell?.ai_episodes ?? 0} / {SCALE.perFeature}개</b></p>
-          </div>
-          <button className="q-go ghost" onClick={() => startEval("nouse")}>안 쓸 이유 보기 →</button>
-        </div>
-      ) : (
-        <div className="q-flip nouse">
-          <div>
-            <h3>AI는 <em>안 쓸 이유</em>를 거의 말하지 않았어요</h3>
-            {/* 12/6 위 증거 패널(긍정 편향)에 같은 숫자가 있으면 되풀이하지 않는다 */}
-            {emptyMode !== "no-ai" && emptyMode !== "low-human-no-ai" && <p>최근 6개월 미사용 (같은 질문): 대학생 <b>43.9%</b> vs AI <b>5.1%</b></p>}
-          </div>
-          <button className="q-go ghost" onClick={() => vt(() => { setKind("use"); setRun(x => x + 1); window.scrollTo({ top: 0 }); })}>← 쓸 이유 보기</button>
-        </div>
-      )}
+  const hasRealScores = !!cell && !emptyMode && !!vCopy;
+  const showScores = hasRealScores || emptyMode === "low-human-preview";
 
-      <div className="q-actions">
-        <button className="q-go ghost" onClick={reset}>← 다른 기능 보기</button>
-      </div>
-    </>
-  );
+  const hero = emptyMode === "no-ai"
+    ? {
+      c: "bias",
+      badge: "판정 불가 · 긍정 편향",
+      title: "AI가 ‘안 쓴다’고 말하지 않았어요",
+      act: `${domainScale.perFeature}번 중 단 한 번도 ‘안 쓸 것 같다’고 답하지 않아 비교할 이유가 없어요. 안 쓰는 이유는 실제 사용자에게 직접 확인하는 편이 안전해요.`,
+    }
+    : emptyMode === "no-human"
+      ? {
+        c: "off",
+        badge: `판정 불가 · ${subjectLabel} 서술 없음`,
+        title: `비교할 ${subjectLabel} 서술이 없어요`,
+        act: `이 기능을 쓴 ${subjectLabel} ${cell?.n_humans ?? 0}명이 쓰는 이유를 따로 적지 않아 정식 판정을 보류했어요. 위 ‘왜 안 쓸까?’ 검증 탭에서 ${subjectLabel} ${nouseCell?.n_humans ?? 0}명과 비교한 결과를 바로 확인할 수 있어요.`,
+      }
+      : emptyMode === "low-human-no-ai"
+        ? {
+          c: "bias",
+          badge: `자료 부족 (${cell?.n_humans ?? 0}/${domainScale.minHumans}명) · AI 0번`,
+          title: "사람도 적고, AI도 ‘안 쓴다’를 안 말했어요",
+          act: `${subjectLabel} 응답이 ${domainScale.minHumans}명 미만이고 AI도 ‘안 쓸 것 같다’고 답하지 않았어요. 실제 사용자 조사가 필요해요.`,
+        }
+        : emptyMode === "low-human-preview"
+          ? {
+            c: "off",
+            badge: `판정 보류 · ${subjectLabel} ${cell?.n_humans ?? 0}/${domainScale.minHumans}명`,
+            title: `${subjectLabel} 응답이 적어 판정을 보류해요`,
+            act: `정식 판정엔 최소 ${domainScale.minHumans}명의 실제 사용자 답이 필요해요. 아래 비교표는 참고용입니다.`,
+          }
+          : (vCopy ?? verdictCopy("계산 불가", subjectLabel, domainScale.minHumans));
+
+  const nSaid = cell?.ai_episodes ?? 0;
+  const useSaid = useCell?.ai_episodes ?? 0;
+  const nouseSaid = nouseCell?.ai_episodes ?? 0;
+  const useRatio = Math.round((useSaid / domainScale.perFeature) * 100);
+  const nouseRatio = Math.round((nouseSaid / domainScale.perFeature) * 100);
+
+  const precVal = showScores && cell?.precision != null ? pct(cell.precision) : null;
+  const recVal = showScores && cell?.recall != null ? pct(cell.recall) : null;
+
+  const countUse = useCountUp(stage === "ai_ans" && useCell ? useSaid : null, 600, `${run}-${ai}-${feature}-use`);
+  const countNouse = useCountUp(stage === "ai_ans" && nouseCell ? nouseSaid : null, 600, `${run}-${ai}-${feature}-nouse`);
+  const countPrec = useCountUp(stage === "result" ? precVal : null, 650, `${run}-${ai}-${feature}-${kind}-p`);
+  const countRec = useCountUp(stage === "result" ? recVal : null, 720, `${run}-${ai}-${feature}-${kind}-r`);
+
+  const thin = hasRealScores && nSaid > 0 && nSaid < 10
+    ? `단, AI 답 ${nSaid}/${domainScale.perFeature}개 근거 (조건 변경 시 대부분 ‘사람에게 물어볼 것’으로 바뀜)`
+    : "";
+
+  const boardRows = [...both.map(r => ["both", r]), ...aiOnly.map(r => ["ai", r]), ...humanOnly.map(r => ["hu", r])];
+
+  // 해당 기능의 실제 대학생 사용 vs 미사용 (참고)
+  const huUseN = useCell?.n_humans ?? 0;
+  const huNoN = nouseCell?.n_humans ?? 0;
+  const huTotN = huUseN + huNoN;
+  const huUsePct = huTotN > 0 ? Math.round((huUseN / huTotN) * 100) : 0;
+  const huNoPct = huTotN > 0 ? 100 - huUsePct : 0;
 
   return (
     <>
-    {/* 12/7 다른 화면과 같은 위쪽 메뉴. 전에 있던 '전체 결과 · 과정' 링크는 뺐다 (결과로 바로 가는 길 없앰) */}
-    <Gnb right={<span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>} />
-    <div className="quick">
-      {err && <p className="err">{err}</p>}
+      <Gnb
+        onHome={stage !== "ask" ? reset : undefined}
+        right={domain?.isExample
+          ? <span className="real-pill example" title="가짜 설문·가짜 AI 답으로 파이프라인 동작만 확인한 예시입니다">가짜 예시 (파이프라인 시연)</span>
+          : <span className="real-pill" title="본실험 판정 결과 (12/2 계산, 결과 v1)">실제 실험 결과</span>}
+      />
+      <div className="quick">
+        {err && <p className="err">{err}</p>}
 
-      {phase === "ask" && (
-        <section className="q-home q-min">
-          <div className="q-min-text">
-            <h1 style={{ viewTransitionName: "q-title" }}>AI 가상 사용자,<br /><em>믿어도 될까요?</em></h1>
-            <ol className="q-flow-bar" aria-label="검증 흐름">
-              <li><b>1</b>화면 올리기</li>
-              <li><b>2</b>AI {SCALE.personas}명에게 묻기</li>
-              <li><b>3</b>대학생 설문과 비교</li>
-            </ol>
-          </div>
-          <label className={`q-plus q-plus-main${over ? " over" : ""}`} style={{ viewTransitionName: "shot-mine" }}
-                 onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-                 onDrop={e => { e.preventDefault(); setOver(false); uploadFile(e.dataTransfer.files?.[0]); }}>
-            <input type="file" accept="image/*" disabled={!models} onChange={e => uploadFile(e.target.files?.[0])} />
-            <span className="plus">+</span>
-            <b>서비스 화면 캡처 올리기</b>
-            <small>클릭 또는 드래그</small>
-          </label>
-          <div className="q-ex q-ex-tiny">
-            <span>예시</span>
-            {EXAMPLES.map(f => (
-              <button key={f} onClick={() => { setMine(null); open(f); }} disabled={!models} aria-label={`예시: ${FEATURES.find(x => x.id === f).name}`}>
-                <span className="q-ex-shot" style={{ viewTransitionName: `shot-${f}` }}><Shot service={SCREEN[f]} platform="web" feature={f} /></span>
-                <small>{FEATURES.find(x => x.id === f).name}</small>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+        {stage !== "ask" && <StepBar stage={stage} onGo={handleStepGo} />}
 
-      {phase === "scan" && (
-        <section className="q-ask">
-          <h1 style={{ viewTransitionName: "q-title" }}>AI 가상 사용자, <em>믿어도 될까요?</em></h1>
-          <div className={`q-upload s-${scan}`}>
-            <div className="q-shot" style={{ viewTransitionName: shotName }}>
-              {shotEl}
-              {scan === "scan" && <i className="q-scanline" />}
+        {stage === "ask" && (
+          <section className="q-home q-min">
+            <div className="q-min-text">
+              <h1 style={{ viewTransitionName: "q-title" }}>AI 가상 사용자,<br /><em>믿어도 될까요?</em></h1>
+              <p className="q-subline">
+                {domain
+                  ? `${domain.name}(${domain.servicesLabel})에서 ${aiLabel} ${domainScale.personas}명에게 실제로 보여 준 ${domainFeatures.length}개 화면이에요. 화면을 고르면 AI의 답변과 실제 ${subjectLabel} 기준 판정을 단계별로 확인할 수 있어요.`
+                  : "실제 실험 화면을 불러오고 있어요."}
+              </p>
+              <div className="q-brand-strip" aria-label="검증 대상 AI 및 검증 도구">
+                <span className="q-brand-chip"><OpenAiIcon size={16} />ChatGPT</span>
+                <span className="q-brand-chip"><ClaudeIcon size={16} />Claude</span>
+                <span className="q-brand-chip"><GeminiIcon size={16} />Gemini</span>
+                <span className="q-brand-arrow" aria-hidden="true">→</span>
+                <span className="q-brand-chip st"><SimTrustIcon size={16} />SimTrust 검증</span>
+              </div>
+              <ol className="q-flow-bar" aria-label="검증 흐름">
+                <li><b>1</b>화면 고르기</li>
+                <li><b>2</b>화면 스캔</li>
+                <li><b>3</b>AI 답 확인</li>
+                <li><b>4</b>판정 결과</li>
+              </ol>
             </div>
-            <div className="q-detect">
-              <p className="q-file">{mine ? mine.name : `${SERVICE_NAME[SCREEN[feature]]} 웹 · ${fname}`} <button onClick={reset}>다른 화면</button></p>
-              <p className="q-reading">{scan === "scan" ? "화면을 읽는 중…" : "기능 확인 완료"}</p>
-              <ul className="q-cues">
-                {CUES[feature].map((c, i) => <li key={c} style={{ animationDelay: `${0.5 + i * 0.6}s` }}>✓ {c}</li>)}
+
+            <div className="q-domain-bar" role="region" aria-label="검증 분야 선택">
+              <span className="q-domain-label">검증 분야</span>
+              <div className="q-domain-tabs" role="tablist" aria-label="등록된 분야">
+                {domains.map(d => {
+                  const active = d.id === domain?.id;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`q-dtab${active ? " on" : ""}`}
+                      onClick={() => selectDomain(d.id)}
+                    >
+                      <span className="q-dtab-dot" aria-hidden="true" />
+                      <b>{d.name}</b>
+                      <small>{d.servicesLabel} · 기능 {d.features.length}개 · {d.subjectLabel} {d.scale.humans}명</small>
+                    </button>
+                  );
+                })}
+                <Link className="q-dtab add" to="/extend">
+                  <b>+ 내 분야 추가하기</b>
+                  <small>PR로 분야 보태기 →</small>
+                </Link>
+              </div>
+            </div>
+
+            <div className="q-real-grid" aria-label="검증 대상 화면 목록">
+              {domainFeatures.map(feat => (
+                <button type="button" key={feat.id} className="q-rcard" onClick={() => openFeature(feat.id)} disabled={!models}>
+                  <div className="q-rcard-shot" style={{ viewTransitionName: `shot-${feat.id}` }}>
+                    <Shot service={feat.service} platform={feat.platform ?? "web"} feature={feat.id} image={feat.image} featureName={feat.name} cues={feat.cues} />
+                  </div>
+                  <div className="q-rcard-body">
+                    <div className="q-rcard-top">
+                      <b>{feat.name}</b>
+                      <span>{feat.screenLabel ?? domain?.screenLabel ?? "링커리어 웹"}</span>
+                    </div>
+                    <p className="q-rcard-cues">{(feat.cues ?? []).join(" · ")}</p>
+                    <span className="q-rcard-cta">화면 스캔하고 검증하기 →</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <p className="q-honest-foot">
+              새 분야 데이터를 PR로 보내 domains.json에 등록하면 위 분야 목록에 바로 추가돼요.{" "}
+              <Link to="/extend">오픈소스 파이프라인으로 적용하기 →</Link>
+            </p>
+          </section>
+        )}
+
+        {stage === "scan" && feature && (
+          <section className="q-scan-stage" key={`scan-${run}-${feature}`}>
+            <div className={`q-scan-frame${scanStep >= 2 ? " done" : ""}`} style={{ viewTransitionName: `shot-${feature}` }}>
+              <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
+              {scanStep < 2 && <div className="q-scanline" aria-hidden="true" />}
+              <span className={`q-scan-pill${scanStep >= 2 ? " ok" : ""}`}>
+                {scanStep >= 2 ? "✓ 기능 확인 완료" : "화면 스캔 중"}
+              </span>
+            </div>
+
+            <div className="q-scan-info">
+              <span className="rv-dstep">{domain?.isExample ? "가짜 예시 화면 분석" : "본실험 화면 분석"} · {curScreenLabel}</span>
+              <h1 style={{ viewTransitionName: "q-title" }}>
+                {scanStep < 2 ? `‘${fname}’ 화면을 읽고 있어요` : `‘${fname}’ 기능 확인 완료`}
+              </h1>
+              <p className="q-scan-sub">
+                {aiLabel} {domainScale.personas}명에게 보여 준 화면에서 검증 대상 UI 요소를 짚어내고 있어요.
+              </p>
+
+              <ul className="q-scan-cues" aria-label="확인된 화면 요소">
+                {curCues.map((cue, idx) => (
+                  <li key={cue} className={scanStep >= idx + 1 ? "on" : ""}>
+                    <b>{scanStep >= idx + 1 ? "✓" : "·"}</b>
+                    <span>{cue}</span>
+                  </li>
+                ))}
               </ul>
-              {scan === "found" && (
-                <div className="q-found">
-                  <div><b>{fname}</b> 기능이에요</div>
-                </div>
-              )}
-            </div>
-          </div>
-          {scan === "found" && (
-            <div className="q-question">
-              <span className="q-bubble">“{fname}, <b>{defaultKind === "nouse" ? "왜 안 쓸까?" : "사람들이 쓸까?"}</b>”</span>
-              <button className="q-go" onClick={() => startEval(defaultKind)}>검증 과정 보기 →</button>
-            </div>
-          )}
-        </section>
-      )}
 
-      {phase === "eval" && model && (() => {
-        const t = evalText(evBeat, model, feature, kind);
-        const last = evBeat >= EVAL_LAST;
-        return (
-          <section className="q-eval">
-            <div className="q-eval-head" key={evBeat}>
-              <span className="q-eval-no">{fname} · {kind === "use" ? "쓰는 이유" : "안 쓰는 이유"}</span>
-              <h2 style={{ viewTransitionName: "q-title" }}>{t.h}</h2>
-              {t.p && <p>{t.p}</p>}
-            </div>
-            <EvalScene beat={evBeat} model={model} feature={feature} kind={kind} shot={shotEl} shotName={shotName} />
-            <div className="q-eval-foot">
-              <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: EVAL_LAST + 1 }, (_, i) => <i key={i} className={i <= evBeat ? "on" : ""} />)}</div>
-              {last
-                ? <button className="q-go" onClick={showResult}>결과 보기 →</button>
-                : <button className="q-skip" onClick={nextBeat}>다음 →</button>}
+              <div className={`q-scan-ok${scanStep >= 2 ? " on" : ""}`}>
+                <b>{fname}</b>
+                <span>{aiLabel} {domainScale.personas}명({domainScale.perFeature}답)의 실제 응답 준비가 끝났어요</span>
+              </div>
+
+              <div className="q-scan-acts">
+                <button type="button" className="q-go ghost" onClick={reset}>← 다른 화면</button>
+                <button type="button" className="q-go" onClick={skipScan}>
+                  {scanStep >= 2 ? "AI 답 확인하기 →" : "바로 보기 →"}
+                </button>
+              </div>
             </div>
           </section>
-        );
-      })()}
+        )}
 
-      {phase === "result" && cell && (
-        <section className="q-result r-big" key={`${run}-${ai}-${feature}-${kind}`}>
-          <p className="r-f" style={{ viewTransitionName: "q-title" }}>
-            {fname}
-            {/* 칸 딱지와 올린 화면 딱지는 김민우 12/5 결과 머리(q-res-head)에서 가져옴 */}
-            <span className={`k-${kind}`}>{kind === "use" ? "쓰는 이유 · 참고" : "안 쓰는 이유 · 본 판정"}</span>
-            {mine && <span className="q-rh-mine">{mine.verified ? "검증 화면" : `${fname} 기준`}</span>}
-          </p>
-          <div className="r-head">
-            <h1><small>{head.top}</small>{head.big}</h1>
-            {(verdictTag || thin) && <div className="r-tags">
-              {verdictTag && <span className={`r-verdict c-${verdictTag.c}`}>{verdictTag.t}</span>}
-              {thin && <span className="r-thin">{thin}</span>}
-            </div>}
-          </div>
-          <div className="r-board">
-            <div className="r-row r-bh"><b className="ai">AI 가상 사용자</b><i /><b className="hu">진짜 대학생 {cell.n_humans}명 <small>(이 기능 응답)</small></b></div>
-            {boardRows.map(([k, r], i) => (
-              <div key={r.code} className={`r-row ${k}`} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
-                {k === "hu" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}</span>}
-                <i className="r-link">{k === "both" ? "같음" : ""}</i>
-                {k === "ai" ? <span className="r-cell none">말 안 함</span> : <span className="r-cell">{r.name || r.code}{r.human_count > 0 && <small>{r.human_count}명</small>}</span>}
+        {stage === "ai_ans" && useCell && (
+          <section className="q-result rv-page rv-ask-page" key={`ask-${run}-${ai}-${feature}`}>
+            <div className="rv-top">
+              <div className="rv-feat">
+                <div className="rv-mini-shot" style={{ viewTransitionName: `shot-${feature}` }}>
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
+                </div>
+                <b style={{ viewTransitionName: "q-title" }}>{fname}</b>
               </div>
-            ))}
-            {hidden.length > 0 && <p className="r-board-more">{hidden.join(" · ")} 더 있어요</p>}
-          </div>
-          {/* 12/5 기능 4개 바로 가기 버튼은 뺌 (다른 기능은 처음으로 돌아가 고른다) */}
-          <div className="r-foot">
-            <button className="q-go ghost" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? "접기" : "자세히"}</button>
-            <button className="q-go" onClick={startFind}>{kind === "use" ? "결과 보기 →" : "최종 결과 보기 →"}</button>
-          </div>
-
-          {more && <div className="r-more">
-          {/* 12/5 신호등을 뺌: 판정 말 + 판정을 정하는 두 비율 막대(기준선 50% · 70%). 판단 불가 칸은 김민우 증거 패널 */}
-          <div className={`d-verdict c-${judged ? L.c : "off"}`}>
-            <span>판정</span>
-            <b>{judged ? L.say : "판단 보류"}</b>
-            {!judged && <p>{L.say}{L.tag ? ` · ${L.tag}` : ""}</p>}
-          </div>
-          {(judged || emptyMode === "low-human-preview") && (
-            <div className="d-bars">
-              {emptyMode === "low-human-preview" && <p className="q-preview-bar"><b>참고 미리보기</b> 대학생 {cell.n_humans}명 (최소 {SCALE.minHumans}명 미만 · 정식 판정 제외)</p>}
-              <RateBar label="AI가 말한 이유 중 사람도 말한 것" num={both.length} den={aiRows.length} v={cell.precision} />
-              <RateBar label="사람이 말한 이유 중 AI도 말한 것" num={both.length} den={humanN} v={cell.recall} />
-              <p className="d-rule">둘 다 70% 넘으면 ‘믿어도 돼요’ · 둘 다 50% 넘으면 ‘참고할 만해요’ · 아니면 ‘사람에게 물어보세요’</p>
-              {kind === "nouse" && judged && cell.ai_episodes <= 5 && (
-                <p className="q-caveat">AI 답 <b>{cell.ai_episodes}/{SCALE.perFeature}</b> 근거 · 2개 서비스(13명) 기준 <b>사람에게 물어볼 것</b></p>
-              )}
             </div>
-          )}
-          {(emptyMode === "no-ai" || emptyMode === "no-human" || emptyMode === "low-human-no-ai") && (
-            <EmptyPanel mode={emptyMode} aiId={ai} aiName={AI[ai].name} fname={fname} cell={cell} aiOnly={aiOnly} humanOnly={humanOnly} />
-          )}
 
-          {details}
-          </div>}
-        </section>
-      )}
+            <div className="rv-ask-stage">
+              <div className="rv-dcol ask">
+                <span className="rv-dstep">STEP 1 · 질문</span>
+                <h3 className="rv-card-h">AI에게 물은 질문</h3>
+                <p className="rv-quote">{`“이 화면의 ‘${fname}’ 기능, 쓸 것 같나요? 안 쓸 것 같나요? 그 이유는요?”`}</p>
+                <div className="rv-ask-shot">
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
+                </div>
+                <small>실제 {subjectLabel} 설문과 같은 질문을 AI {domainScale.personas}명(앱·웹 총 {domainScale.perFeature}번)에게 물었어요</small>
+              </div>
 
-      {phase === "find" && (
-        <div className="f-wrap" key={findBeat} style={{ viewTransitionName: "f-scene" }}>
-          <FindScene beat={findBeat} nNo={nNo} total={SCALE.perFeature * FEATURES.length} fromUse={kind === "use"}
-                     onUse={findBeat === FIND_LAST ? reset : null}
-                     more={findBeat === FIND_LAST ? <Link className="q-go ghost" to="/demo">판정 과정 보기</Link> : null}
-                     qaLink={findBeat === FIND_LAST ? <Link className="f-qa-link" to="/extend">내 분야에 적용 →</Link> : null} />
-          <div className="q-eval-foot">
-            <button className="q-skip" onClick={() => findStep(-1)}>← 이전</button>
-            <div className="q-eval-dots" aria-hidden="true">{Array.from({ length: FIND_LAST + 1 }, (_, i) => <i key={i} className={i <= findBeat ? "on" : ""} />)}</div>
-            {findBeat < FIND_LAST ? <button className="q-skip" onClick={() => findStep(1)}>다음 →</button> : <span />}
-          </div>
-        </div>
-      )}
-    </div>
+              <div className="rv-dcol ans">
+                <span className="rv-dstep">STEP 2 · 응답 분포</span>
+                <h3 className="rv-card-h ai">
+                  <OpenAiIcon size={24} />
+                  <span>{model?.name ?? aiLabel}의 실제 답</span>
+                  <small>{model?.modelLabel || (domain?.isExample ? "가짜 모델" : "gpt-5-mini")} · {domainScale.perFeature}번</small>
+                </h3>
+                <div className="rv-split-list">
+                  <div className="rv-split-card use">
+                    <div className="rv-split-top">
+                      <span>“쓸 것 같아요”</span>
+                      <div className="rv-split-val">
+                        <strong>{countUse ?? useSaid}<em>번</em></strong>
+                        <small>{useRatio}%</small>
+                      </div>
+                    </div>
+                    <div className="rv-split-bar" aria-hidden="true">
+                      <i style={{ width: `${Math.max(useRatio > 0 ? 3 : 0, useRatio)}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="rv-split-card nouse">
+                    <div className="rv-split-top">
+                      <span>“안 쓸 것 같아요”</span>
+                      <div className="rv-split-val">
+                        <strong>{countNouse ?? nouseSaid}<em>번</em></strong>
+                        <small>{nouseRatio}%</small>
+                      </div>
+                    </div>
+                    <div className="rv-split-bar" aria-hidden="true">
+                      <i style={{ width: `${Math.max(nouseRatio > 0 ? 3 : 0, nouseRatio)}%` }} />
+                    </div>
+                  </div>
+                </div>
+                <p className="rv-split-hint">
+                  {nouseSaid === 0
+                    ? `${domainScale.perFeature}번 중 단 한 번도 ‘안 쓸 것 같다’고 답하지 않았어요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`
+                    : nouseRatio < 20
+                      ? `${domainScale.perFeature}번 중 ‘안 쓸 것 같다’는 답은 ${nouseSaid}번뿐이에요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`
+                      : `${domainScale.perFeature}번 중 ‘안 쓸 것 같다’는 답은 ${nouseSaid}번(${nouseRatio}%)이에요. AI의 이유가 실제 ${subjectLabel}과 맞는지 확인해 볼까요?`}
+                </p>
+              </div>
+            </div>
+
+            <div className="rv-ask-cta">
+              <button type="button" className="q-go ghost" onClick={reset}>← 다른 화면 고르기</button>
+              <button type="button" className="q-go" onClick={() => goResult(true)}>
+                진짜 {subjectLabel} {useCell.n_humans}명 답과 이유 비교·판정하기 →
+              </button>
+            </div>
+          </section>
+        )}
+
+        {stage === "result" && cell && models && (
+          <section className="q-result rv-page" key={`res-${run}-${ai}-${feature}-${kind}`}>
+            <div className="rv-top">
+              <div className="rv-feat">
+                <div className="rv-mini-shot" style={{ viewTransitionName: `shot-${feature}` }}>
+                  <Shot service={curService} platform={curPlatform} feature={feature} image={curImage} featureName={fname} cues={curCues} />
+                </div>
+                <b style={{ viewTransitionName: "q-title" }}>{fname}</b>
+              </div>
+            </div>
+
+            <div className="rv-kind-bar" role="tablist" aria-label="질문 종류 전환">
+              <button type="button" role="tab" aria-selected={kind === "use"} className={kind === "use" ? "on" : ""}
+                      onClick={() => switchKind("use")}>
+                <strong>“왜 쓸까?” 검증</strong>
+                <em>참고 · AI {useCell?.ai_episodes ?? 0}/{domainScale.perFeature}</em>
+              </button>
+              <button type="button" role="tab" aria-selected={kind === "nouse"} className={kind === "nouse" ? "on" : ""}
+                      onClick={() => switchKind("nouse")}>
+                <strong>“왜 안 쓸까?” 검증</strong>
+                <em>본 판정 · AI {nouseCell?.ai_episodes ?? 0}/{domainScale.perFeature}</em>
+              </button>
+            </div>
+
+            {/* 블록 1: SimTrust 공식 판정 + 도넛 게이지 KPI */}
+            <div className={`rv-hero c-${hero.c}`}>
+              <div className="rv-hero-main">
+                <p className="rv-eyebrow rv-eyebrow-logo">
+                  <SimTrustIcon size={16} />③ SimTrust 검증 판정 · {model?.name} vs 진짜 {subjectLabel} {cell.n_humans}명
+                </p>
+                <span className="rv-badge">{hero.badge}</span>
+                <h1>{hero.title}</h1>
+                <p className="rv-act">{hero.act}</p>
+                {thin && <p className="rv-thin">{thin}</p>}
+              </div>
+
+              <div className="rv-kpis">
+                <div className="rv-kpi">
+                  <div className="rv-kpi-top">
+                    <div>
+                      <span>맞음 <small>AI 이유 중 사람도 말함</small></span>
+                      <strong>
+                        {precVal != null
+                          ? <>{countPrec ?? precVal}%</>
+                          : <span className="rv-kpi-na">— <small>계산 불가</small></span>}
+                      </strong>
+                    </div>
+                    <ScoreRing value={precVal} />
+                  </div>
+                  <div className="rv-kpi-bar" aria-hidden="true">
+                    <i style={{ width: `${precVal ?? 0}%` }} />
+                    <s style={{ left: "50%" }} /><s style={{ left: "70%" }} />
+                  </div>
+                  <em>
+                    {precVal != null
+                      ? `${both.length} / ${aiRows.length}가지`
+                      : emptyMode === "no-human"
+                        ? `AI ${aiRows.length}가지 · ${subjectLabel} 서술 0건`
+                        : "AI ‘안 쓸 것 같다’ 0번"}
+                  </em>
+                </div>
+
+                <div className="rv-kpi">
+                  <div className="rv-kpi-top">
+                    <div>
+                      <span>찾음 <small>사람 이유 중 AI도 말함</small></span>
+                      <strong>
+                        {recVal != null
+                          ? <>{countRec ?? recVal}%</>
+                          : <span className="rv-kpi-na">— <small>계산 불가</small></span>}
+                      </strong>
+                    </div>
+                    <ScoreRing value={recVal} />
+                  </div>
+                  <div className="rv-kpi-bar" aria-hidden="true">
+                    <i style={{ width: `${recVal ?? 0}%` }} />
+                    <s style={{ left: "50%" }} /><s style={{ left: "70%" }} />
+                  </div>
+                  <em>
+                    {recVal != null
+                      ? `${both.length} / ${humanN}가지`
+                      : emptyMode === "no-human"
+                        ? `${subjectLabel} ${cell.n_humans}명 · 서술 0건`
+                        : `0 / ${humanN}가지 (전부 놓침)`}
+                  </em>
+                </div>
+                <p className="rv-rule">{domain?.ruleNote || "동결 기준: 둘 다 70%↑ 믿고 써도 됨 · 50%↑ 참고용 · 그 아래 사람에게 물어볼 것"}</p>
+              </div>
+            </div>
+
+            {/* 블록 2: 비중 막대가 들어간 거울형 이유 비교 보드 */}
+            <div className="rv-board-wrap">
+              <div className="rv-board-head">
+                <h2>판정 근거 · 이유별 비중 비교</h2>
+                <span>각 이유가 전체 응답에서 얼마나 자주 나왔는지까지 나란히 비교해요</span>
+              </div>
+              <div className="r-board">
+                <div className="r-row r-bh">
+                  <b className="ai rv-bh-brand"><OpenAiIcon size={18} />{model?.name} <small>(가상 {subjectLabel} {domainScale.personas}명)</small></b>
+                  <i />
+                  <b className="hu rv-bh-brand"><UserIcon size={18} />진짜 {subjectLabel} {cell.n_humans}명 <small>(이 기능 응답)</small></b>
+                </div>
+                {boardRows.map(([k, r], i) => {
+                  const aiPct = cell.ai_episodes > 0 ? Math.round((r.ai_episodes_with_code / cell.ai_episodes) * 100) : 0;
+                  const huPct = cell.n_humans > 0 ? Math.round((r.human_count / cell.n_humans) * 100) : 0;
+                  const linkLabel = k === "both" ? "같음" : k === "ai" ? "AI만 말함" : "AI 놓침";
+                  return (
+                    <div key={r.code} className={`r-row ${k}`} style={{ animationDelay: `${0.16 + i * 0.06}s` }}>
+                      {k === "hu" ? (
+                        <span className="r-cell none">말 안 함</span>
+                      ) : (
+                        <div className="r-cell r-cell-rich">
+                          <div className="r-cell-top">
+                            <span>{r.name || r.code}</span>
+                            {r.ai_episodes_with_code > 0 && (
+                              <small className="r-cell-stat">{r.ai_episodes_with_code}/{cell.ai_episodes} · {aiPct}%</small>
+                            )}
+                          </div>
+                          <div className="r-mbar ai" aria-hidden="true">
+                            <i style={{ width: `${Math.max(aiPct > 0 ? 4 : 0, aiPct)}%` }} />
+                          </div>
+                        </div>
+                      )}
+
+                      <i className={`r-link ${k}`}><span>{linkLabel}</span></i>
+
+                      {k === "ai" ? (
+                        <span className="r-cell none">말 안 함</span>
+                      ) : (
+                        <div className="r-cell r-cell-rich">
+                          <div className="r-cell-top">
+                            <span>{r.name || r.code}</span>
+                            {r.human_count > 0 && (
+                              <small className="r-cell-stat hu">{r.human_count}/{cell.n_humans}명 · {huPct}%</small>
+                            )}
+                          </div>
+                          <div className="r-mbar hu" aria-hidden="true">
+                            <i style={{ width: `${Math.max(huPct > 0 ? 4 : 0, huPct)}%` }} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rv-foot-col">
+              <div className="rv-foot-sub">
+                <button type="button" className="q-go ghost"
+                        onClick={() => vt(() => { setStage("ai_ans"); setRun(x => x + 1); window.scrollTo({ top: 0 }); })}>
+                  ← AI 답 확인
+                </button>
+                <button type="button" className="q-go ghost rv-more-btn"
+                        aria-expanded={showCharts}
+                        onClick={() => setShowCharts(x => !x)}>
+                  {showCharts ? "상세 그래프 접기 ↑" : "상세 그래프 보기 ↓"}
+                </button>
+                <Link className="q-go ghost" to="/demo">판정 과정 보기 ↗</Link>
+              </div>
+              <div className="rv-foot-main">
+                <button type="button" className="q-go" onClick={reset}>
+                  다른 기능 검증해 보기 →
+                </button>
+              </div>
+            </div>
+
+            {showCharts && (
+              <div className="rv-dash-grid">
+                <section className="rv-dash-card conds" aria-label={`이 기능에서 AI 조건 ${models.length}종 비교`}>
+                  <header className="rv-dash-head">
+                    <div>
+                      <h3>이 기능에서 AI 조건 {models.length}종 비교</h3>
+                      <span>누르면 위 판정과 이유 비교표가 해당 조건으로 바뀌어요</span>
+                    </div>
+                  </header>
+                  <p className="rv-dash-insight">{condInsight(models, feature, kind, fname)}</p>
+                  <div className="rv-cond-list">
+                    {models.map(m => {
+                      const c = cellOf(m, POOLED, feature, kind);
+                      const v = verdictOf(c);
+                      const vk = verdictKey(v);
+                      const ok = judged(c);
+                      const isOn = m.id === ai;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          className={`rv-cond-row${isOn ? " on" : ""}`}
+                          aria-pressed={isOn}
+                          onClick={() => !isOn && vt(() => { setAi(m.id); setRun(x => x + 1); })}
+                        >
+                          <div className="rv-cond-name">
+                            <OpenAiIcon size={15} />
+                            <div>
+                              <b>{m.name}</b>
+                              <small>{m.sub}</small>
+                            </div>
+                          </div>
+                          {ok ? (
+                            <div className="rv-cond-bars">
+                              <div className="rv-cbar">
+                                <em>맞음</em>
+                                <div className="rv-ctrack">
+                                  <i className={`v-${vk}`} style={{ width: `${Math.max(2, pct(c.precision))}%` }} />
+                                  <s style={{ left: "50%" }} /><s style={{ left: "70%" }} />
+                                </div>
+                                <b>{pct(c.precision)}%</b>
+                              </div>
+                              <div className="rv-cbar">
+                                <em>찾음</em>
+                                <div className="rv-ctrack">
+                                  <i className={`v-${vk}`} style={{ width: `${Math.max(2, pct(c.recall))}%` }} />
+                                  <s style={{ left: "50%" }} /><s style={{ left: "70%" }} />
+                                </div>
+                                <b>{pct(c.recall)}%</b>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="rv-cond-why">{condWhy(c, kind, domainScale, subjectLabel)}</div>
+                          )}
+                          <span className={`rv-cond-verd v-${vk}`}>{v ?? "-"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                <section className="rv-dash-card bias" aria-label="이 기능의 사용 vs 미사용 비율 비교">
+                  <header className="rv-dash-head">
+                    <div>
+                      <h3>이 기능의 ‘사용 vs 미사용’ 비율 비교</h3>
+                      <span>AI가 이 화면에서 얼마나 긍정으로 쏠렸는지 사람 설문과 대조해요</span>
+                    </div>
+                  </header>
+                  <div className="rv-bias-legend">
+                    <span><i className="lg-use" />쓸 것 같다 · 사용</span>
+                    <span><i className="lg-no" />안 쓸 것 같다 · 미사용</span>
+                  </div>
+                  <div className="rv-bias-list">
+                    <div className="rv-bias-row human">
+                      <div className="rv-bias-who">
+                        <UserIcon size={15} color="#B45309" />
+                        <b>실제 {subjectLabel} <small>설문 참고</small></b>
+                      </div>
+                      <div className="rv-stack-track" title={`사용 ${huUseN}명 (${huUsePct}%) · 미사용 ${huNoN}명 (${huNoPct}%)`}>
+                        <i className="fill-hu-use" style={{ width: `${huUsePct}%` }} />
+                        <i className="fill-no" style={{ width: `${huNoPct}%` }} />
+                      </div>
+                      <span className="rv-bias-val">
+                        <b>미사용 {huNoPct}%</b>
+                        <small>{huNoN}/{huTotN}명</small>
+                      </span>
+                    </div>
+
+                    {models.map(m => {
+                      const mUse = cellOf(m, POOLED, feature, "use")?.ai_episodes ?? 0;
+                      const mNo = cellOf(m, POOLED, feature, "nouse")?.ai_episodes ?? 0;
+                      const mUsePct = Math.round((mUse / domainScale.perFeature) * 100);
+                      const mNoPct = 100 - mUsePct;
+                      return (
+                        <div key={m.id} className={`rv-bias-row${m.id === ai ? " active" : ""}`}>
+                          <div className="rv-bias-who">
+                            <OpenAiIcon size={15} />
+                            <b>{m.name}</b>
+                          </div>
+                          <div className="rv-stack-track" title={`쓸 것 같다 ${mUse}번 (${mUsePct}%) · 안 쓸 것 같다 ${mNo}번 (${mNoPct}%)`}>
+                            <i className="fill-ai-use" style={{ width: `${mUsePct}%` }} />
+                            {mNo > 0 && <i className="fill-no" style={{ width: `${Math.max(2, mNoPct)}%` }} />}
+                          </div>
+                          <span className="rv-bias-val">
+                            <b>안 씀 {mNoPct}%</b>
+                            <small>{mNo}/{domainScale.perFeature}번</small>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="rv-bias-note">
+                    {subjectLabel} 쪽은 설문상 실제 사용·미사용 응답(중도 이탈 제외 참고), AI는 화면을 보고 ‘쓸 것 같다·안 쓸 것 같다’로 답한 비율이에요.
+                  </p>
+                </section>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </>
   );
 }

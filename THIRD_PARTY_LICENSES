@@ -38,5 +38,5 @@ License : MIT License
           Copyright (c) 2024 Joon Sung Park
 
 
-Python packages installed with pip (streamlit, pandas, altair and others) are
+Python packages installed with pip (openpyxl, pandas, duckdb, Pillow and others) are
 not included in this repository and remain under their own licenses.
